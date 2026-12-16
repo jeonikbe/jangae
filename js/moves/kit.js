@@ -115,7 +115,7 @@ function evade(D, A) {
   go(moveTo(D, D.pos.clone().add(s), 150, { ghosts: true, ghostColor: 0xa4efbf }));
   snd('whoosh'); tag(D, '회피 · 도둑의 빠른 발', CSSC.toji, 26); num(D.chestPos(), '회피', 'dim');
 }
-// the blow lands: 무하한, 육안, 흑섬, damage, knock-back, status tags
+// the blow lands: 무하한, 육안, 크리티컬, damage, knock-back, status tags
 // (V66) 제웅's pointy cheekbones (a single blow on him) and 광대지옥 send part of a blow back into whoever threw it — never its last HP
 function backFx(A, back, s, by) {
   if (!A || !back) return;
@@ -217,7 +217,7 @@ async function landHit(A, D, e, o) {
 }
 async function blackFlash(A, D, at) {
   hitstop(240); screenFlash('inv'); snd('bf');
-  callout('黒閃', '흑섬', '#ff3048');
+  callout('黒閃', '크리티컬', '#ff3048');
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * TAU + rnd(-0.3, 0.3);
     const tip = at.clone().add(new V3(Math.cos(a) * rnd(1.2, 2.2), Math.sin(a) * rnd(0.8, 1.6), rnd(-0.6, 0.6)));

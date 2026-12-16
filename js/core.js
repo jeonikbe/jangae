@@ -22,7 +22,7 @@ const GRADE_OF = { sukuna: -1, gojo: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1,
 const GRADE_NAME = {}, GRADE_SEAL = {};
 for (const id of IDS) { const g = GRADE_OF[id] === undefined ? 4 : GRADE_OF[id]; GRADE_NAME[id] = g < 0 ? '67급' : g ? g + '급' : '특급'; GRADE_SEAL[id] = g < 0 ? '67' : ['특', '1', '2', '3', '4'][g]; } // (V79) no kanji
 // the game runs a little slower than its timings say (at 1×); the speed button multiplies on top
-const PACE = 0.68; // (V77) 0.8× the old pace (0.85)
+const PACE = 0.816; // (V77) 0.8× the old pace (0.85): 0.68; (V5.7) 1.2× that (the user)
 const V3 = THREE.Vector3;
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
