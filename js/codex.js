@@ -79,9 +79,10 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>뾰족한 광대</b><span class="ab-meta">때린 쪽이 준 피해의 {{p('thorns')}}%를 입음</span></div><p>바늘처럼 뾰족한 광대뼈 때문에, 제웅 한 명을 노려 때린 상대는 준 피해의 {{p('thorns')}}%를 자기도 입어요(광역기는 빼고). 이 반사로는 쓰러지지 않아요.</p></li>
           <li><div class="ab-head"><b>단단한 광대</b><span class="ab-meta">방어력 +{{p('nobaraArmor')}}% · 한 판에 1번 버팀</span></div><p>단단한 광대가 쿠션이 돼서 방어력이 {{p('nobaraArmor')}}% 올라요. 쓰러질 만큼 맞아도 한 번은 체력 {{t('gutsHp')}}으로 버티고, 주력 +{{t('gutsCe')}}.</p></li>
         </ul>
-        <h4>영역전개</h4>
+        <h4>영역전개 <small>(잠금)</small></h4>
+        <p>지금은 잠겨 있어서 쓸 수 없어요.</p>
         <ul class="abil">
-          <li><div class="ab-head"><b>「광대지옥」</b><span class="ab-meta">주력 {{t('domCostLow')}} · 광대 {{t('hellHits')}}번 × {{dr('hellDmg')}} · 반사 {{p('hellBack')}}%</span></div><p>바닥에서 거대한 광대뼈들이 솟아 적 모두를 {{t('hellHits')}}번 찔러요. 영역이 열린 동안 적은 공격할 때마다 준 피해의 {{p('hellBack')}}%를 자기가 입어요(광역기도요. 이 반사로는 쓰러지지 않아요).</p></li>
+          <li><div class="ab-head"><b>「광대지옥」</b><span class="ab-meta">잠금 · 주력 {{t('domCostLow')}} · 광대 {{t('hellHits')}}번 × {{dr('hellDmg')}} · 반사 {{p('hellBack')}}%</span></div><p>바닥에서 거대한 광대뼈들이 솟아 적 모두를 {{t('hellHits')}}번 찔러요. 영역이 열린 동안 적은 공격할 때마다 준 피해의 {{p('hellBack')}}%를 자기가 입어요(광역기도요. 이 반사로는 쓰러지지 않아요).</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -116,9 +117,10 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <ul class="abil">
           <li><div class="ab-head"><b>PC방</b><span class="ab-meta">정지·기본 공격만·고함에 걸리면 · {{t('pcroomTurns')}}턴 · 방어력 +{{p('pcroomCut')}}%</span></div><p>멈추거나, 기본 공격만 효과나 고함에 걸리면 정신을 놓고 PC방으로 도망가요. 그 뒤 자기 턴 {{t('pcroomTurns')}}번이 끝날 때까지 방어력 +{{p('pcroomCut')}}%예요(영역의 피해에는 안 통해요).</p></li>
         </ul>
-        <h4>영역전개</h4>
+        <h4>영역전개 <small>(잠금)</small></h4>
+        <p>지금은 잠겨 있어서 쓸 수 없어요.</p>
         <ul class="abil">
-          <li><div class="ab-head"><b>「밤샘 피시방」</b><span class="ab-meta">주력 {{t('domCostLow')}} · {{t('gardenHits')}}번 × {{dr('gardenDmg')}} · 적 주력 {{t('gardenCost')}}배</span></div><p>사방이 24시 PC방으로 바뀌어요. 적 모두에게 키보드·에너지 음료·컵라면이 {{t('gardenHits')}}번 날아들고, 영역이 열린 동안 밤을 새운 적은 기술·반전술식·영역에 드는 주력이 {{t('gardenCost')}}배가 돼요.</p></li>
+          <li><div class="ab-head"><b>「밤샘 피시방」</b><span class="ab-meta">잠금 · 주력 {{t('domCostLow')}} · {{t('gardenHits')}}번 × {{dr('gardenDmg')}} · 적 주력 {{t('gardenCost')}}배</span></div><p>사방이 24시 PC방으로 바뀌어요. 적 모두에게 키보드·에너지 음료·컵라면이 {{t('gardenHits')}}번 날아들고, 영역이 열린 동안 밤을 새운 적은 기술·반전술식·영역에 드는 주력이 {{t('gardenCost')}}배가 돼요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -335,8 +337,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <li><div class="ab-head"><b>공격력 · 방어력</b><span class="ab-meta">±N% · 방어력은 최대 {{p('defCap')}}%</span></div><p><b>공격력 +N%</b>면 주는 피해가 N% 늘고, <b>방어력 +N%</b>면 받는 피해가 N% 줄어요. −면 반대예요. 지금 붙어 있는 걸 모두 합친 값이 캐릭터 이름 아래에 나와요.</p></li>
         <li><div class="ab-head"><b>크리티컬</b><span class="ab-meta">평타 {{p('bfBase')}}% · 피해 {{t('bfMult')}}배</span></div><p>평타가 {{p('bfBase')}}% 확률로 {{t('bfMult')}}배 피해로 터져요. 방어력을 무시하고, 주력 +{{t('bfCe')}}, 맞은 상대는 {{p('bfStun')}}% 확률로 1턴 멈춰요.</p></li>
         <li><div class="ab-head"><b>기본 공격만</b><span class="ab-meta">다음 행동 1번</span></div><p>몇몇 기술(한길의 허둥지둥, 규언의 「어어?」 드리블 등)에 걸리면 다음 행동에 기본 공격만 할 수 있어요.</p></li>
-        <li><div class="ab-head"><b>영역전개</b><span class="ab-meta">주력 특급 {{t('domCost')}} · 그 외 {{t('domCostLow')}} · {{t('domFrom')}}턴부터 · {{t('domTurns')}}턴 동안</span></div><p>한길·홍림·야동·제웅·익배의 필살기예요(코윤의 「사회주의」는 지금 잠겨 있어요). 게임이 {{t('domFrom')}}턴이 되면 펼칠 수 있어요.</p><ul class="sub"><li>펼치는 순간 적 모두에게 영역의 공격이 들어가요. <b>영역의 공격과 효과는 막거나 피할 수 없어요.</b></li><li>{{t('domTurns')}}턴 동안 열려 있고, 그동안 펼친 쪽은 공격력 +{{p('domBuffDmg') - 100}}%에 영역마다 고유한 효과가 걸려요.</li><li>다시 펼치기: 영역이 <b>끝난 뒤</b> 자기 턴 {{t('domCdAfter')}}번이 지나야 해요.</li></ul><ul class="sub"><li><b>모루 지옥</b>(한길) — 적 모두 정지</li><li><b>소인국</b>(홍림) — 홍림 공격력 +{{p('swordSelfAtk')}}%, 방어력 +{{p('swordSelfDef')}}%</li><li><b>오줌받아라</b>(야동) — 맞을 때마다 젖음(겹당 공격력·방어력 −{{p('peeAtk')}}%, 회복 불가)</li><li><b>광대지옥</b>(제웅) — 적이 준 피해의 {{p('hellBack')}}%를 자기가 입음</li><li><b>밤샘 피시방</b>(익배) — 적의 주력 소모 {{t('gardenCost')}}배</li><li><b>사회주의</b>(코윤, 잠금) — 적의 공격력·방어력 증가가 사라지고, 코윤 방어력 +{{p('socialSelfDef')}}%</li></ul></li>
-        <li><div class="ab-head"><b>영역 대결</b><span class="ab-meta">즉시 판정</span></div><p>상대가 영역을 펼칠 때 나도 펼칠 수 있으면 맞받아칠 수 있어요. 직접 조작이면 <b>영역전개 · 간이영역 · 무시</b> 중에 골라요(영역전개 부적에 이길 확률이 나와요). 맞받아치면 그 자리에서 바로 승패가 정해져요.</p><ul class="sub"><li>이길 확률은 두 영역의 세기 비율로 정하고, 남은 주력이 10 많을 때마다 {{round(TUNE.clashCe * 1000)}}%p씩 더해져요({{round(TUNE.clashP[0] * 100)}}~{{round(TUNE.clashP[1] * 100)}}%). 세기: 한길 {{ch('gojo', 'domStr')}} · 홍림 {{ch('yuta', 'domStr')}} · 야동 {{ch('nanami', 'domStr')}} · 제웅 {{ch('nobara', 'domStr')}} · 익배 {{ch('megumi', 'domStr')}}.</li><li>내가 펼칠 때도 맞받아칠 수 있는 적이 있으면, 영역전개 부적에 그 적과 대결할 때의 승률이 나와요.</li><li>이긴 영역만 혼자 펼친 것처럼 열려요(첫 공격과 효과, {{t('domTurns')}}턴).</li><li>진 쪽은 주력만 쓰고 영역이 열리지 않아요. 다시 펼치기까지 자기 턴 {{t('domCdAfter')}}번을 기다려요.</li></ul></li>
+        <li><div class="ab-head"><b>영역전개</b><span class="ab-meta">주력 특급 {{t('domCost')}} · 그 외 {{t('domCostLow')}} · {{t('domFrom')}}턴부터 · {{t('domTurns')}}턴 동안</span></div><p>한길·홍림·야동의 필살기예요(제웅 「광대지옥」, 익배 「밤샘 피시방」, 코윤 「사회주의」는 지금 잠겨 있어요). 게임이 {{t('domFrom')}}턴이 되면 펼칠 수 있어요.</p><ul class="sub"><li>펼치는 순간 적 모두에게 영역의 공격이 들어가요. <b>영역의 공격과 효과는 막거나 피할 수 없어요.</b></li><li>{{t('domTurns')}}턴 동안 열려 있고, 그동안 펼친 쪽은 공격력 +{{p('domBuffDmg') - 100}}%에 영역마다 고유한 효과가 걸려요.</li><li>다시 펼치기: 영역이 <b>끝난 뒤</b> 자기 턴 {{t('domCdAfter')}}번이 지나야 해요.</li></ul><ul class="sub"><li><b>모루 지옥</b>(한길) — 적 모두 정지</li><li><b>소인국</b>(홍림) — 홍림 공격력 +{{p('swordSelfAtk')}}%, 방어력 +{{p('swordSelfDef')}}%</li><li><b>오줌받아라</b>(야동) — 맞을 때마다 젖음(겹당 공격력·방어력 −{{p('peeAtk')}}%, 회복 불가)</li><li><b>광대지옥</b>(제웅, 잠금) — 적이 준 피해의 {{p('hellBack')}}%를 자기가 입음</li><li><b>밤샘 피시방</b>(익배, 잠금) — 적의 주력 소모 {{t('gardenCost')}}배</li><li><b>사회주의</b>(코윤, 잠금) — 적의 공격력·방어력 증가가 사라지고, 코윤 방어력 +{{p('socialSelfDef')}}%</li></ul></li>
+        <li><div class="ab-head"><b>영역 대결</b><span class="ab-meta">즉시 판정</span></div><p>상대가 영역을 펼칠 때 나도 펼칠 수 있으면 맞받아칠 수 있어요. 직접 조작이면 <b>영역전개 · 간이영역 · 무시</b> 중에 골라요(영역전개 부적에 이길 확률이 나와요). 맞받아치면 그 자리에서 바로 승패가 정해져요.</p><ul class="sub"><li>이길 확률은 두 영역의 세기 비율로 정하고, 남은 주력이 10 많을 때마다 {{round(TUNE.clashCe * 1000)}}%p씩 더해져요({{round(TUNE.clashP[0] * 100)}}~{{round(TUNE.clashP[1] * 100)}}%). 세기: 한길 {{ch('gojo', 'domStr')}} · 홍림 {{ch('yuta', 'domStr')}} · 야동 {{ch('nanami', 'domStr')}}.</li><li>내가 펼칠 때도 맞받아칠 수 있는 적이 있으면, 영역전개 부적에 그 적과 대결할 때의 승률이 나와요.</li><li>이긴 영역만 혼자 펼친 것처럼 열려요(첫 공격과 효과, {{t('domTurns')}}턴).</li><li>진 쪽은 주력만 쓰고 영역이 열리지 않아요. 다시 펼치기까지 자기 턴 {{t('domCdAfter')}}번을 기다려요.</li></ul></li>
         <li><div class="ab-head"><b>간이영역</b><span class="ab-meta">누구나 · 주력 {{t('simpleCost')}}</span></div><p>적이 영역을 펼치는 순간 막아서, 영역의 첫 공격 피해를 {{100 - p('simpleDmg')}}% 줄이고 그 영역이 {{t('simpleTurns')}}턴만 열리게 해요. 영역의 효과는 그대로 받아요. 직접 조작이면 상대가 영역을 펼칠 때 쓸지 골라요.</p></li>
       </ul>
       <p class="note">매 판은 무작위예요. 승률은 승률 탭이나 1000판 돌리기로 볼 수 있어요(최적화 모드에서는 100판).</p>

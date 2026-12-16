@@ -11,9 +11,9 @@ const CHAR = {
   sukuna: { hp: 10000, ceStart: 0, ceMax: 0,  rctMax: 0, domain: null,     domStr: 0 },   // (V66) 67급: no ability at all — 10000 HP and a fixed, unstoppable 200 a blow
   yuta:   { hp: 1500, ceStart: 160, ceMax: 180, rctMax: 5, domain: 'swords', domStr: 3 },   // 반전술식 = 우유 한 잔
   nanami: { hp: 1500, ceStart: 120, ceMax: 140, rctMax: 3, domain: 'toilet', domStr: 3 },   // (V66) 특급: 여장 → 여장괴물, a stage every 5 game turns; domain 「오줌받아라」
-  nobara: { hp: 1000, ceStart: 90,  ceMax: 110, rctMax: 0, domain: 'hell',   domStr: 2 },   // (V66) 2급: pointy cheekbones; domain 「광대지옥」
+  nobara: { hp: 1000, ceStart: 90,  ceMax: 110, rctMax: 0, domain: null,     domStr: 0 },   // (V66) 2급: pointy cheekbones; domain 「광대지옥」, (V5.8) locked (DOMAIN_LOCKED)
   toji:   { hp: 1250, ceStart: 0,   ceMax: 0,   rctMax: 0, domain: null,     domStr: 0 },  // 천여주박: no cursed energy at all (V66 1급: 1400)
-  megumi: { hp: 1000, ceStart: 80,  ceMax: 100, rctMax: 0, domain: 'garden', domStr: 1 }, // 가스라이팅: 대하율 fights in his place for a while
+  megumi: { hp: 1000, ceStart: 80,  ceMax: 100, rctMax: 0, domain: null,     domStr: 0 }, // (V5.8) 「밤샘 피시방」 locked (DOMAIN_LOCKED) // 가스라이팅: 대하율 fights in his place for a while
   panda:  { hp: 1000, ceStart: 80,  ceMax: 100, rctMax: 2, domain: null,     domStr: 0 },  // 조바오: the tank (V43; V66 2급: 1400)
   kashimo: { hp: 1250, ceStart: 100, ceMax: 120, rctMax: 0, domain: null,     domStr: 0 },  // 전하를 띤 주력, and 환수호박 once (it costs him his body)
   geto:   { hp: 1000, ceStart: 80,  ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // 주령조술: fights with the curses he has swallowed
@@ -302,7 +302,7 @@ const RCT_COST = 20;
 const GRADE_N = { gojo: 0, sukuna: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 2, nobara: 2, megumi: 3, jaegyu: 4, jaegyuJ: 4, jahom: 4, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4 }; // (V77) the user's grades, (V81) 형진 3급, (V87) 호창 3급
 const GRADE_67 = new Set(['sukuna']);
 // (V5.8) a domain that exists but can't be used for now (the user: 코윤's 「사회주의」 locked); CHAR[id].domain is null meanwhile
-const DOMAIN_LOCKED = { koyun: 'social' };
+const DOMAIN_LOCKED = { koyun: 'social', nobara: 'hell', megumi: 'garden' }; // (V5.8) 제웅's 「광대지옥」 and 익배's 「밤샘 피시방」 too
 const LEFT_FOES = new Set(['gojo', 'yuta', 'panda', 'chaeho', 'hyungjin']); // (V5.7) 코윤's 좌익: 한길·홍림·조바오(현성)·채호·형진
 const SLOTS = {
   gojo: ['strike', 'blue', 'red', 'purple', 'selfPurple'], sukuna: ['claw'], yuta: ['slash', 'speech', 'rika', 'beam', 'copy'],
