@@ -104,7 +104,7 @@ function renderChars() {
   hero.append(pic, hx);
   const extra = el('div', 'char-extra'); extra.id = 'chExtra';
   const qs = el('div', 'qstats');
-  const QS = [['체력', String(c.hp)], ['주력', c.ceMax ? c.ceStart + ' / ' + c.ceMax : '없음'], [rctName(id), c.rctMax ? c.rctMax + '번' : '없음'], ['영역', c.domain ? DOMAIN_KR[c.domain] : '없음']];
+  const QS = [['체력', String(c.hp)], ['주력', c.ceMax ? c.ceStart + ' / ' + c.ceMax : '없음'], [rctName(id), c.rctMax ? c.rctMax + '번' : '없음'], ['영역', c.domain ? DOMAIN_KR[c.domain] : DOMAIN_LOCKED[id] ? DOMAIN_KR[DOMAIN_LOCKED[id]] + ' (잠금)' : '없음']]; // (V5.8) a locked domain
   for (const [k, v] of QS) {
     const d = el('div'); d.append(el('small', '', k), el('b', '', v)); qs.append(d);
   }

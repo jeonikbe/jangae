@@ -22,6 +22,7 @@ async function doSauce(A, D, e) {
   if (!e.blocked && !e.evaded) emit(DUST, { at: to, n: 18, speed: [0.6, 2.2], color: [JH_SAUCE, 0x4a2a14], size: [0.05, 0.12], life: [0.3, 0.6], grav: 6, kind: 1 });
   await landHit(A, D, e, { at: to, color: JHW, kd: 0.5 });
   if (e.burn) sayBubble(() => D.headPos(), '앗, 눈에!', 0.38, 900);
+  if (e.groove) tag(A, '흥 ' + e.groove + '/' + TUNE.grooveMax, '#ecc890', 20); // (V5.8) a good mouthful lifts 흥 too
   await wait(200); camFree(4.5);
   go(A.stance(260)); A.hold = false;
 }
