@@ -71,19 +71,42 @@ async function doShoot(A, D, e) {
   callout(good ? '冷静' : '少女', good ? '콜파머 슛' : '소녀 슛', CSSC.jaegyu, !good);
   A.hold = true; A.face = D.pos; rangedCam(A, D, 4); A.setProp(null);
   const d = dirFrom(A, D), foot = A.pos.clone().addScaledVector(d, 0.45).setY(0.16), b = soccerMesh(0.14);
-  A.to(P.windR, good ? 220 : 300, EASE.inOut); await wait(good ? 220 : 300);
+  if (good) { // (V5.9) 콜파머 슛, much heavier: the power gathers at his right foot, the ground cracks, and the shot tears the air
+    A.to(P.windR, 380, EASE.inOut); snd('charge', 0.5);
+    const gnd = new V3(A.pos.x, 0.04, A.pos.z);
+    for (let i = 0; i < 4; i++) {
+      emit(ADD, { at: foot.clone().add(new V3(0, 0.15, 0)), n: 16, speed: [1.2, 3], dir: UPV, cone: 1.3, color: [0xffffff, JGH, JG], size: [0.04, 0.11], life: [0.25, 0.45], drag: 3, grav: -2 });
+      if (i === 1) ring(gnd, JGH, 0.3, 1.6, 320);
+      await wait(95);
+    }
+    ring(gnd, 0xffffff, 0.2, 2.4, 380); debris(gnd, 10, 0.8); camShake(0.3);
+    slowmo(0.35, 460); hitstop(80);
+  } else { A.to(P.windR, 300, EASE.inOut); await wait(300); }
   A.to(P.kickR, 80, EASE.back); snd(good ? 'heavy' : 'whoosh'); await wait(60);
   const to = e.blocked ? goalAt(A, D, e) : good ? D.chestPos() : D.pos.clone().addScaledVector(d, -0.2).setY(0.3);
   if (good) {
+    screenFlash('w'); speedLines(); snd('boom');
+    shock(foot, 0xffffff, 1.1, 220); streaks(foot, JGH, 14, 1.3, d);
     const mid = A.pos.clone().lerp(D.pos, 0.5).addScaledVector(sideOf(d), 1.2).setY(1.4);
-    await kickTo(b, foot, mid, 200, 0.2, 14); await kickTo(b, mid, to, 200, 0, 14);
-    if (!e.blocked && !e.evaded) { shock(to, JG, 1.8, 380); ring(to, 0xffffff, 0.2, 2.2, 420, cam.pos.clone().sub(to).normalize()); impact({ at: to, blur: 0.5, chroma: 0.025, ms: 420 }); camShake(0.6); }
+    const trail = () => emit(ADD, { at: b.position.clone(), n: 5, speed: [0, 0.6], color: [0xffffff, JGH, JG], size: [0.08, 0.2], life: [0.2, 0.45], drag: 2 });
+    go(tween(380, trail, EASE.lin));
+    await kickTo(b, foot, mid, 190, 0.2, 18); await kickTo(b, mid, to, 190, 0, 18);
+    if (!e.blocked && !e.evaded) {
+      hitstop(140); screenFlash('w');
+      shock(to, JG, 2.4, 460); shock(to, 0xffffff, 1.4, 260);
+      const n = cam.pos.clone().sub(to).normalize();
+      ring(to, 0xffffff, 0.2, 2.8, 460, n); ring(to, JGH, 0.4, 3.6, 560, n);
+      ring(new V3(D.pos.x, 0.05, D.pos.z), JGH, 0.5, 3.2, 520);
+      sparks(to, 0xffffff, 36, 1.4); sparks(to, JGH, 24, 1.1); flare(to, 0xffffff, 2.2, 360); lightPulse(to, JGH, 3, 420);
+      impact({ at: to, blur: 0.7, chroma: 0.035, ms: 520 }); camShake(1.0); snd('boom');
+    }
   } else {
     sayBubble(() => A.headPos(), '슛!', 0.4, 700);
     await kickTo(b, foot, to, 700, 0.05, 4);
   }
   b.visible = false;
-  await landHit(A, D, e, { at: to, color: good ? 0xffffff : JGH, kd: good ? 1.1 : 0.3, lift: good ? 0.15 : 0 });
+  await landHit(A, D, e, { at: to, color: good ? 0xffffff : JGH, kd: good ? 1.6 : 0.3, lift: good ? 0.3 : 0 });
+  if (good && !e.blocked && !e.evaded) sayBubble(() => A.headPos(), '…', 0.38, 800); // he doesn't even smile
   A.setProp('soccer');
   await wait(260); camFree(4.5);
   go(A.stance(260)); A.hold = false;
@@ -95,9 +118,18 @@ async function doAura(e) {
   hudTurn(e.a);
   const up = e.n >= 0;
   A.hold = true; A.to(P.auraFeel, 300);
-  if (up) { emit(ADD, { at: A.pos.clone().add(new V3(0, 0.3, 0)), n: 30, speed: [0.5, 2], dir: UPV, cone: 0.5, color: [0xa8c0ff, 0xffffff, 0x2457d6], size: [0.05, 0.14], life: [0.5, 1.0], drag: 1, grav: -1 }); snd('charge', 0.3); }
-  else { emit(DUST, { at: A.headPos(), n: 10, speed: [0.3, 1], dir: new V3(0, -1, 0), cone: 0.6, color: [0x8a8fa0, 0x5a5f70], size: [0.06, 0.12], life: [0.5, 0.9], grav: 2 }); sayBubble(() => A.headPos(), '…현타', 0.38, 800); }
-  tag(A, 'AURA ' + (up ? '+' : '−') + Math.abs(e.n) + ' → ' + e.aura, up ? '#a8c0ff' : '#9fa8c0', 20);
+  // (V5.9) easy to read: a big number, arrows of light going up (or grey ones dripping down), more the higher the AURA already is
+  const lvl = clamp(Math.abs(e.aura) / TUNE.auraInf, 0, 1), gnd = new V3(A.pos.x, 0.05, A.pos.z);
+  num(A.headPos(), 'AURA ' + (up ? '▲ +' : '▼ −') + Math.abs(e.n), up ? 'heal' : 'self', -30);
+  if (up) {
+    emit(ADD, { at: A.pos.clone().add(new V3(0, 0.3, 0)), n: 30 + Math.round(50 * lvl), speed: [0.8, 2.6 + 2 * lvl], dir: UPV, cone: 0.45, color: [0xa8c0ff, 0xffffff, 0x2457d6], size: [0.05, 0.15], life: [0.5, 1.1], drag: 1, grav: -1.5 });
+    ring(gnd, 0xa8c0ff, 0.3, 1.2 + 1.4 * lvl, 420); if (lvl > 0.5) pillar(A.pos, 0xa8c0ff, 2.6 + 2 * lvl, 0.55, 700);
+    snd('charge', 0.3 + 0.3 * lvl); A.squash(0.4);
+  } else {
+    emit(DUST, { at: A.headPos(), n: 18, speed: [0.3, 1.2], dir: new V3(0, -1, 0), cone: 0.6, color: [0x8a8fa0, 0x5a5f70], size: [0.06, 0.14], life: [0.6, 1.0], grav: 2.5 });
+    ring(gnd, 0x5a5f70, 1.4, 0.3, 420); A.flash(0x5a5f70, 0.4); sayBubble(() => A.headPos(), '…현타', 0.38, 800);
+  }
+  tag(A, 'AURA ' + (up ? '+' : '−') + Math.abs(e.n) + ' → ' + e.aura + ' (공격력·방어력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraK * 100) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
   hud(e);
   await wait(650);
   A.hold = false; go(A.stance(300));
@@ -107,8 +139,18 @@ async function doAuraInf(e) {
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
   await cutin('jaegyu', '無限', 'AURA +무한', 'jaegyu', teamOfFighter(e.a) === 1);
   callout('無限', 'AURA +무한', CSSC.jaegyu);
-  A.hold = true; A.to(P.auraFeel, 300); A.expr('shout', 1200);
-  pressure(A, JG, 1.4); snd('heavy');
+  A.hold = true; A.to(P.auraFeel, 300); A.expr('shout', 1600);
+  // (V5.9) as loud as it gets: a rainbow pillar, rings racing out, the screen flashing white, the ground shaking
+  const RB = [0xff5a5a, 0xffb34a, 0xfff06a, 0x6aff8a, 0x5ac8ff, 0xa87aff], gnd = new V3(A.pos.x, 0.05, A.pos.z);
+  screenFlash('w'); hitstop(160); slowmo(0.4, 900); camShake(1.2); snd('boom'); snd('heavy');
+  pressure(A, JG, 2.0); pillar(A.pos, 0xffffff, 9, 0.9, 1400); lightPulse(A.chestPos(), 0xa8c0ff, 4, 900);
+  for (let i = 0; i < RB.length; i++) {
+    ring(gnd, RB[i], 0.3, 3 + i * 0.8, 520 + i * 80);
+    emit(ADD, { at: A.pos.clone().add(new V3(0, 0.4, 0)), n: 26, speed: [2, 6], dir: UPV, cone: 0.35, color: [RB[i], 0xffffff], size: [0.06, 0.18], life: [0.6, 1.2], drag: 1, grav: -1 });
+    await wait(90);
+  }
+  swirl(A.chestPos(), RB, 40, 1.4, 900, 1); sparks(A.chestPos(), 0xffffff, 40, 1.6); flare(A.headPos(), 0xffffff, 3, 500);
+  num(A.headPos(), 'AURA ∞', 'crit', -40); sayBubble(() => A.headPos(), 'AURA 느껴져?!', 0.46, 1100);
   tag(A, 'AURA +무한 · 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '% · 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%', '#a8c0ff', 20);
   hud(e);
   await wait(900);

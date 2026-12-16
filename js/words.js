@@ -168,8 +168,9 @@ const META = {
   jab: { kr: '왼손 잽', jp: '', ko: '왼손 잽' },
   poison: { kr: '독 바르기', jp: '', ko: '독 바르기' },
   seize: { kr: '재산몰수', jp: '', ko: '재산몰수' },
-  lefthook: { kr: '좌파 레프트', jp: '', ko: '좌파 레프트' },
-  counter: { kr: '브레인 악셀 · 왼손 반격', jp: '', ko: '왼손 반격' },
+  lefthook: { kr: '좌파 드래프트', jp: '', ko: '좌파 드래프트' },
+  impeach: { kr: '탄핵', jp: '', ko: '탄핵' }, // (V5.9)
+  counter: { kr: '두뇌 가속 · 왼손 반격', jp: '', ko: '왼손 반격' },
   // (V77) 규언 (G) / 재원 (J); (V5.7) two fighters
   liftG: { kr: '리프팅 0~5개', jp: '', ko: '리프팅' },
   liftJ: { kr: '리프팅 10~100개', jp: '', ko: '리프팅' },
@@ -308,7 +309,8 @@ const LINES = {
   jab: ['{A}, 왼손 잽을 툭 날린다. 오른손은 주머니에 넣은 채다.', '“왼손으로 충분해.” {A의} 왼손 잽이 {D의} 턱을 친다.', '{A}, 왼손으로만 {D을} 콕콕 찌른다.'],
   poison: ['{A}, 왼손 손톱에 독을 발라 {D을} 할퀸다. 상처가 보랏빛으로 물든다.', '“천천히 퍼질 거야.” {A의} 독 묻은 왼손이 {D}에게 닿는다.'],
   seize: ['“이건 이제 다 같이 나눠 쓰는 거야.” {A}, {D의} 주머니를 뒤져 재산을 몰수한다!', '{A}, 서류 한 장을 내민다. 「재산몰수」. {D의} 주력이 빠져나간다.'],
-  lefthook: ['{A}, 몸을 크게 비틀어 왼손 훅을 꽂는다. 「좌파 레프트」!', '“왼쪽으로 기울어라.” {A의} 레프트가 {D의} 옆구리를 파고든다!'],
+  lefthook: ['{A}, 몸을 크게 비틀어 왼손 훅을 꽂는다. 「좌파 드래프트」! 바람이 {D의} 방어를 뚫고 지나간다.', '“왼쪽으로 기울어라.” {A의} 드래프트가 {D의} 옆구리를 파고든다!'],
+  impeach: ['“탄핵합니다.” {A}, 거대한 의사봉을 {D}에게 내리친다! 쾅!', '{A}, 탄핵 소추안을 펼친다. 하늘에서 의사봉이 {D} 위로 떨어진다!'],
   counter: ['읽어 둔 그대로다. {A의} 왼손이 빈틈으로 바로 꽂힌다.', '“거기로 올 줄 알았어.” {A}, 왼손으로 받아친다.'],
   // (V77) 규언 · 재원
   liftG: ['규언, 공을 차올린다. 툭… 바로 떨어진다. 떨어진 공이 {D}에게 굴러가 부딪힌다.', '“봐, 리프팅.” 규언, 몇 개 못 하고 놓친 공을 {D}에게 걷어찬다.'],
@@ -338,7 +340,7 @@ const FIN = { strike: '곡괭이질', claw: '겨드랑이 펀치', blackflash: '
   stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투',
   bag: '핸드백 후리기', heel: '하이힐 찍기', kiss: '뽀뽀 세례', twirl: '드레스 회오리', monster: '여장괴물 강림', toilet: '오줌받아라',
   butt: '광대 박치기', poke: '뾰족 광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', hell: '광대지옥',
-  jab: '왼손 잽', poison: '독 바르기', seize: '재산몰수', lefthook: '좌파 레프트', counter: '브레인 악셀 반격', poisonTick: '독',
+  jab: '왼손 잽', poison: '독 바르기', seize: '재산몰수', lefthook: '좌파 드래프트', impeach: '탄핵', counter: '두뇌 가속 반격', poisonTick: '독',
   liftG: '규언의 리프팅', liftJ: '재원의 리프팅', passG: '삑사리 패스', passJ: '완벽한 패스', dribG: '어어? 드리블', dribJ: '슈슈슉 드리블', shootG: '소녀 슛', shootJ: '콜파머 슛' };
 const line = (key, v, ctx) => { const arr = LINES[key]; return fmt(arr[v % arr.length], ctx); };
 
@@ -391,6 +393,7 @@ function describe(e) {
         if (e.mirror) text += fmt(' 하지만 ' + (e.mirrorBy ? jo(names[e.mirrorBy], '의') + ' 거울이 대신 받아' : '{D의} 거울에 비쳐') + ' 피해가 ' + Math.round(TUNE.mirrorCut * (e.mirrorK || 1) * 100) + '% 줄고, ' + (e.mirrorSub ? '대하율' : '{A}') + '에게 ' + e.mirror + '의 피해가 되돌아갔다!' + (e.mirrorCe ? ' {D}, 인생 각을 건졌다. (주력 +' + e.mirrorCe + ')' : '') + (e.mirrorKo ? ' {A}, 자기 공격에 쓰러졌다!' : ''), ctx);
         if (e.copied) text += ' 방금 본 기술이라 더 잘 나왔다! (×' + TUNE.copycatMult + ')';
         if (e.study) text += ' (공부 +' + e.study + ')';
+        if (e.impeach) text += fmt(' {D}, 탄핵됐다! 자기 턴 ' + e.impeach + '번 동안 공격력·방어력 증가가 사라진다.', ctx); // (V5.9)
         if (e.drain) text += e.a === 'panda' ? fmt(' 먹방! {D의} 체력 ' + Math.round(TUNE.pandaEat * 100) + '%만큼 먹어 치워 {A}의 체력 +' + e.drain + '.', ctx) : e.mv === 'kiss' ? fmt(' 뽀뽀로 빨아들인 기운에 {A}의 체력 +' + e.drain + '.', ctx) : fmt(' 털어 온 간식으로 {A}의 체력 +' + e.drain + '.', ctx);
         if (e.wound) text += fmt(' {D}, 광대 드릴 상처: ' + e.wound + '턴 동안 받는 피해 +' + Math.round(TUNE.drillCut * 100) + '%.', ctx);
         if (e.mv === 'poke') text += ' (상대의 방어 무시)';
@@ -431,7 +434,7 @@ function describe(e) {
       else if (e.unInf === 'breach' && !e.evaded) text += ' 방패를 훔쳐 간 빈자리로 파고든다.';
       if (e.ampBroken) text += fmt(' {D의} 영역전연도 찢겨 나갔다.', ctx);
       if (e.mv === 'copy') text += ' (' + META[e.src].kr + ' ×' + TUNE.copyMult + (e.capped ? ' · 최대 ' + TUNE.copyMax : '') + ')';
-      if (e.counter) text = '브레인 악셀! ' + text;
+      if (e.counter) text = '두뇌 가속! ' + text;
       if (e.burnt) text = '허둥대느라 맨손으로 싸운다. ' + text;
       else if (e.bindAct) text = '고함에 눌려 기술을 쓸 수 없다. ' + text;
       if (e.stunned) text += fmt(e.mv === 'pcbang' ? ' {D}, PC방에 붙잡혀 다음 턴을 날린다!' : ' {D}, 1턴 정지!', ctx);
@@ -570,7 +573,7 @@ function describe(e) {
     case 'outEnd':
       return { who: e.a, title: '덩어리 회수', line: fmt('뱉어 놨던 덩어리를 {A}, 다시 주워 먹는다. (뱃속 ' + e.stock + ')', ctx) };
     case 'brain': // (V77) 코윤 read the technique: it never happens
-      return { who: e.a, title: '브레인 악셀', line: fmt('{A}, {D의} 「' + META[e.mv].ko + '」을 미리 읽었다! 기술은 나오지 않고 (주력은 그대로 쓰였다), 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
+      return { who: e.a, title: '두뇌 가속', line: fmt('{A}, {D의} 「' + META[e.mv].ko + '」을 미리 읽었다! 기술은 나오지 않고 (주력은 그대로 쓰였다), 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
     case 'poison':
       return { who: e.a, title: '독', line: fmt('코윤의 독이 {A의} 몸에 퍼진다.' + (e.left ? ' (남은 독 ' + e.left + '겹)' : ' 독이 다 빠졌다.'), ctx), amt: '−' + e.dmg };
     case 'aura': { // (V77) 규언's turn: AURA up or down

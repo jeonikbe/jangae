@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V5.8: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V5.9: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,14 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V5.9 (the user's list; golden `4136 fights 7c2908d538985af4`, manual `120 manual fights, 1784 stops 9a02808b15e2e0ee`, fuzz no problems, PRE recomputed):
+- 코윤: 브레인 악셀 → 두뇌 가속 (texts only; `brain` in the engine). 독 out of his hand (the `poison` move, its event and animation stay for old replays). Hand: 재산몰수 (능력1, no more 독 stack), 좌파 드래프트 (능력2, the old 좌파 레프트 `lefthook`: past the target's own defence like `poke`/`dribJ`, no 독 scaling), 탄핵 (능력3, new `impeach` 165–180 → 160–175 after balance, cost 30, `impeachCd` 2: for `impeachTurns` 2 of the target's turns its attack and defence increases count for nothing — `eqOf(f)` = 사회주의 or 탄핵, used wherever 사회주의 was; a gavel drops in `doImpeach`).
+- 재원: 신남 `hypeP` 0.7 → 0.8, `hypeTurns` 3 → 1, and it now lasts until his next turn (decremented when his turn starts, so it guards him through the enemy's blows). 콜파머 슛 165–180 (was 155–170), `shootStun` 0.3 → 0.4, a much heavier animation (charge at the foot, slow motion, flash, trail, rings, shake); 리프팅 60–75 → 45–60, 완벽한 패스 90–105 → 75–90, 슈슈슉 드리블 120–135 → 95–110.
+- 규언: AURA changes show a big ▲/▼ number, rings and a light column that grow with the AURA; AURA +무한 gets a rainbow pillar, rings, white flash, slow motion and shake.
+- Balance (domains off, targets as in V5.8; per-fighter factors on today's numbers): 홍림 slash 85–110 → 80–105, speech 110–135 → 105–130, rika 185–230 → 175–220, beam 210–260 → 200–250, angying 40–70 → 40–65; 야동 monster 255–300 → 250–295; 제웅 rise 180–200 → 180–195, missile 240–270 → 235–265; 조바오 belly 115–130 → 110–125, drum 175–200 → 170–195; 주환 meteor 160–175 → 165–180, `jogoPower` 0.7 → 0.75; 형진 book 120–150 → 125–150, exam 165–190 → 170–190; 홍찬 flash 85–110 → 85–105, shot 150–180 → 145–175; 채호 `talentDefP` 0.5 → 0.55; 자홈 `grooveAtk` 0.24 → 0.28; 코윤 seize 95–110 → 90–105, lefthook 125–140 → 120–135.
+- Domains off (400 a pair): 한길 86.4, 야동 82.2, 홍림 81.8 | 대도 63.5, 예성 62.3 | 제웅 47.2, 조바오 46.2 | 익배 44.3, 호창 41.8, 형진 41.1 | 재원 39.0, 채호 38.9, 자홈 38.7, 코윤 38.7, 주환 38.7, 홍찬 36.7, 동연 36.5, 규언 36.1 (grade means 83.5 / 62.9 / 46.7 / 42.4 / 37.9).
+- PRE (domains on): 한길 98.1, 야동 85.3, 홍림 83.5 | 예성 61.2, 대도 58.3 | 제웅 46.5, 조바오 44.5 | 익배 44.4, 호창 41.9, 형진 38.5 | 재원 38.7, 자홈 38.5, 코윤 38.5, 홍찬 37.2, 채호 37.1, 주환 37.0, 동연 36.9, 규언 34.0.
 
 V5.8 (the user's list. The game now lives in the GitHub repository `jeoniki09/jangae`, branch `main`, with the site at the repository root; `tools/` and `lib/` came along for the checks, and `CLAUDE.md` holds the rule "commit and push to `main` after every piece of work". PRE recomputed, 10000 per pair; golden `4136 fights 7a677d48c9a846a1`, manual `120 manual fights, 1748 stops 48cfdfd6c832fa8b`, fuzz no problems):
 - As asked: 규언·재원 주력 50/70 → 80/100. 코윤's 「사회주의」 locked (`DOMAIN_LOCKED = { koyun: 'social' }`, `CHAR.koyun.domain` null and `domStr` 0 meanwhile; the codex card says 잠금, the stats line shows 「사회주의 (잠금)」; the domain's code, world and texts stay for later). 익배 2급 → 3급 (`GRADE_N`, `GRADE_OF`; his moves cut to the 3급 caps: mstrike 80–100 → 75–90, nocare 110–130 → 105–120, pcbang 130–160 → 130–150). 자홈 released.
