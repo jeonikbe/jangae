@@ -1,5 +1,5 @@
 'use strict';
-/* status chips per fighter (V78: only what matters right now, in a few words: one 공격력/방어력 total, a transformation or a
+/* status chips per fighter (V78: only what matters right now, in a few words: one 공격력/방어력 total (V6: always shown), a transformation or a
    charge that is up, and what is being done to this fighter. Cooldowns and standing passives are in the codex, not here.) */
 // 간이영역 is up while the domain it was cast against is still open
 const simpleOn = (f, s) => !!f.simpleVs && !!s[f.simpleVs] && s[f.simpleVs].dom > 0;
@@ -26,8 +26,9 @@ function chipsFor(id, f, s) {
   if (f.wound > 0) more *= 1 + TUNE.drillCut;
   if (id === 'gojo' && !f.burnout && !f.amp) cut += (1 - TUNE.infinityGuard) + (f.sixEyes ? TUNE.sixEyesCut : 0);
   const A = Math.round((atk - 1) * 100), D = Math.round(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more) * 100); // whole percents
-  if (A) out.push(['공격력 ' + (A < 0 ? '−' : '+') + Math.abs(A) + '%', A < 0 ? 'warn' : 'hot']);
-  if (D) out.push(['방어력 ' + (D < 0 ? '−' : '+') + Math.abs(D) + '%', D < 0 ? 'warn' : 'on']);
+  // (V6) both totals are always shown, 0% included
+  out.push(['공격력 ' + (A < 0 ? '−' : '+') + Math.abs(A) + '%', A < 0 ? 'warn' : A > 0 ? 'hot' : '']);
+  out.push(['방어력 ' + (D < 0 ? '−' : '+') + Math.abs(D) + '%', D < 0 ? 'warn' : D > 0 ? 'on' : '']);
   if (best > 0) out.push(['최강 · 상대 공격력 +' + Math.round(best * 100) + '% 복사', 'hot']);
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);

@@ -164,6 +164,7 @@ function zzz(f) {
 }
 function stateSigns(f, dt, rt) {
   const st = f.st, up = f.on && !f.down && !f.trance;
+  if (dt > 0) { hypeHop(f, st, up, dt); infAura(f, st, dt, rt); } // (V6)
   const stun = !!(st && st.stun) && up && !f.noWalk; // not while the body is being thrown about
   if (stun && !f.dizzy) { const g = new THREE.Group(); for (let i = 0; i < 3; i++) g.add(starMesh(0.15)); f.root.add(g); f.dizzy = g; }
   if (f.dizzy) {
@@ -178,6 +179,73 @@ function stateSigns(f, dt, rt) {
   if (st.rest) { if (f.signT > 0.8) { f.signT = 0; zzz(f); } }
   else if (st.burn) { if (f.signT > 0.24) { f.signT = 0; emit(DUST, { at: f.headPos().add(new V3(0, 0.22, 0)), n: 1, speed: [0.3, 0.7], dir: UPV, cone: 0.35, color: [0x9a96a8, 0x7c7888], size: [0.14, 0.24], life: [0.6, 1.0], drag: 1, grav: -0.3, kind: 1 }); } }
   else if (st.weary && !f.hold) { if (f.signT > 1.1) { f.signT = 0; emit(ADD, { at: f.headPos().add(new V3(rnd(-0.12, 0.12), 0.05, rnd(-0.12, 0.12))), n: 1, speed: [0.3, 0.8], color: [0xbfe2ff, 0xffffff], size: [0.05, 0.075], life: [0.45, 0.7], drag: 0.6, grav: 5 }); } }
+}
+
+// (V6) 재원's 신남: he bounces on the spot and spins round in the air while it lasts. Only the inner body moves (walking, blows
+// and falls use the root), never in the middle of a move, never with 움직임 줄이기; a hop that is cut short settles back softly.
+function hypeHop(f, st, up, dt) {
+  const on = !!(st && st.hype) && up && !f.hold && !REDUCE;
+  if (on) {
+    f.hypeOn = true; f.hypeT = (f.hypeT || 0) + dt * 1.7; // hops a second
+    const fr = f.hypeT % 1, s = fr * fr * (3 - 2 * fr);
+    f.body.position.y = Math.sin(fr * Math.PI) * 0.38 * f.B.h / 1.8;
+    f.body.rotation.y = s * TAU;
+    if (fr < (f.hypeFr === undefined ? 1 : f.hypeFr)) { emit(ADD, { at: new V3(f.pos.x, 0.08, f.pos.z), n: 6, speed: [0.5, 1.4], dir: UPV, cone: 1.2, color: [0xffe27a, 0xffffff], size: [0.04, 0.09], life: [0.3, 0.5], drag: 2 }); }
+    f.hypeFr = fr;
+  } else if (f.hypeOn) {
+    if (f.down) { f.body.rotation.y = 0; f.hypeOn = false; f.hypeT = 0; return; }
+    const k = 1 - Math.exp(-dt * 16);
+    f.body.position.y = lerp(f.body.position.y, 0, k); f.body.rotation.y = lerp(f.body.rotation.y, f.body.rotation.y > Math.PI ? TAU : 0, k);
+    if (Math.abs(f.body.position.y) < 0.004) { f.body.position.y = 0; f.body.rotation.y = 0; f.hypeOn = false; f.hypeT = 0; f.hypeFr = undefined; }
+  }
+}
+// (V6) 규언's AURA +무한, the strongest sight in the game, the whole time it lasts: he hangs in the air inside a storm of blue aura,
+// a black hole of energy turning over his head and drinking the light round it. Effects only (the model never glows);
+// 움직임 줄이기 keeps it still, 최적화 모드 thins the particles (emit).
+const BH_DISK = new THREE.RingGeometry(0.34, 1, 72); BH_DISK.userData.keep = true;
+function infAura(f, st, dt, rt) {
+  const on = !!(st && st.auraInf) && f.on && !f.down;
+  if (on && !f.infFx) {
+    f.hover = 0.85;
+    const g = new THREE.Group();
+    const halo = glowSprite(0x2457d6, 5.2, 0.8), halo2 = glowSprite(0x7fa6ff, 2.6, 0.75);
+    const colG = new THREE.CylinderGeometry(1, 0.6, 1, 28, 1, true); colG.translate(0, 0.5, 0);
+    const flame = new THREE.Mesh(colG, addMat(0x2f63ff, 0.22)), flame2 = new THREE.Mesh(colG, addMat(0xa8c0ff, 0.16)); // a column of blue aura round him
+    const bh = new THREE.Group();
+    const core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const rim = new THREE.Mesh(SPH, new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x5a8cff) } }, vertexShader: RIM_VS,
+      fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.5); gl_FragColor = vec4(c * 2. * f, f); }',
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const disk = new THREE.Mesh(BH_DISK, addMat(0x3d6dff, 0.55)), disk2 = new THREE.Mesh(BH_DISK, addMat(0xcfe0ff, 0.5)), glow = glowSprite(0x5a8cff, 2.4, 0.8);
+    core.scale.setScalar(0.27); rim.scale.setScalar(0.36); disk.scale.setScalar(1.05); disk2.scale.setScalar(0.62);
+    bh.add(glow, disk, disk2, rim, core);
+    g.add(flame, flame2, halo, halo2, bh);
+    f.infFx = addFx(g, 1e9, (p, d2, me) => {
+      if (!f.infFx || me !== f.infFx) return false;
+      const t = me.t, still = REDUCE, pul = still ? 1 : 1 + Math.sin(t * 3.2) * 0.08;
+      const c = f.chestPos(), h = f.headPos(), fw = f.forward();
+      halo.position.copy(c); halo2.position.copy(c);
+      halo.scale.set(5.2 * pul, 6.2 * pul, 1); halo2.scale.set(2.6 * pul, 3.4 * pul, 1);
+      flame.position.set(f.pos.x, f.pos.y - 0.6, f.pos.z); flame.scale.set(0.95 * pul, 3.4, 0.95 * pul); flame.rotation.y = still ? 0 : t * 0.7;
+      flame2.position.copy(flame.position); flame2.scale.set(0.62 / pul, 3.9, 0.62 / pul);
+      bh.position.set(h.x - fw.x * 0.25, h.y + 0.95, h.z - fw.z * 0.25);
+      disk.rotation.set(1.18, 0, still ? 0 : t * 1.6); disk2.rotation.set(1.18, 0, still ? 0 : -t * 2.7);
+      glow.scale.setScalar(2.4 * pul);
+      if (!still && d2 > 0) {
+        me.pt = (me.pt || 0) + d2;
+        while (me.pt > 0.05) { // every 1/20 s: light pulled into the hole, and the blue rising off him
+          me.pt -= 0.05;
+          const a = rnd(0, TAU), r = rnd(1.1, 1.9);
+          colTmp.set(pick([0x5a8cff, 0xa8c0ff, 0xffffff]));
+          ADD.add(bh.position.x + Math.cos(a) * r, bh.position.y + rnd(-0.25, 0.25), bh.position.z + Math.sin(a) * r, -Math.sin(a) * 3, 0, Math.cos(a) * 3, colTmp, rnd(0.05, 0.12), rnd(0.5, 0.8), 0, 0.6, 0, { x: bh.position.x, y: bh.position.y, z: bh.position.z, k: 9 });
+          emit(ADD, { at: new V3(f.pos.x + rnd(-0.3, 0.3), f.pos.y + rnd(0, 0.4), f.pos.z + rnd(-0.3, 0.3)), n: 2, speed: [1.2, 3.2], dir: UPV, cone: 0.25, color: [0x2457d6, 0x5a8cff, 0xffffff], size: [0.1, 0.26], life: [0.5, 1.0], grav: -1.2, drag: 1 });
+        }
+      }
+    }, () => { if (f.infFx && f.infFx.obj === g) f.infFx = null; f.hover = 0; });
+  }
+  if (!on && f.infFx) { const x = f.infFx; f.infFx = null; x.t = x.life; f.hover = 0; f.infDrop = true; } // it ends (he went down, or a new fight): back to the floor
+  if (on && !f.hold) f.pos.y = lerp(f.pos.y, f.hover + (REDUCE ? 0 : Math.sin(rt * 1.7) * 0.07), 1 - Math.exp(-dt * 4));
+  if (f.infDrop) { f.pos.y = lerp(f.pos.y, 0, 1 - Math.exp(-dt * 10)); if (f.pos.y < 0.01) { f.pos.y = 0; f.infDrop = false; } }
 }
 
 /* ---------- 대하율 and 리카 on the field ---------- */
@@ -291,7 +359,8 @@ function syncWorld(s, instant) {
     const f = F[id], x = s[id];
     if (!x || !f.on) continue;
     f.setNails(x.nails);
-    f.st = { stun: x.stun > 0, burn: x.burnout > 0 || x.bind > 0, rest: !!x.resting, weary: x.hp > 0 && x.hp / x.maxHp < 0.25 };
+    f.st = { stun: x.stun > 0, burn: x.burnout > 0 || x.bind > 0, rest: !!x.resting, weary: x.hp > 0 && x.hp / x.maxHp < 0.25,
+      hype: id === 'jaegyuJ' && x.hp > 0 && x.hype > 0, auraInf: id === 'jaegyu' && x.hp > 0 && !!x.auraInf }; // (V6) 재원's 신남, 규언's AURA +무한
     if (x.hp <= 0 && !f.down) {
       // V50.1: felled by this event, a fighter stays on its feet (held) until its own 'ko' event plays the fall (events.js doKo).
       // Laid down here, the body used to snap flat and the fall never played. A jump (skipping to the result) lays it down at once.
@@ -299,7 +368,7 @@ function syncWorld(s, instant) {
     }
     if (id === 'megumi' && x.hp > 0) { if (x.trance && !f.trance) enterTrance(f); else if (!x.trance && f.trance) leaveTrance(f); }
     if (x.hp > 0 && !f.actAura) f.aura = id === 'nanami' && x.dress >= 4 ? { color: [0xff5fa2, 0x7a1040, 0xffd0e0], rate: (x.dress - 3) * 5 + SP_AURA_RATE } : SP_AURA[id] && GRADE_N[id] === 0 ? { color: SP_AURA[id], rate: SP_AURA_RATE } : null; // (V66) the 여장괴물's aura; (V70) every 특급 wears one
-    if (id === 'jaegyu' && x.hp > 0 && x.auraInf && !f.actAura) f.aura = { color: [0xa8c0ff, 0x2457d6, 0xffffff], rate: 22 }; // (V77) AURA +무한 (particles round him)
+    if (id === 'jaegyu' && x.hp > 0 && x.auraInf && !f.actAura) f.aura = { color: [0x2457d6, 0x5a8cff, 0xa8c0ff, 0xffffff], rate: 44 }; // (V77) AURA +무한 (particles round him; V6 a storm of them)
     if (id === 'yuta') f.setGiant(x.rika > 0 && x.hp > 0, instant); // 우유 원샷: 홍림 himself grows (the growing plays in doRikaOn)
     if (id === 'kashimo') amberLook(f, x.amber > 0 && x.hp > 0); // 사춘기 대폭발's look, face and portrait: moves/kashimo.js
     if (id === 'geto') setCurses(x.hp > 0 ? x.out : 0);
@@ -405,7 +474,12 @@ function hudSet(s, n) {
 // V50.2: only whole chips are shown; whatever doesn't fit in the plate's rows folds into one "+N" (the box used to cut a row in half,
 // and a long chip ran off the edge). Measured again when the window changes size.
 function fillChips(P0) {
-  const box = P0.chips, list = P0.list || [];
+  const box = P0.chips; let list = P0.list || [];
+  // (V6) on the narrow plates of a team fight 공격력 and 방어력 share one short chip, so both are always on show
+  if (hudEl.classList.contains('duo') || hudEl.classList.contains('trio')) {
+    const a = list[0], d = list[1];
+    if (a && d && /^공격력 /.test(a[0]) && /^방어력 /.test(d[0])) list = [['공' + a[0].slice(4) + ' 방' + d[0].slice(4), a[1] === 'warn' || d[1] === 'warn' ? 'warn' : a[1] || d[1]]].concat(list.slice(2));
+  }
   box.textContent = '';
   const chips = list.map(([t, c]) => { const x = el('span', 'chip ' + (c || ''), t); x.title = t; box.append(x); return x; });
   P0.refit = false;

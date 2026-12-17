@@ -33,7 +33,22 @@ function openAdmin() {
   admIn.value = ''; admMsg('');
   $('adm').hidden = false; admIn.focus(); // (in the tap itself: a phone opens its keyboard only then)
 }
-const closeAdmin = () => { admIn.blur(); $('adm').hidden = true; $('admHome').focus(); };
+const closeAdmin = () => { admIn.blur(); $('adm').hidden = true; $('admHome').focus({ preventScroll: true }); unshiftSoon(); };
+// (V6) On a phone the keyboard pushes the page up to show the box being typed into, and some phones leave it pushed once the
+// keyboard closes: the game is one fixed screen that never scrolls, so nothing could bring it back and every tap landed off
+// (관리자 모드's code box). Whenever nothing is being typed, whatever scrolled is put back where it belongs.
+const typing = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable); };
+function unshift() {
+  if (typing()) return;
+  if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  for (const el of [document.documentElement, document.body, $('game')]) if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+}
+// (not at once: leaving the box is the start of a tap, and the page jumping under the finger would send that tap somewhere else)
+function unshiftSoon() { setTimeout(unshift, 250); setTimeout(unshift, 600); } // (again once the keyboard has slid away)
+document.addEventListener('focusout', ev => { if (ev.target && /^(INPUT|TEXTAREA)$/.test(ev.target.tagName)) unshiftSoon(); });
+window.addEventListener('scroll', unshift, { passive: true });
+$('game').addEventListener('scroll', unshift, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', unshiftSoon);
 $('admHome').addEventListener('click', () => { if (ADMIN) setAdmin(false); else openAdmin(); });
 // (V81) The code is checked only when 확인 or Enter is pressed, and the page never writes into the box (only empties it when the
 // sheet opens). V79 still checked by itself as letters came in and emptied the box after a wrong code: a phone keyboard that was

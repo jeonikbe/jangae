@@ -4,7 +4,7 @@
 const MAXHP = 1000;
 const CHAR_IDS = ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'koyun', 'jaegyu', 'jaegyuJ', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'jahom'];
 // (V77) not out yet: only 관리자 모드 can pick them (the engine plays them like anyone else)
-const UNRELEASED = ['hochang', 'jogo', 'geto', 'chaeho', 'hongchan', 'hyungjin']; // (V78) 코윤 too, (V80) 익배 too, (V5.4) 익배 released, (V5.7) 코윤 released, (V5.8) 자홈 released
+const UNRELEASED = ['jogo', 'geto', 'chaeho', 'hongchan', 'hyungjin']; // (V78) 코윤 too, (V80) 익배 too, (V5.4) 익배 released, (V5.7) 코윤 released, (V5.8) 자홈 released, (V6) 호창 released
 const CHAR = {
   // 주력 comes back TUNE.regen after each of a fighter's own actions (형진's 모범생, 풀메이크업 and 숙성 4단계 add to it)
   gojo:   { hp: 1500, ceStart: 140, ceMax: 160, rctMax: 3, domain: 'void',   domStr: 4 },   // 반전술식 = 황금 사과
@@ -31,122 +31,122 @@ const CHAR = {
 // Every non-domain technique and basic strike can be blocked while 방패 stands (a domain's own hits and the sure hits inside one can't).
 const MOVES = {
   // 고죠 사토루
-  strike:     { cost: 0,  min: 60,  max: 75, bf: true },
-  blue:       { cost: 20, min: 90,  max: 120,  block: 0.30 },    // the target is burned out (술식 소진) for its next action blueBurn of the time
-  red:        { cost: 30, min: 115,  max: 140, block: 0.20 },
-  purple:     { cost: 30, min: 190, max: 235, block: 0.10 },
-  selfPurple: { cost: 50, min: 230, max: 275, block: 0.10 },   // 자폭 허식 「자」: cannot be dodged, may hurt 고죠 too
+  strike:     { cost: 0,  min: 45,  max: 60, bf: true },
+  blue:       { cost: 20, min: 70,  max: 95,  block: 0.30 },    // the target is burned out (술식 소진) for its next action blueBurn of the time
+  red:        { cost: 30, min: 90,  max: 110, block: 0.20 },
+  purple:     { cost: 30, min: 150, max: 185, block: 0.10 },
+  selfPurple: { cost: 50, min: 185, max: 215, block: 0.10 },   // 자폭 허식 「자」: cannot be dodged, may hurt 고죠 too
   // 료멘 스쿠나
   claw:       { cost: 0,  min: 200, max: 200 },   // (V66) 하율's only blow: always 200, and nothing can stop or soften it (hit: fixed)
-  dismantle:  { cost: 20, min: 165,  max: 220, block: 0.30 },
-  cleave:     { cost: 35, min: 205, max: 265, block: 0.20 },
-  fuga:       { cost: 60, min: 300, max: 355, block: 0.20 },
-  world:      { cost: 60, min: 380, max: 435, block: 0.10 },   // ignores every defence and can't be dodged (see hit)
-  tool:       { cost: 0,  min: 35,  max: 65 },    // 주구: follow-up right after 스쿠나's own attack; 무하한 can't block it
-  angying:    { cost: 0,  min: 40,  max: 65,  block: 0.40 },   // 큰 놈 사냥 (홍림, not giant): an extra 「앙잉..」 blow after each attack of his turn
+  dismantle:  { cost: 20, min: 155,  max: 210, block: 0.30 },
+  cleave:     { cost: 35, min: 195, max: 250, block: 0.20 },
+  fuga:       { cost: 60, min: 285, max: 335, block: 0.20 },
+  world:      { cost: 60, min: 360, max: 415, block: 0.10 },   // ignores every defence and can't be dodged (see hit)
+  tool:       { cost: 0,  min: 35,  max: 60 },    // 주구: follow-up right after 스쿠나's own attack; 무하한 can't block it
+  angying:    { cost: 0,  min: 25,  max: 40,  block: 0.40 },   // 큰 놈 사냥 (홍림, not giant): an extra 「앙잉..」 blow after each attack of his turn
   // 옷코츠 유타
-  slash:      { cost: 0,  min: 80, max: 105,  block: 0.40, bf: true },
-  speech:     { cost: 15, min: 105,  max: 130,  block: 0.30 },   // 주언 「움직이지 마」: a blast of voice that binds the target to strikes and 반전술식, and hurts 유타's throat
-  rika:       { cost: 30, min: 175, max: 220, block: 0.20 },
-  beam:       { cost: 35, min: 200, max: 250, block: 0.10 },   // 순애: only while 리카 is fully manifested
+  slash:      { cost: 0,  min: 45, max: 65,  block: 0.40, bf: true },
+  speech:     { cost: 15, min: 65,  max: 80,  block: 0.30 },   // 주언 「움직이지 마」: a blast of voice that binds the target to strikes and 반전술식, and hurts 유타's throat
+  rika:       { cost: 30, min: 105, max: 135, block: 0.20 },
+  beam:       { cost: 35, min: 120, max: 150, block: 0.10 },   // 순애: only while 리카 is fully manifested
   copy:       { cost: 30, min: 0,   max: 0 },     // 카피: only while 리카 is fully manifested; the copied technique's damage ×2 (max 500)
   // 나나미 켄토
-  blunt:      { cost: 0,  min: 75,  max: 100, block: 0.40, bf: true },   // (V77) 야동's basic: 립스틱 바르기
-  ratio:      { cost: 25, min: 55,  max: 85, block: 0.30, bf: true },   // 십할주법 7:3: a chance to hit the weak point
-  collapse:   { cost: 40, min: 95, max: 130, block: 0.20 },   // 와류: hits every enemy, may stop them (never a black flash)
-  rope:       { cost: 0,  min: 50,  max: 75, bf: true }, // 주구 「흑승」: right after 나나미's own attack, 3 per battle; ignores every defence; can black-flash
+  blunt:      { cost: 0,  min: 45,  max: 60, block: 0.40, bf: true },   // (V77) 야동's basic: 립스틱 바르기
+  ratio:      { cost: 25, min: 50,  max: 80, block: 0.30, bf: true },   // 십할주법 7:3: a chance to hit the weak point
+  collapse:   { cost: 40, min: 90, max: 125, block: 0.20 },   // 와류: hits every enemy, may stop them (never a black flash)
+  rope:       { cost: 0,  min: 50,  max: 70, bf: true }, // 주구 「흑승」: right after 나나미's own attack, 3 per battle; ignores every defence; can black-flash
   // (V66) 야동: wants to be a woman — the dress turns her, stage by stage, into a 여장괴물
-  bag:        { cost: 0,  min: 85,  max: 110,  block: 0.40, bf: true },  // 핸드백 후리기
-  heel:       { cost: 15, min: 115, max: 140, block: 0.30 },            // 하이힐 찍기: may stop the target a turn (heelStun)
-  kiss:       { cost: 25, min: 145, max: 180, block: 0.20 },            // 뽀뽀 세례: kissDrain of what lands comes back as HP; kissCd
-  twirl:      { cost: 25, min: 140, max: 170, block: 0.20 },            // 드레스 회오리: every enemy, may stop them (twirlStun); twirlCd
-  monster:    { cost: 35, min: 250, max: 295, block: 0.10 },            // 여장괴물 강림: from stage monsterAt; through every damage cut; monsterCd
+  bag:        { cost: 0,  min: 80,  max: 105,  block: 0.40, bf: true },  // 핸드백 후리기
+  heel:       { cost: 15, min: 70, max: 85, block: 0.30 },            // 하이힐 찍기: may stop the target a turn (heelStun)
+  kiss:       { cost: 25, min: 85, max: 100, block: 0.20 },            // 뽀뽀 세례: kissDrain of what lands comes back as HP; kissCd
+  twirl:      { cost: 25, min: 80, max: 95, block: 0.20 },            // 드레스 회오리: every enemy, may stop them (twirlStun); twirlCd
+  monster:    { cost: 35, min: 145, max: 165, block: 0.10 },            // 여장괴물 강림: from stage monsterAt; through every damage cut; monsterCd
   // (V66) 제웅: the pointy cheekbones (no more 광대 자국)
-  butt:       { cost: 0,  min: 85,  max: 100, block: 0.40, bf: true },  // 광대 박치기
-  poke:       { cost: 10, min: 115, max: 130, block: 0.30 },            // 뾰족 광대 찌르기: through the target's own damage cut
-  drill:      { cost: 15, min: 145, max: 160, block: 0.20 },            // 광대 드릴: the target takes drillCut more for drillTurns of its turns
-  rise:       { cost: 35, min: 180, max: 195, block: 0.10 },            // 광대 승천: may stop the target a turn (riseStun)
-  missile:    { cost: 35, min: 235, max: 265, block: 0.10 },            // 광대 미사일: missileCd
+  butt:       { cost: 0,  min: 70,  max: 85, block: 0.40, bf: true },  // 광대 박치기
+  poke:       { cost: 0, min: 90, max: 105, block: 0.30 },            // 뾰족 광대 찌르기: through the target's own damage cut
+  drill:      { cost: 15, min: 120, max: 135, block: 0.20 },            // 광대 드릴: the target takes drillCut more for drillTurns of its turns
+  rise:       { cost: 35, min: 150, max: 165, block: 0.10 },            // 광대 승천: may stop the target a turn (riseStun)
+  missile:    { cost: 35, min: 195, max: 215, block: 0.10 },            // 광대 미사일: missileCd
   // 쿠기사키 노바라 (추령주법) — before V66
-  hammer:     { cost: 0,  min: 50,  max: 75,  block: 0.40, bf: true }, // a hit drives 1 nail in
-  nail:       { cost: 20, min: 75,  max: 105,  block: 0.30 },   // 못 박기: a hit leaves 3 nails in the target
+  hammer:     { cost: 0,  min: 50,  max: 70,  block: 0.40, bf: true }, // a hit drives 1 nail in
+  nail:       { cost: 20, min: 70,  max: 100,  block: 0.30 },   // 못 박기: a hit leaves 3 nails in the target
   hairpin:    { cost: 30, min: 35,  max: 50 },    // 「비녀」: damage per nail; every nail in every enemy goes off. Nails already inside: 무하한 can't block
-  resonance:  { cost: 45, min: 125,  max: 170 },   // 「공명」: straw doll + the nails in the target (+resNail each, all used up); ignores every defence
+  resonance:  { cost: 45, min: 120,  max: 160 },   // 「공명」: straw doll + the nails in the target (+resNail each, all used up); ignores every defence
   // 후시구로 토우지 (천여주박: every move is the body or a cursed tool, so nothing costs 주력 — cooldowns instead)
-  fist:       { cost: 0,  min: 80, max: 105, block: 0.40 },  // no 크리티컬: it takes cursed energy
-  cloud:      { cost: 0,  min: 165, max: 195, block: 0.20 },  // 유운: a three-section staff that hits as hard as its wielder
-  soul:       { cost: 0,  min: 110, max: 135, block: 0.30 },  // 석혼도: cuts the soul, so damage reduction (진화·적응·완전현현·…) doesn't help
-  spear:      { cost: 0,  min: 135, max: 165 },               // 천역모: cancels techniques on contact — 무하한 can't stop it (nor 토우지's next blow), the target burns out
+  fist:       { cost: 0,  min: 60, max: 80, block: 0.40 },  // no 크리티컬: it takes cursed energy
+  cloud:      { cost: 0,  min: 120, max: 150, block: 0.20 },  // 유운: a three-section staff that hits as hard as its wielder
+  soul:       { cost: 0,  min: 85, max: 105, block: 0.30 },  // 석혼도: cuts the soul, so damage reduction (진화·적응·완전현현·…) doesn't help
+  spear:      { cost: 0,  min: 105, max: 120 },               // 천역모: cancels techniques on contact — 무하한 can't stop it (nor 토우지's next blow), the target burns out
   // 익배: 아으 (his strike), 안궁금해 (seals the target's next technique), 스카ㄱㄱ (a "study café" that is really a PC방: the target loses a turn),
   // 가스라이팅 (대하율 fights in his place for TUNE.gaslightTurns of his turns), and 대하율's blow: 하율's basic (겨드랑이 펀치) at twice its damage, no 크리티컬 (engine id stays 'mahoraga')
-  mstrike:    { cost: 0,  min: 75, max: 90,  block: 0.40, bf: true },
-  nocare:     { cost: 10, min: 105, max: 120, block: 0.30 },
-  pcbang:     { cost: 35, min: 130, max: 150, block: 0.20 },
+  mstrike:    { cost: 0,  min: 50, max: 65,  block: 0.40, bf: true },
+  nocare:     { cost: 10, min: 70, max: 85, block: 0.30 },
+  pcbang:     { cost: 35, min: 95, max: 110, block: 0.20 },
   gaslight:   { cost: 30, min: 0,   max: 0 },
-  mahoraga:   { cost: 0,  min: 140, max: 185, block: 0.40 },
+  mahoraga:   { cost: 0,  min: 115, max: 150, block: 0.40 },
   // 조바오 (돌연변이 주해): 판다 핵 by default, 고릴라 핵 for a few turns, and a spare core that gets him back up once
-  paw:        { cost: 0,  min: 80,  max: 100,  block: 0.40, bf: true },
-  belly:      { cost: 15, min: 110, max: 125, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
+  paw:        { cost: 0,  min: 45,  max: 60,  block: 0.40, bf: true },
+  belly:      { cost: 15, min: 65, max: 80, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
   gorilla:    { cost: 20, min: 0,   max: 0 },                  // 고릴라 핵: switch cores, then a punch at once
-  drum:       { cost: 35, min: 170, max: 195, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
+  drum:       { cost: 35, min: 110, max: 125, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
   // 카시모 하예성: his cursed energy carries a charge — 여의봉 leaves 전하 in what it hits, 방전 follows it home
-  rod:        { cost: 0,  min: 65,  max: 95,  block: 0.40, bf: true }, // 여의봉: a landed blow leaves 1 전하 (3 at most)
-  bolt:       { cost: 30, min: 65,  max: 100, block: 0.30 },   // 방전: +boltPer for every 전하 in the target (all used up); a full charge stops it a turn; 천여주박 can't slip it
+  rod:        { cost: 0,  min: 50,  max: 75,  block: 0.40, bf: true }, // 여의봉: a landed blow leaves 1 전하 (3 at most)
+  bolt:       { cost: 30, min: 50,  max: 80, block: 0.30 },   // 방전: +boltPer for every 전하 in the target (all used up); a full charge stops it a turn; 천여주박 can't slip it
   amber:      { cost: 0,  min: 0,   max: 0 },                  // 환수호박: once — the body turns into lightning, then breaks
-  thunder:    { cost: 30, min: 175, max: 210, block: 0.10 },   // 뇌격 (환수호박 only): as fast as light — 육안 can't read it, 무하한 can't slow it, nobody slips it
-  wave:       { cost: 20, min: 155, max: 170, block: 0.20 },   // 전자파 (환수호박 only): every enemy, 1 전하 each
+  thunder:    { cost: 30, min: 135, max: 165, block: 0.10 },   // 뇌격 (환수호박 only): as fast as light — 육안 can't read it, 무하한 can't slow it, nobody slips it
+  wave:       { cost: 20, min: 115, max: 130, block: 0.20 },   // 전자파 (환수호박 only): every enemy, 1 전하 each
   // 동연 스구루 (주령조술): curses swallowed earlier come out to fight; some shield him
-  gfist:      { cost: 0,  min: 65,  max: 80, block: 0.40, bf: true }, // 체술
-  curse:      { cost: 15, min: 95, max: 110, block: 0.30 },   // 주령 방출: one curse from his stock — it strikes, then stays out and keeps biting
-  bite:       { cost: 0,  min: 25,  max: 40,  block: 0.30 },   // a released curse's own attack, after each of 동연's actions
-  horde:      { cost: 30, min: 125,  max: 140,  block: 0.20 },   // 주령 떼: two curses burst out over every enemy, and stay out biting
-  uzumaki:    { cost: 20, min: 165, max: 180, block: 0.10 },   // 극번 「감마」: every curse he holds, stock and released, wound into one blow (+uzuPer each)
+  gfist:      { cost: 0,  min: 40,  max: 55, block: 0.40, bf: true }, // 체술
+  curse:      { cost: 15, min: 55, max: 70, block: 0.30 },   // 주령 방출: one curse from his stock — it strikes, then stays out and keeps biting
+  bite:       { cost: 0,  min: 20,  max: 35,  block: 0.30 },   // a released curse's own attack, after each of 동연's actions
+  horde:      { cost: 30, min: 75,  max: 90,  block: 0.20 },   // 주령 떼: two curses burst out over every enemy, and stay out biting
+  uzumaki:    { cost: 15, min: 105, max: 120, block: 0.10 },   // 극번 「감마」: every curse he holds, stock and released, wound into one blow (+uzuPer each)
   // 정죠고
-  jfist:      { cost: 0,  min: 65,  max: 80, block: 0.40, bf: true }, // 체술: fists wreathed in fire
-  insects:    { cost: 10, min: 95, max: 110, block: 0.30 },   // 화충: ember insects: 화상 that lasts insectAdd turns longer (scaldMax at most)
-  erupt:      { cost: 30, min: 125, max: 140, block: 0.20 },   // 화산: the ground under the target erupts (화상)
-  meteor:     { cost: 25, min: 165, max: 180, block: 0.10 },   // 극번 「운」: a meteor out of the sky (화상), meteorCd own turns before the next
+  jfist:      { cost: 0,  min: 45,  max: 60, block: 0.40, bf: true }, // 체술: fists wreathed in fire
+  insects:    { cost: 10, min: 70, max: 90, block: 0.30 },   // 화충: ember insects: 화상 that lasts insectAdd turns longer (scaldMax at most)
+  erupt:      { cost: 30, min: 95, max: 110, block: 0.20 },   // 화산: the ground under the target erupts (화상)
+  meteor:     { cost: 25, min: 130, max: 145, block: 0.10 },   // 극번 「운」: a meteor out of the sky (화상), meteorCd own turns before the next
   // 형진 (공부): every technique he uses moves his 공부 단계 up 1–3 (TUNE.studySkill)
-  pen:        { cost: 0,  min: 65, max: 90,  block: 0.40, bf: true }, // 샤프 찌르기
-  quiz:       { cost: 15, min: 100, max: 120, block: 0.30 },   // 쪽지 시험: the target may burn out (quizBurn); the cheap way to study
-  book:       { cost: 20, min: 125, max: 150, block: 0.20 },   // 문제집 내려치기
-  exam:       { cost: 30, min: 170, max: 190, block: 0.10 },   // 수능 한 방: examCd own turns before the next
+  pen:        { cost: 0,  min: 55, max: 75,  block: 0.40, bf: true }, // 샤프 찌르기
+  quiz:       { cost: 15, min: 80, max: 95, block: 0.30 },   // 쪽지 시험: the target may burn out (quizBurn); the cheap way to study
+  book:       { cost: 20, min: 105, max: 120, block: 0.20 },   // 문제집 내려치기
+  exam:       { cost: 30, min: 135, max: 155, block: 0.10 },   // 수능 한 방: examCd own turns before the next
   // 호창 (농구)
-  dribble:    { cost: 0,  min: 75, max: 90,  block: 0.40, bf: true }, // (V77) 4급 caps // 드리블 돌파: a landed one fills 주력 (속공)
-  cross:      { cost: 15, min: 105, max: 120,  block: 0.30 },   // 크로스오버: the target's ankles go (crossStun: stopped a turn)
-  three:      { cost: 20, min: 135, max: 150, block: 0.20 },   // 3점슛: threeCrit of the time it's all net (×threeMult)
-  dunk:       { cost: 10, min: 175, max: 190, block: 0.10 },   // 덩크: dunkCd own turns before the next
+  dribble:    { cost: 0,  min: 65, max: 80,  block: 0.40, bf: true }, // (V77) 4급 caps // 드리블 돌파: a landed one fills 주력 (속공)
+  cross:      { cost: 15, min: 90, max: 105,  block: 0.30 },   // 크로스오버: the target's ankles go (crossStun: stopped a turn)
+  three:      { cost: 20, min: 120, max: 135, block: 0.20 },   // 3점슛: threeCrit of the time it's all net (×threeMult)
+  dunk:       { cost: 10, min: 155, max: 170, block: 0.10 },   // 덩크: dunkCd own turns before the next
   // 홍찬 (거울 셀카)
-  stick:      { cost: 0,  min: 60, max: 80,  block: 0.40, bf: true }, // 셀카봉 휘두르기
-  flash:      { cost: 20, min: 85, max: 105,  block: 0.30 },   // 플래시 셀카: may stop the target a turn (flashStun)
+  stick:      { cost: 0,  min: 45, max: 65,  block: 0.40, bf: true }, // 셀카봉 휘두르기
+  flash:      { cost: 20, min: 70, max: 85,  block: 0.30 },   // 플래시 셀카: may stop the target a turn (flashStun)
   mirror:     { cost: 10, min: 0,   max: 0 },                  // 거울 셀카: the next single blow at him is cut and part of it goes back (a technique far more than a basic)
-  shot:       { cost: 20, min: 145, max: 175, block: 0.10 },   // 인생샷: shotCd own turns before the next
+  shot:       { cost: 20, min: 120, max: 145, block: 0.10 },   // 인생샷: shotCd own turns before the next
   // 채호 (재능충): talentP of his blows come out brilliant (×talentMult)
-  tap:        { cost: 0,  min: 65, max: 80,  block: 0.40, bf: true }, // 대충 툭
-  copycat:    { cost: 10, min: 95, max: 110, block: 0.30 },   // 한 번 보고 따라 하기
-  first:      { cost: 15, min: 125, max: 140, block: 0.20 },   // 공부 안 해도 1등: the target may burn out (firstBurn)
-  prodigy:    { cost: 25, min: 165, max: 180, block: 0.10 },   // 재능 폭발: prodigyCd own turns before the next
+  tap:        { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true }, // 대충 툭
+  copycat:    { cost: 10, min: 80, max: 95, block: 0.30 },   // 한 번 보고 따라 하기
+  first:      { cost: 15, min: 105, max: 120, block: 0.20 },   // 공부 안 해도 1등: the target may burn out (firstBurn)
+  prodigy:    { cost: 25, min: 140, max: 155, block: 0.10 },   // 재능 폭발: prodigyCd own turns before the next
   // (V77) 코윤: 왼손 잽, 독 묻히기 (독 stacks), 재산몰수 (takes 주력), 좌파 레프트 (harder for every 독 stack); 왼손 카운터 after 브레인 악셀
-  jab:        { cost: 0,  min: 60, max: 80,  block: 0.40, bf: true },
-  poison:     { cost: 25, min: 80, max: 105, block: 0.30 },
-  seize:      { cost: 10, min: 90, max: 105, block: 0.30 },
-  lefthook:   { cost: 20, min: 120, max: 135, block: 0.20 },   // (V5.9) 좌파 드래프트 (was 좌파 레프트): past the target's own defence; hookCd
-  impeach:    { cost: 30, min: 160, max: 175, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
-  counter:    { cost: 0,  min: 75, max: 95 },
+  jab:        { cost: 0,  min: 45, max: 60,  block: 0.40, bf: true },
+  poison:     { cost: 25, min: 75, max: 100, block: 0.30 },
+  seize:      { cost: 10, min: 65, max: 80, block: 0.30 },
+  lefthook:   { cost: 20, min: 85, max: 100, block: 0.20 },   // (V5.9) 좌파 드래프트 (was 좌파 레프트): past the target's own defence; hookCd
+  impeach:    { cost: 30, min: 115, max: 130, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
+  counter:    { cost: 0,  min: 70, max: 90 },
   // (V77) 재규: 규언's (G) and 재원's (J) version of each move
-  liftG:      { cost: 0,  min: 65, max: 80,  block: 0.40, bf: true },   // 리프팅 0~5개
-  liftJ:      { cost: 0,  min: 45, max: 60,  block: 0.40, bf: true },   // 리프팅 10~100개
-  passG:      { cost: 5, min: 95, max: 110,  block: 0.30 },             // 패스: 삑사리
-  passJ:      { cost: 5, min: 75, max: 90, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
-  dribG:      { cost: 15, min: 125, max: 140, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
-  dribJ:      { cost: 15, min: 95, max: 110, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
-  shootG:     { cost: 30, min: 165, max: 180, block: 0.10 },             // 슛: 소녀 슛
-  shootJ:     { cost: 30, min: 165, max: 180, block: 0.10 },            // 슛: 콜파머 슛 (shootStun; shootCd)
+  liftG:      { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },   // 리프팅 0~5개
+  liftJ:      { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },   // 리프팅 10~100개
+  passG:      { cost: 0, min: 85, max: 100,  block: 0.30 },             // 패스: 삑사리
+  passJ:      { cost: 0, min: 80, max: 95, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
+  dribG:      { cost: 5, min: 115, max: 130, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
+  dribJ:      { cost: 10, min: 100, max: 115, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
+  shootG:     { cost: 15, min: 155, max: 170, block: 0.10 },             // 슛: 소녀 슛
+  shootJ:     { cost: 25, min: 170, max: 190, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
   // (V5.7) 자홈: 짜파게티 머리, 람자홈자홈자홈, 제로투. 람자홈 leaves him 흥 (grooveMax at most, kept all fight), and 제로투 hits +grooveK a 흥
-  hairWhip:   { cost: 0,  min: 65, max: 80,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
-  sauce:      { cost: 10, min: 95, max: 110, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
-  ramja:      { cost: 30, min: 125, max: 140, block: 0.20 },            // 람자홈자홈자홈: the song stuck in their head (ramjaStun), 흥 +1
-  zerotwo:    { cost: 25, min: 165, max: 180, block: 0.10 }             // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
+  hairWhip:   { cost: 0,  min: 50, max: 65,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
+  sauce:      { cost: 10, min: 75, max: 90, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
+  ramja:      { cost: 30, min: 100, max: 115, block: 0.20 },            // 람자홈자홈자홈: the song stuck in their head (ramjaStun), 흥 +1
+  zerotwo:    { cost: 25, min: 135, max: 150, block: 0.10 }             // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
 };
 const SHIKI = {
   // 대하율 (익배's 가스라이팅): a summon with its own HP that acts after 익배 every turn while it is out; threat: how keen an enemy is to go after it
@@ -177,11 +177,11 @@ const TUNE = {
   domBuffTurns: 5, domBuffDmg: 1.15,
   clashAnswer: 0.85, clashCe: 0.002, clashP: [0.1, 0.9], clashMinP: 0.4,
   swordAtk: 0, swordSelfDef: 0.45, swordSelfAtk: 0.15, peeAtk: 0.15, peeDef: 0.15, peeMax: 5, hellBack: 0.25, gardenCost: 2, // (V77) 소인국: 홍림 himself +45% def, +15% atk; 오줌받아라: 젖음 stacks (−15% atk and def each, peeMax; V87 from −12%), no healing // (V68) 오줌: a stack of −15% attack or −15% defence each of her turns; 밤샘 피시방: enemies pay gardenCost × 주력
-  toiletDmg: [140, 170], hellHits: 3, hellDmg: [55, 70],
+  toiletDmg: [135, 160], hellHits: 3, hellDmg: [50, 65],
   teamTurns: true,                              // each side gets one action per turn and a pair's members take turns
   spShare: true,                                // (V77) a 3-member side with one 특급: the 특급 takes every other turn of its side
   defCap: 0.9,                                  // (V77) all defence together: 90% at most
-  voidStun: 5, voidDmg: [165, 210],              // 모루 지옥 (V66): every enemy stopped while it is open + a little damage
+  voidStun: 5, voidDmg: [155, 200],              // 모루 지옥 (V66): every enemy stopped while it is open + a little damage
   shrineHits: 5, shrineDmg: [85, 115], shrineDrain: 30,  // 복마어주자: 4 slashes on every enemy, and the stench takes shrineDrain 주력 from each
   blueBurn: 0, gojoBurn: 0.25, // (V77) every technique of 한길's: the target's next action is a basic gojoBurn of the time
   toolUses: 3, toolStun: 0.25,                  // 주구: 3 uses, swung right after an attack (how often: AI.sukuna.tool); a landed hit stops the target 1 turn some of the time
@@ -198,8 +198,8 @@ const TUNE = {
   speechBind: 0.9, speechTurns: 2, speechSelf: 0, speechCd: 2, // 고함: 90% → the target's next 2 turns are strikes / 반전술식 only; throat damage, cooldown
   beamCd: 3,                                    // 순애 cooldown
   copyMult: 1.5, copyMax: 300, copyPer: 99,   // (V77) always, 300 at most        // 카피 (copyPer times per 완전현현): an enemy's just-used technique, thrown back for double damage, 360 at most
-  rikaFrom: 6, rikaTurns: 4, rikaCd: 5, rikaDmg: 1.2, rikaDef: 0.3, rikaCe: 30, rikaStrikeCe: 5, // 우유 원샷: from game turn rikaFrom+1, rikaTurns of 홍림's turns, back rikaCd of his turns after it ends
-  swordHits: 3, swordDmg: [50, 70], swordDef: 0, // 소인국: stomps on every enemy (V66: their attacks are cut by swordAtk while it is open; no more swordDef)
+  rikaFrom: 6, rikaTurns: 4, rikaCd: 5, rikaDmg: 1.25, rikaDef: 0.35, rikaCe: 30, rikaStrikeCe: 5, // 우유 원샷: from game turn rikaFrom+1, rikaTurns of 홍림's turns, back rikaCd of his turns after it ends
+  swordHits: 3, swordDmg: [50, 65], swordDef: 0, // 소인국: stomps on every enemy (V66: their attacks are cut by swordAtk while it is open; no more swordDef)
   // 나나미 켄토
   nanamiBf: 0.3, nanamiBfZone: 0.3,             // (V77) 치명적인 매력            // 크리티컬 연속 기록: 나나미's 둔도, 십할주법 and 흑승 can black-flash; higher odds in the zone
   ratioCrit: 0.65, ratioMult: 1.5,              // 십할주법 7:3: weak-point hit for ×1.5
@@ -219,7 +219,7 @@ const TUNE = {
   resNail: 35, resCd: 4,                        // 공명: +resNail per nail in the target, resCd own turns of cooldown
   luckyBase: 0, luckyStep: 0.1, luckyCe: 10,  // 럭키: after an attack a chance of one more (+주력); each extra one in the same turn is 10%p less likely
   resStun: 0.3,                                 // 공명: 30% of the time the soul blow stops the target a turn
-  cloudCd: 2, soulCd: 1, spearCd: 3, spearBurn: 1, spearBreach: 1, // 토우지's tools: own turns of cooldown; 천역모 seals the target's techniques for its next N actions (breach: 토우지's next attack also passes 무하한)
+  cloudCd: 2, soulCd: 1, spearCd: 1, spearBurn: 1, spearBreach: 1, // 토우지's tools: own turns of cooldown; 천역모 seals the target's techniques for its next N actions (breach: 토우지's next attack also passes 무하한)
   // V56 (1:1): 대도's tools can't be shrugged off with 채호's 재능 (toolPierce 1); 동연's released curses bite past 형진's 공부
   // (biteStudy: how much of it still counts, 0 = none) and past 호창's 블록슛 (biteSwat: how often it still catches one, 0 = never)
   toolPierce: 1, biteStudy: 0, biteSwat: 0,
@@ -234,8 +234,8 @@ const TUNE = {
   // he steps back (no action, no 주력) and every blow aimed at him lands on 대하율. 대하율 has no 숙성.
   // 「밤샘 피시방」 (his domain, engine id garden): gardenHits strikes on every enemy, and each one burns out for gardenBurn of its actions
   shikiMax: 1, shikiHit: 0.65, nocareBurn: 2, pcbangStun: 1, pcbangCd: 2, nocareCd: 1, gaslightTurns: 7, gaslightAt: 500,
-  pcroomTurns: 2, pcroomCut: 0.6,               // PC방 (익배): stopped, burned out or bound, he runs off to the PC방 — the next pcroomTurns of his turns he takes pcroomCut less
-  gardenHits: 3, gardenDmg: [70, 105], gardenBurn: 0,  // (V66) 밤샘 피시방: basic strikes only while it is open (no more burnout)
+  pcroomTurns: 2, pcroomCut: 0.45,               // PC방 (익배): stopped, burned out or bound, he runs off to the PC방 — the next pcroomTurns of his turns he takes pcroomCut less
+  gardenHits: 3, gardenDmg: [65, 100], gardenBurn: 0,  // (V66) 밤샘 피시방: basic strikes only while it is open (no more burnout)
   gutsCe: 20, gutsHp: 100,                        // 근성: once a battle a blow that would drop 노바라 leaves her standing at 1 HP, and she gets 주력
   nailMax: 5,                                   // 못: how many of 노바라's nails one body can hold
   // 특급 passive (more damage to anyone below special grade, less taken from them): removed in V38, kept at 0
@@ -244,38 +244,38 @@ const TUNE = {
   // 먹방 (each blow he lands eats pandaEat of the target's HP back for him; his move numbers are already halved for it);
   // 폭식 모드 (switch + 4 more of his turns) hits harder and opens 드럼통 폭탄. 드럼통 가두기 stops the target some of the time
   tankAt: 0.5, // V50.5: 탱커 holds only while 조바오 has more than tankAt of his HP (before: always)
-  pandaEat: 0.1, pandaEatMax: 75, gorillaTurns: 4, gorillaDmg: 1.4, gorillaCd: 2, drumCd: 2, bellyStun: 0.35, bellyCd: 1,
+  pandaEat: 0.1, pandaEatMax: 75, gorillaTurns: 4, gorillaDmg: 1.4, gorillaCd: 2, drumCd: 2, bellyStun: 0.35, bellyCd: 2,
   // 카시모 하예성: 전하 (3 at most in one body), 방전's bonus per 전하; a 방전 that cashes in boltStunAt or more stops the target.
   // 사춘기 대폭발: the switch turn + amberTurns more of his own; amberHeal HP back, amberActs actions a turn, 주력 무제한 (full, and nothing costs any),
   // nothing can stop him. When it ends his body breaks apart: he falls. 리즈시절: lizP of his turns his attacks hit ×lizMult
-  chargeMax: 3, boltPer: 35, boltStunAt: 3, boltStunP: 0.5, amberHeal: 100, amberActs: 2, amberTurns: 8, amberAt: 0.3, /* (V77) a passive: at amberAt of his HP */ amberRate: 0.5, thunderCd: 2, waveCd: 1, lizP: 0.1, lizMult: 2,
+  chargeMax: 3, boltPer: 35, boltStunAt: 3, boltStunP: 0.5, amberHeal: 100, amberActs: 2, amberTurns: 8, amberAt: 0.3, /* (V77) a passive: at amberAt of his HP */ amberRate: 0.5, thunderCd: 2, waveCd: 1, lizP: 0.1, lizMult: 1.8,
   // 동연 스구루: curses in stock (start, most), one more every getoEvery of his turns; a curse throws itself in front of a
   // single blow getoShield of the time (getoCut less damage, the curse is lost). 극번: needs uzuMin curses (stock + released), uzuPer each
   // released curses: outMax at once, for outTurns of his turns after the last release
-  getoStart: 5, getoMax: 8, getoEvery: 2, getoShield: 0.35, getoCut: 0.6, uzuMin: 2, uzuPer: 45, uzumakiCd: 3, hordeCd: 2, outMax: 2, outTurns: 3,
+  getoStart: 5, getoMax: 8, getoEvery: 2, getoShield: 0.35, getoCut: 0.6, uzuMin: 2, uzuPer: 45, uzumakiCd: 2, hordeCd: 2, outMax: 2, outTurns: 3,
   // 정죠고: his fire leaves 화상 (scaldDmg at the start of each of the target's next scaldTurns turns); 화충 stretches it by insectAdd (scaldMax at most); 극번 「운」's cooldown;
   // 개관철위산: volcanoHits blows of fire on every enemy, and 화상 for scaldDom turns
-  scaldTurns: 3, scaldDmg: 25, scaldMax: 5, insectAdd: 2, eruptStun: 0.25, meteorCd: 2, volcanoHits: 3, volcanoDmg: [75, 100], scaldDom: 5,
+  scaldTurns: 3, scaldDmg: 25, scaldMax: 5, insectAdd: 2, eruptStun: 0.25, meteorCd: 2, volcanoHits: 3, volcanoDmg: [70, 95], scaldDom: 5,
   // 형진: 공부 단계 (0 up to studyMax) — +studySkill for every technique he uses;
   // each stage is studyAtk more damage and studyDef less taken (90% at most)
-  studyStart: 30, studyMax: 100, studyAtk: 0.0125, studyDef: 0.004, studySkill: [7, 11], quizBurn: 0.5, examCd: 4,
+  studyStart: 30, studyMax: 100, studyAtk: 0.01, studyDef: 0.0035, studySkill: [7, 11], quizBurn: 0.5, examCd: 4,
   // 호창: 크로스오버's ankle break, 3점슛's clean ones, 덩크's wait; 「농구 코트」 (engine id court): courtHits balls at every enemy.
   // While the court is open every 3점슛 is clean and his 블록슛 comes courtSwat times as often
-  crossStun: 0.5, threeCrit: 0.6, threeMult: 1.5, dunkCd: 1, courtHits: 3, courtDmg: [70, 90], courtSwat: 2,
-  swatP: 0.75, swatCut: 0.6,                    // 블록슛: swatP of the single blows at him land swatCut lighter
+  crossStun: 0.5, threeCrit: 0.6, threeMult: 1.5, dunkCd: 1, courtHits: 3, courtDmg: [65, 85], courtSwat: 2,
+  swatP: 0.75, swatCut: 0.5,                    // 블록슛: swatP of the single blows at him land swatCut lighter
   // 홍찬: 플래시's stop; 거울 셀카 comes with a poke of the 셀카봉 at mirrorPoke strength and holds for mirrorTurns of his turns (or until a blow meets it): that blow is mirrorCut lighter,
   // and mirrorBack of a technique (mirrorBackBasic of a basic strike) goes back at whoever threw it, with mirrorCe 주력 for a technique caught; mirrorCd own turns between mirrors; 인생샷's wait
   mirrorTeam: 1, mirrorAllyK: 0.5, // V50.5: the mirror also meets the next single blow at one of 홍찬's teammates; for a teammate it cuts and sends back mirrorAllyK of the usual
   flashStun: 0.45, mirrorPoke: 1, mirrorTurns: 3, mirrorCd: 2, mirrorCut: 0.75, mirrorBack: 1, mirrorBackBasic: 0.3, mirrorCe: 15, shotCd: 1,
   // 채호: 재능 발휘 (talentP of his blows, ×talentMult; talentLate more under calmAt HP, when he finally tries); 따라 하기 ×copycatMult right after an enemy showed a technique; 공부 안 해도 1등's burnout; 재능 폭발's wait
-  talentP: 0.5, talentLate: 0, talentMult: 2, copycatMult: 1.45, firstBurn: 0.5, prodigyCd: 2,
-  talentDefP: 0.55, talentDefCut: 0.5,          // 재능 (taking blows): talentDefP of the single blows at him land talentDefCut lighter
+  talentP: 0.5, talentLate: 0, talentMult: 1.8, copycatMult: 1.45, firstBurn: 0.5, prodigyCd: 2,
+  talentDefP: 0.55, talentDefCut: 0.4,          // 재능 (taking blows): talentDefP of the single blows at him land talentDefCut lighter
   // V37 passives for 2–4급 (their everyday blows hit lighter; these carry the difference):
   // 주환 근육 갑옷 · 제웅 광대 쿠션 (less damage taken), 야동 풀메이크업 (less taken once made up), 채호 여유 (less taken at calmAt HP or more),
   // 동연 소화 (HP back for every swallow), 형진 모범생 (more 주력 a turn), 대도 훔친 간식 (HP back from what his blows take),
   // 호창 속공 (주력 for a landed 드리블), 홍찬 보정 필터 (once: under filterAt HP, filterHeal back), 주환 힘힘힘 (jogoPower more damage, but defence counts double against him)
-  jogoArmor: 0, nobaraArmor: 0.2, nanamiArmor0: 0.12, nanamiArmor: 0.25, chaehoCalm: 0, calmAt: 0.5, getoFeed: 40, studyRegen: 0,
-  tojiDrain: 0.25, hochangFast: 20, filterAt: 600, filterHeal: 500, jogoPower: 0.75,
+  jogoArmor: 0, nobaraArmor: 0.15, nanamiArmor0: 0.12, nanamiArmor: 0.25, chaehoCalm: 0, calmAt: 0.5, getoFeed: 40, studyRegen: 0,
+  tojiDrain: 0.25, hochangFast: 20, filterAt: 600, filterHeal: 500, jogoPower: 0.6,
   jogoDefK: 1.2,   // 힘힘힘 — how many times over every defence counts against 주환
   // 광역 분산 (team fights): an area attack or a domain that strikes n enemies at once deals aoeSplit[n − 1] of its damage to each
   aoeSplit: [1, 0.65, 0.55],
@@ -288,27 +288,28 @@ const TUNE = {
   // (V5.7) 좌익: against leftFoes 코윤 deals leftAtk more and takes leftDef less; 조바오's 드럼통 doesn't work on him (드럼통 가두기 never shuts
   // him in, 드럼통 폭탄 doesn't cut past his defence).
   // 「사회주의」 (engine id social): socialHits blows on every enemy; while it is open every enemy attack and defence increase is gone, and 코윤 has socialSelfDef
-  leftAtk: 0.2, leftDef: 0.2, socialHits: 3, socialDmg: [50, 70], socialSelfDef: 0.2,
+  leftAtk: 0.15, leftDef: 0.15, socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
   brainEvery: 3, poisonAdd: 2, poisonMax: 6, poisonDmg: 15, seizeCe: 30, seizePoison: 1, hookPer: 0.15, hookCd: 2, impeachTurns: 2, impeachCd: 2,
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.9, auraStep: 100, auraK: 0.00175, auraMin: -500, auraInf: 500, auraInfAtk: 5, auraInfDef: 0.75,
-  sauceBurn: 0.5, ramjaStun: 0.4, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.28, grooveSpend: false, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight (grooveSpend false)
-  hypeP: 0.8, hypeAtk: 0.6, hypeDef: 0.55, hypeTurns: 1, passAura: 30, dribGBurn: 0.5, shootStun: 0.4, shootCd: 2 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.002, auraDefK: 0.001, auraMin: -500, auraInf: 400, auraInfAtk: 3, auraInfDef: 0.5, // (V6) up 0~100 / down 0~50; 10 = +2% atk, +1% def; 400 → 무한
+  sauceBurn: 0.5, ramjaStun: 0.4, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.22, grooveSpend: false, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight (grooveSpend false)
+  stopCd: 2, basicOnlyCd: 1, shootGCd: 2, // (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
+  hypeP: 0.5, hypeAtk: 0.5, hypeDef: 0.45, hypeTurns: 1, passAura: 30, dribGBurn: 0.5, shootCd: 0 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side
 };
 const RCT_COST = 20;
 // V48 — 공격 슬롯: every fighter's attacks are [평타, 능력1, 능력2, 능력3, 능력4] (the later, the stronger; 능력4 only for some).
 // GRADE_N is each fighter's grade as a number (0 = 특급). SLOT_CAP[grade][slot] is the most a slot's own roll may be (MOVES max); 특급 (grade 0) has no limit. Damage boosts don't count,
 // and what a move collects on top (여드름, 덩어리, 광대 자국) doesn't either — GRADE_CAP only keeps that total from running away.
 // 67급 하율 (no caps, no abilities), 특급 한길·홍림·야동, 1급 예성·대도, 2급 조바오·제웅, 3급 익배·재규·형진·호창, 4급 코윤·주환·동연·채호·홍찬
-const GRADE_N = { gojo: 0, sukuna: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 2, nobara: 2, megumi: 3, jaegyu: 4, jaegyuJ: 4, jahom: 4, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4 }; // (V77) the user's grades, (V81) 형진 3급, (V87) 호창 3급
+const GRADE_N = { gojo: 0, sukuna: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 3, nobara: 2, megumi: 4, jaegyu: 4, jaegyuJ: 4, jahom: 3, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4 }; // (V77) the user's grades, (V81) 형진 3급, (V87) 호창 3급, (V6) 익배 4급 · 자홈 3급 · 조바오 3급
 const GRADE_67 = new Set(['sukuna']);
 // (V5.8) a domain that exists but can't be used for now (the user: 코윤's 「사회주의」 locked); CHAR[id].domain is null meanwhile
 const DOMAIN_LOCKED = { koyun: 'social', nobara: 'hell', megumi: 'garden' }; // (V5.8) 제웅's 「광대지옥」 and 익배's 「밤샘 피시방」 too
 const LEFT_FOES = new Set(['gojo', 'yuta', 'panda', 'chaeho', 'hyungjin']); // (V5.7) 코윤's 좌익: 한길·홍림·조바오(현성)·채호·형진
 const SLOTS = {
   gojo: ['strike', 'blue', 'red', 'purple', 'selfPurple'], sukuna: ['claw'], yuta: ['slash', 'speech', 'rika', 'beam', 'copy'],
-  kashimo: ['rod', 'bolt', 'wave', 'thunder'], koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'], megumi: ['mstrike', 'nocare', 'pcbang', 'gaslight'], jogo: ['jfist', 'insects', 'erupt', 'meteor'],
+  kashimo: ['rod', 'bolt', 'wave', 'thunder'], koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', null, 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'], megumi: ['mstrike', 'nocare', 'pcbang', 'gaslight'], jogo: ['jfist', 'insects', 'erupt', 'meteor'],
   geto: ['gfist', 'curse', 'horde', 'uzumaki'], hyungjin: ['pen', 'quiz', 'book', 'exam'], toji: ['fist', 'soul', 'spear', 'cloud'],
   panda: ['paw', 'belly', 'gorilla', 'drum'], hochang: ['dribble', 'cross', 'three', 'dunk'], hongchan: ['stick', 'flash', 'mirror', 'shot'],
   chaeho: ['tap', 'copycat', 'first', 'prodigy'], nobara: ['butt', 'poke', 'drill', 'rise', 'missile'], nanami: ['blunt', 'heel', 'kiss', 'twirl', 'monster']
@@ -322,7 +323,7 @@ const BLOCK_BY_SLOT = [0.4, 0.3, 0.2, 0.1, 0.1];
   for (const [mv, M] of Object.entries(MOVES)) if (M.block && !done.has(mv)) M.block = Math.round((M.block + 0.1) * 10) / 10;
 }
 const handSlot = (id, mv) => Math.max((SLOTS[id] || []).indexOf(mv), (SLOTS_ALT[id] || []).indexOf(mv));
-const SLOT_CAP = { 1: [110, 140, 170, 210, 280], 2: [100, 130, 160, 200, 270], 3: [90, 120, 150, 190, 260], 4: [80, 110, 140, 180, 250] };
+const SLOT_CAP = { 1: [105, 130, 160, 200, 265], 2: [95, 120, 150, 190, 255], 3: [85, 110, 140, 180, 245], 4: [75, 100, 130, 170, 235] }; // (V6) lower (was 1급 110/140/170/210/280 … 4급 80/110/140/180/250)
 // a domain in effect (V89: a clash is settled at once, so an open domain always works)
 const domOn = f => f.dom > 0;
 const DOM_CAP = 360; // a domain's hits on one target, for everyone below 특급 (set as 300 with the domain's +20%; V77–V88 375 with +25%; V5.6: the +20% is gone, the cap stays)
@@ -377,7 +378,7 @@ function defOf0(f) {
   if (f.id === 'hyungjin') return Math.min(0.9, TUNE.studyDef * f.study); // 공부 단계: never past the engine's 90% cap (domains read this too)
   if (f.id === 'sukuna') return TUNE.evoDef * f.evo;
   if (f.id === 'yuta') return (f.rika > 0 ? TUNE.rikaDef : 0) + (domOn(f) ? TUNE.swordSelfDef : 0); // (V77) 소인국: his own domain guards him
-  if (f.id === 'jaegyu') return f.auraInf ? TUNE.auraInfDef : f.aura * TUNE.auraK; // 규언's AURA (may be below 0)
+  if (f.id === 'jaegyu') return f.auraInf ? TUNE.auraInfDef : f.aura * TUNE.auraDefK; // 규언's AURA (may be below 0)
   if (f.id === 'jaegyuJ') return f.hype > 0 ? TUNE.hypeDef : 0; // 재원's 신남
   if (f.id === 'koyun') return domOn(f) ? TUNE.socialSelfDef : 0; // (V5.7) 「사회주의」: 코윤 a little more equal than the others
   return 0;
@@ -452,10 +453,11 @@ function newFighter(id, team, slot, o) {
     aura: 0, auraInf: false, hype: 0, groove: 0, zerotwoCd: 0, zerotwoFresh: false // (V5.7) 자홈's 흥 and 제로투's wait
   };
 }
+function newFighterCd(f) { for (const [c, fr] of CD_KEYS) { if (f[c] === undefined) f[c] = 0; if (f[fr] === undefined) f[fr] = false; } return f; } // (V6)
 
 // (V77) 재규: AURA (규언) and 신남 (재원) as an attack multiplier. (V84) Top level so the status chips use the same formula;
 // id is passed for a snapshot, which has no f.id.
-const duoAtk = (f, id = f.id) => (id === 'jaegyu' ? (f.auraInf ? 1 + TUNE.auraInfAtk : Math.max(0.5, 1 + (f.aura || 0) * TUNE.auraK)) : id === 'jaegyuJ' ? (f.hype > 0 ? 1 + TUNE.hypeAtk : 1) : 1); // (V5.7) 규언's AURA, 재원's 신남
+const duoAtk = (f, id = f.id) => (id === 'jaegyu' ? (f.auraInf ? 1 + TUNE.auraInfAtk : Math.max(0.5, 1 + (f.aura || 0) * TUNE.auraAtkK)) : id === 'jaegyuJ' ? (f.hype > 0 ? 1 + TUNE.hypeAtk : 1) : 1); // (V5.7) 규언's AURA, 재원's 신남
 // (V77) every attack increase f has up right now (한길's 최강 adds the highest enemy's to his own)
 function atkBonus(f, id = f.id) {
   let k = Math.max(1, duoAtk(f, id));
@@ -475,7 +477,11 @@ function atkBonus(f, id = f.id) {
 
 // every per-move cooldown, as [counter, the 'just set' flag that skips its first tick]
 const CD_KEYS = ['purple', 'fuga', 'world', 'beam', 'speech', 'collapse', 'resonance', 'cloud', 'soul', 'spear', 'pcbang', 'drum', 'belly', 'thunder', 'wave', 'uzumaki', 'horde', 'meteor',
-  'exam', 'dunk', 'mirror', 'shot', 'prodigy', 'nocare', 'rest', 'twirl', 'monster', 'missile', 'kiss', 'hook', 'shoot', 'zerotwo', 'impeach'].map(k => [k + 'Cd', k + 'Fresh']);
+  'exam', 'dunk', 'mirror', 'shot', 'prodigy', 'nocare', 'rest', 'twirl', 'monster', 'missile', 'kiss', 'hook', 'shoot', 'zerotwo', 'impeach',
+  'cross', 'flash', 'erupt', 'ramja', 'heel', 'rise', 'bolt', 'dribG', 'sauce', 'quiz', 'first', 'shootG'].map(k => [k + 'Cd', k + 'Fresh']); // (V6) the last row: OWN_CD
+// (V6) waits that had none before: every stop technique stopCd, every 「기본 공격만」 technique basicOnlyCd, and a few more (move → its TUNE key)
+const OWN_CD = { cross: 'stopCd', flash: 'stopCd', erupt: 'stopCd', ramja: 'stopCd', heel: 'stopCd', rise: 'stopCd', bolt: 'stopCd',
+  dribG: 'basicOnlyCd', sauce: 'basicOnlyCd', quiz: 'basicOnlyCd', first: 'basicOnlyCd', shootG: 'shootGCd' };
 
 // lineup: [[ids of team 0], [ids of team 1]], 1–3 per team, no duplicates. Default 고죠 vs 스쿠나.
 // opts (all optional, for custom battles and the lab): hp/atk/ce {id: multiplier}, noDomain, noRct, noBf, noRest, bfRate (×),
@@ -486,7 +492,7 @@ function simulate(seed, light, lineup, opts) {
   const rng = mulberry32(seed >>> 0);
   const rint = (a, b) => a + Math.floor((b - a + 1) * rng());
   const roll = (a, b) => a + 5 * rint(0, Math.round((b - a) / 5)); // a damage roll: min–max in steps of 5
-  const teams = [lineup[0].map((id, i) => newFighter(id, 0, i, O)), lineup[1].map((id, i) => newFighter(id, 1, i, O))];
+  const teams = [lineup[0].map((id, i) => newFighterCd(newFighter(id, 0, i, O))), lineup[1].map((id, i) => newFighterCd(newFighter(id, 1, i, O)))];
   const all = teams[0].concat(teams[1]);
   const F = {};
   for (const f of all) F[f.id] = f;
@@ -731,7 +737,7 @@ function simulate(seed, light, lineup, opts) {
   function auraUp(f, n) {
     if (f.auraInf) return;
     f.aura = Math.max(TUNE.auraMin, f.aura + n);
-    if (f.aura > TUNE.auraInf) { f.auraInf = true; f.auraInfNow = true; } // announced right after (gutsCheck)
+    if (f.aura >= TUNE.auraInf) { f.auraInf = true; f.auraInfNow = true; } // announced right after (gutsCheck)
   }
   const noteTech = (me, mv) => { for (const f of enemiesOf(me)) { if (f.id === 'yuta') f.copyable = { by: me.id, mv }; if (f.id === 'chaeho') f.sawTech = true; } };
 
@@ -879,6 +885,7 @@ function simulate(seed, light, lineup, opts) {
     if (mv === 'kiss') { me.kissCd = TUNE.kissCd; me.kissFresh = true; }
     if (mv === 'zerotwo') { if (me.groove > 0) { e.groove = me.groove; dmg = capOf(me, Math.round(dmg * (1 + TUNE.grooveK * me.groove))); if (!me.awake && TUNE.grooveSpend) me.groove = 0; } me.zerotwoCd = me.awake ? 0 : TUNE.zerotwoCd; me.zerotwoFresh = true; if (TUNE.zerotwoGroove && !me.awake) { me.groove = Math.min(TUNE.grooveMax, me.groove + TUNE.zerotwoGroove); e.groove = me.groove; } } // (V5.7) 자홈; (V5.8) dancing lifts 흥 too
     if (mv === 'shootJ') { me.shootCd = TUNE.shootCd; me.shootFresh = true; }
+    if (OWN_CD[mv] && TUNE[OWN_CD[mv]] > 0) { me[mv + 'Cd'] = TUNE[OWN_CD[mv]]; me[mv + 'Fresh'] = true; } // (V6)
     if (mv === 'thunder') { me.thunderCd = TUNE.thunderCd; me.thunderFresh = true; }
     if (mv === 'meteor') { me.meteorCd = me.awake ? 0 : TUNE.meteorCd; me.meteorFresh = true; } // 극단적인 능력: no wait between meteors
     if (mv === 'curse') { me.spirits--; e.left = me.spirits; me.out = Math.min(TUNE.outMax, me.out + 1); me.outT = TUNE.outTurns; me.outFresh = true; e.out = me.out; }
@@ -985,7 +992,6 @@ function simulate(seed, light, lineup, opts) {
     if (mv === 'seize' && landed) { const g = Math.min(op.ce, TUNE.seizeCe); op.ce -= g; const got = Math.min(me.maxCe - me.ce, g); me.ce += got; e.seize = g; }
     if (mv === 'passJ' && dmg > 0) { const g = teams[me.team].find(f => f.id === 'jaegyu' && alive(f)); if (g) { auraUp(g, TUNE.passAura); e.aura = g.aura; e.auraTo = g.id; } } // (V5.7) a perfect pass to 규언 on his side
     if (mv === 'dribG' && landed && !op.hr && rng() < TUNE.dribGBurn && burnOn(op, 1)) e.burn = 1;
-    if (mv === 'shootJ' && landed && rng() < TUNE.shootStun && stopOn(op, 1, 'shootJ')) e.stunned = true;
     // (V5.7) 자홈: 짜장 범벅 may leave a basic strike only; 람자홈자홈자홈 may stop, and 흥 +1 either way
     if (mv === 'sauce' && landed && !op.hr && rng() < TUNE.sauceBurn && burnOn(op, 1)) e.burn = 1;
     if (mv === 'sauce' && landed && TUNE.sauceGroove && !me.awake) { me.groove = Math.min(TUNE.grooveMax, me.groove + TUNE.sauceGroove); e.groove = me.groove; } // (V5.8) a good mouthful of 짜장 lifts 흥 too
@@ -1368,6 +1374,7 @@ function simulate(seed, light, lineup, opts) {
   };
   const kitOf = f => KIT_HITS[f.id];
   const CD_OF = { purple: 'purple', selfPurple: 'purple', fuga: 'fuga', world: 'world', beam: 'beam', collapse: 'collapse', resonance: 'resonance', cloud: 'cloud', soul: 'soul', spear: 'spear', pcbang: 'pcbang', drum: 'drum', belly: 'belly', thunder: 'thunder', wave: 'wave', uzumaki: 'uzumaki', meteor: 'meteor', exam: 'exam', dunk: 'dunk', shot: 'shot', prodigy: 'prodigy', nocare: 'nocare', twirl: 'twirl', monster: 'monster', missile: 'missile', kiss: 'kiss', lefthook: 'hook', shootJ: 'shoot', zerotwo: 'zerotwo', impeach: 'impeach' };
+  for (const mv of Object.keys(OWN_CD)) CD_OF[mv] = mv; // (V6)
   const ready = (f, mv) => can(f, mv) && !(CD_OF[mv] && f[CD_OF[mv] + 'Cd'] > 0) && (mv !== 'beam' || f.rika > 0) && (mv !== 'drum' || f.gorilla > 0) && ((mv !== 'thunder' && mv !== 'wave') || f.amber > 0) && (mv !== 'world' || f.worldLeft > 0) && (mv !== 'uzumaki' || f.spirits + f.out >= TUNE.uzuMin) && (mv !== 'curse' || f.spirits > 0) && (mv !== 'monster' || f.dress >= TUNE.monsterAt) && !f[mv + 'Lost'];
   const avgMv = mv => (MOVES[mv].min + MOVES[mv].max) / 2;
   const nextOf = team => { const T = teams[team], R = rot[team]; for (let i = 0; i < R.length; i++) { const f = T[R[(ptr[team] + i) % R.length]]; if (alive(f)) return f; } return null; };
@@ -1505,7 +1512,6 @@ function simulate(seed, light, lineup, opts) {
         case 'impeach': return t.impeach > 0 ? 0 : (Math.max(0, atkBonus(t) - 1) * (thr[t.id] || 0) + Math.max(0, defOf(t)) * maxThr) * TUNE.impeachTurns * 0.6; // (V5.9) 탄핵
         case 'passJ': { const g = teams[me.team].find(f => f.id === 'jaegyu' && alive(f)); return g && !g.auraInf ? TUNE.passAura * 0.6 : 0; }
         case 'dribG': return burnV(t) * TUNE.dribGBurn;
-        case 'shootJ': return stopV(t) * TUNE.shootStun;
         case 'heel': return stopV(t) * TUNE.heelStun;
         case 'kiss': return Math.min(me.maxHp - me.hp, expHit(me, t, mv) * TUNE.kissDrain) * 0.8;
         case 'drill': return t.wound > 0 ? 0 : TUNE.drillCut * avgMv('poke') * TUNE.drillTurns * 0.5;
@@ -1708,6 +1714,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.rctMax > 0) add('rct', canHealAny(me), me.rct >= me.rctMax ? '횟수 소진' : me.ce < rctCostOf(me) ? '주력 부족' : wet(me) ? '젖어서 회복 불가' : '체력 가득');
     add('rest', canRest(me), me.restCd > 0 ? me.restCd + '턴 후' : wet(me) ? '젖어서 회복 불가' : '지금은 쉴 수 없음', { cost: 0 });
     if (TUNE.ampOn && me.id !== 'toji') add('amp', true, '', { cost: 0 });
+    for (const o of L) { const k = CD_OF[o.mv]; if (o.on && k && me[k + 'Cd'] > 0) { o.on = false; o.why = me[k + 'Cd'] + '턴 후'; } } // (V6)
     return L;
   }
   // a pick {mv, k, op} becomes the action; anything illegal falls back to what the AI would have done
@@ -1858,7 +1865,7 @@ function simulate(seed, light, lineup, opts) {
     }
     // (V77) AURA on 규언's turns, 신남 on 재원's (V5.7: two fighters)
     if ((me.id === 'jaegyu' || me.id === 'jaegyuJ') && alive(me)) {
-      if (me.id === 'jaegyu' && !me.auraInf) { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, TUNE.auraStep / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, n: up ? n : -n, aura: me.aura }); gutsCheck(); }
+      if (me.id === 'jaegyu' && !me.auraInf) { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, n: up ? n : -n, aura: me.aura }); gutsCheck(); }
       if (me.id === 'jaegyuJ' && me.hype > 0 && me.hype < 9999) me.hype--; // (V5.9) 신남 lasts until his next turn (the blows he takes in between included)
       if (me.id === 'jaegyuJ' && me.hype === 0 && rng() < TUNE.hypeP) { me.hype = TUNE.hypeTurns; push({ t: 'hype', a: me.id, turns: me.hype }); }
     }

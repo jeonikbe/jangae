@@ -577,11 +577,11 @@ function describe(e) {
     case 'poison':
       return { who: e.a, title: '독', line: fmt('코윤의 독이 {A의} 몸에 퍼진다.' + (e.left ? ' (남은 독 ' + e.left + '겹)' : ' 독이 다 빠졌다.'), ctx), amt: '−' + e.dmg };
     case 'aura': { // (V77) 규언's turn: AURA up or down
-      const pct = Math.round(e.aura * TUNE.auraK * 100);
-      return { who: e.a, title: 'AURA ' + (e.n >= 0 ? '+' : '−') + Math.abs(e.n), line: (e.n >= 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력·방어력 ' + (pct >= 0 ? '+' : '−') + Math.abs(pct) + '%)', amt: (e.n >= 0 ? '+' : '−') + Math.abs(e.n), amtKind: e.n >= 0 ? 'crit' : 'block' };
+      const pa = Math.round(e.aura * TUNE.auraAtkK * 100), pd = Math.round(e.aura * TUNE.auraDefK * 100), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = +2% atk, +1% def
+      return { who: e.a, title: 'AURA ' + (e.n >= 0 ? '+' : '−') + Math.abs(e.n), line: (e.n >= 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%)', amt: (e.n >= 0 ? '+' : '−') + Math.abs(e.n), amtKind: e.n >= 0 ? 'crit' : 'block' };
     }
     case 'auraInf':
-      return { who: e.a, title: 'AURA +무한', line: '규언의 AURA가 ' + TUNE.auraInf + '을 넘었다. AURA +무한! 이제부터 규언은 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 더는 AURA가 줄지 않는다.', amt: '∞', amtKind: 'crit' };
+      return { who: e.a, title: 'AURA +무한', line: '규언의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 규언은 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 더는 AURA가 줄지 않는다.', amt: '∞', amtKind: 'crit' };
     case 'hype':
       return { who: e.a, title: '신남', line: '골 넣는 상상만으로 재원이 신났다! ' + e.turns + '턴 동안 재원의 공격력 +' + Math.round(TUNE.hypeAtk * 100) + '%, 방어력 +' + Math.round(TUNE.hypeDef * 100) + '%.', amt: '↑', amtKind: 'crit' };
     case 'duoDown':

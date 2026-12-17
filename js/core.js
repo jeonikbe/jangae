@@ -15,10 +15,9 @@ const $ = id => document.getElementById(id);
   IDS.sort((a, b) => un(a) - un(b) || gr(a) - gr(b) || avg(b) - avg(a) || CHAR_IDS.indexOf(a) - CHAR_IDS.indexOf(b));
   // (V66) 하율 (67급) always comes last on the character lists, strongest as he is
 }
-// 등급 (labels; V77): 특급 한길·홍림·야동, 1급 대도·예성, 2급 조바오·제웅, 3급 익배 (V5.8)·형진·호창, 4급 코윤·채호·주환·홍찬·동연·규언·재원·자홈 (V5.7)
+// 등급 (labels; V77): 특급 한길·홍림·야동, 1급 대도·예성, 2급 제웅, 3급 조바오·자홈·호창·형진, 4급 익배·코윤·채호·주환·홍찬·동연·규언·재원 (V6)
 // (each grade's average 1:1 win rate sits in its own band — check after a balance change)
-const GRADE_OF = { sukuna: -1, gojo: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 2, nobara: 2,
-  megumi: 3, jaegyu: 4, jaegyuJ: 4, jahom: 4, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4 }; // (V77)
+const GRADE_OF = Object.assign({}, GRADE_N, { sukuna: -1 }); // (V77; V6: the engine's own grades, so a grade change can't miss the badges again)
 const GRADE_NAME = {}, GRADE_SEAL = {};
 for (const id of IDS) { const g = GRADE_OF[id] === undefined ? 4 : GRADE_OF[id]; GRADE_NAME[id] = g < 0 ? '67급' : g ? g + '급' : '특급'; GRADE_SEAL[id] = g < 0 ? '67' : ['특', '1', '2', '3', '4'][g]; } // (V79) no kanji
 // the game runs a little slower than its timings say (at 1×); the speed button multiplies on top
