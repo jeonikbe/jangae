@@ -577,7 +577,7 @@ function describe(e) {
     case 'poison':
       return { who: e.a, title: '독', line: fmt('코윤의 독이 {A의} 몸에 퍼진다.' + (e.left ? ' (남은 독 ' + e.left + '겹)' : ' 독이 다 빠졌다.'), ctx), amt: '−' + e.dmg };
     case 'aura': { // (V77) 규언's turn: AURA up or down
-      const pa = Math.round(e.aura * TUNE.auraAtkK * 100), pd = Math.round(e.aura * TUNE.auraDefK * 100), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = +2% atk, +1% def
+      const pa = Math.round(e.aura * TUNE.auraAtkK * 100), pd = Math.round(e.aura * TUNE.auraDefK * 100), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = ±1% atk, ±1% def
       return { who: e.a, title: 'AURA ' + (e.n >= 0 ? '+' : '−') + Math.abs(e.n), line: (e.n >= 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%)', amt: (e.n >= 0 ? '+' : '−') + Math.abs(e.n), amtKind: e.n >= 0 ? 'crit' : 'block' };
     }
     case 'auraInf':
