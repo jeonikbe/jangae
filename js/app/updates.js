@@ -18,6 +18,8 @@ const UPD_KINDS = {
 // small updates close to each other are gathered into one (old). V43 and before come from the user's notes and an earlier
 // summary; the fighter removed in V67 is left out by name.
 const UPDATES = [
+  { v: 'V6.1', d: '2026.12.17', c: {
+    bal: ['규언 AURA +무한: 400 → 500부터.'] } },
   { v: 'V6', d: '2026.12.17', c: {
     bal: ['등급: 익배 4급, 자홈·조바오 3급.', '등급별 데미지 제한과 모든 캐릭터 피해를 낮췄어요(특급은 더 많이).', '1급 이하의 공격력·방어력 패시브 증가량 감소. 형진 공부 약화, 코윤 아주 조금 약화.',
       '재원: 신남 50%·증가량 감소, 능력 강화. 콜파머 슛은 능력4(정지 없음, 쉼 없음).', '규언 AURA: 75% +0~100, 25% −0~50. 10마다 공격력 +2%·방어력 +1%. 400부터 무한(+300%/+50%).', '홍림 우유 원샷: 공격력 +25%, 방어력 +35%.'],

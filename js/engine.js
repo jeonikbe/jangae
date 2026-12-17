@@ -292,7 +292,7 @@ const TUNE = {
   brainEvery: 3, poisonAdd: 2, poisonMax: 6, poisonDmg: 15, seizeCe: 30, seizePoison: 1, hookPer: 0.15, hookCd: 2, impeachTurns: 2, impeachCd: 2,
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.002, auraDefK: 0.001, auraMin: -500, auraInf: 400, auraInfAtk: 3, auraInfDef: 0.5, // (V6) up 0~100 / down 0~50; 10 = +2% atk, +1% def; 400 → 무한
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.002, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 3, auraInfDef: 0.5, // (V6) up 0~100 / down 0~50; 10 = +2% atk, +1% def; (V6.1) 500 → 무한
   sauceBurn: 0.5, ramjaStun: 0.4, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.22, grooveSpend: false, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight (grooveSpend false)
   stopCd: 2, basicOnlyCd: 1, shootGCd: 2, // (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
   hypeP: 0.5, hypeAtk: 0.5, hypeDef: 0.45, hypeTurns: 1, passAura: 30, dribGBurn: 0.5, shootCd: 0 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side

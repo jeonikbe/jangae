@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V6: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V6.1: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,8 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V6.1 (the user: 규언's AURA +무한 from 500): `auraInf` 400 → 500 (the codex, captions and effects read it). Nothing else changed, so 규언 is weaker (domains off 35.0 → 30.9; PRE 35.0 → 30.7, the rest within a point). Golden `4136 fights 8d88ce446406c358`, fuzz 600 no problems, PRE recomputed.
 
 V6 (the user's list; golden `4136 fights 5c0b35347c858b54`, manual `120 manual fights, 2490 stops e941c0566b990a79`, fuzz 1500 no problems (193 at the turn cap, V5.9 166), PRE recomputed):
 - Grades (`GRADE_N`): 익배 3 → 4, 자홈 4 → 3, 조바오 2 → 3. 호창 released (`UNRELEASED`). The plates' grade badges now read `GRADE_N` (`core.js` `GRADE_OF` was a second copy and still showed the old grades).
