@@ -5,7 +5,7 @@ function recordBattle(e) {
   battle.recorded = true;
   if (battle.side !== null) { // 직접 대전: a win extends the streak, a loss ends it
     const st = streak();
-    st.cur = e.w === 0 ? st.cur + 1 : 0; st.best = Math.max(st.best, st.cur);
+    st.cur = e.w === 0 ? (battle.skipped ? st.cur : st.cur + 1) : 0; st.best = Math.max(st.best, st.cur); // (V6.1) 결과로: the AI's win doesn't extend it
     store.set('streak', st); battle.streak = st.cur; heroSub();
   }
   const h = store.get('history', []);

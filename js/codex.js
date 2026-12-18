@@ -19,8 +19,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>곡괭이질</b><span class="ab-meta">평타 · 피해 {{d('strike')}}</span></div><p>곡괭이로 캐듯이 때려요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>용암 양동이</b><span class="ab-meta">능력1 · 주력 {{c('blue')}} (크리에이티브 {{six(c('blue'))}}) · 피해 {{d('blue')}}</span></div><p>상대 발밑에 용암을 쏟아요. 가장 싸게 쓸 수 있는 기술이에요.</p></li>
-          <li><div class="ab-head"><b>피스톤 펀치</b><span class="ab-meta">능력2 · 주력 {{c('red')}} (크리에이티브 {{six(c('red'))}}) · 피해 {{d('red')}}</span></div><p>블록에서 피스톤이 튀어나와 상대를 밀어 날려요.</p></li>
+          <li><div class="ab-head"><b>용암 양동이</b><span class="ab-meta">능력1 · 주력 {{c('blue')}} (크리에이티브 {{six(c('blue'))}}) · 피해 {{d('blue')}} · {{t('minCd')}}턴 쉼</span></div><p>상대 발밑에 용암을 쏟아요. 가장 싸게 쓸 수 있는 기술이에요.</p></li>
+          <li><div class="ab-head"><b>피스톤 펀치</b><span class="ab-meta">능력2 · 주력 {{c('red')}} (크리에이티브 {{six(c('red'))}}) · 피해 {{d('red')}} · {{t('minCd')}}턴 쉼</span></div><p>블록에서 피스톤이 튀어나와 상대를 밀어 날려요.</p></li>
           <li><div class="ab-head"><b>다이아 검</b><span class="ab-meta">능력3 · 주력 {{c('purple')}} (크리에이티브 {{six(c('purple'))}}) · 피해 {{d('purple')}} · {{t('purpleCd')}}턴 쉼</span></div><p>강력한 한 방. 쓰고 나면 다이아 검과 폭탄 블록 모두 {{t('purpleCd')}}턴 동안 못 써요.</p></li>
           <li><div class="ab-head"><b>폭탄 블록</b><span class="ab-meta">능력4 · 주력 {{c('selfPurple')}} (크리에이티브 {{six(c('selfPurple'))}}) · 피해 {{d('selfPurple')}} · {{t('purpleCd')}}턴 쉼</span></div><p>상대 코앞에서 터뜨려요. 대신 {{p('selfHitChance')}}% 확률로 한길도 준 피해의 절반을 입어요. 다이아 검과 쉬는 턴을 같이 써요.</p></li>
           <li><div class="ab-head"><b>황금 사과</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} (크리에이티브 {{six(RCT_COST)}}) · 회복 {{r('rctHeal')}} · 한 판에 {{ch('gojo', 'rctMax')}}번</span></div><p>황금 사과를 베어 물어 체력을 회복해요.</p></li>
@@ -43,9 +43,9 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <ul class="abil">
           <li><div class="ab-head"><b>정강이 차기</b><span class="ab-meta">평타 · 피해 {{d('slash')}}</span></div><p>키가 닿는 곳을 노려요. 크리티컬이 터질 수 있어요.</p></li>
           <li><div class="ab-head"><b>「내려다보지 마」</b><span class="ab-meta">능력1 · 주력 {{c('speech')}} · 피해 {{d('speech')}} · {{t('speechCd')}}턴 쉼</span></div><p>고함을 질러 때리고, {{p('speechBind')}}% 확률로 상대를 {{t('speechTurns')}}턴 동안 눌러 놔요(그동안 기본 공격과 반전술식만 가능).</p></li>
-          <li><div class="ab-head"><b>점프 어퍼컷</b><span class="ab-meta">능력2 · 주력 {{c('rika')}} · 피해 {{d('rika')}}</span></div><p>용수철처럼 뛰어올라 턱을 쳐요.</p></li>
+          <li><div class="ab-head"><b>점프 어퍼컷</b><span class="ab-meta">능력2 · 주력 {{c('rika')}} · 피해 {{d('rika')}} · {{t('minCd')}}턴 쉼</span></div><p>용수철처럼 뛰어올라 턱을 쳐요.</p></li>
           <li><div class="ab-head"><b>163의 분노</b><span class="ab-meta">능력3 · 거인 전용 · 주력 {{c('beam')}} · 피해 {{d('beam')}} · {{t('beamCd')}}턴 쉼</span></div><p>거인이 된 채로 쌓인 분노를 실어 땅을 밟아요.</p></li>
-          <li><div class="ab-head"><b>따라 하기</b><span class="ab-meta">능력4 · 주력 {{c('copy')}} · 피해 {{t('copyMult')}}배 · 최대 {{t('copyMax')}}</span></div><p>상대가 방금 쓴 기술을 그대로 따라 해서 {{t('copyMult')}}배 피해로 돌려줘요(최대 {{t('copyMax')}}). 따라 할 기술이 있어야 해요.</p></li>
+          <li><div class="ab-head"><b>따라 하기</b><span class="ab-meta">능력4 · 주력 {{c('copy')}} · 피해 {{t('copyMult')}}배 · 최대 {{t('copyMax')}} · {{t('minCd')}}턴 쉼</span></div><p>상대가 방금 쓴 기술을 그대로 따라 해서 {{t('copyMult')}}배 피해로 돌려줘요(최대 {{t('copyMax')}}). 따라 할 기술이 있어야 해요.</p></li>
           <li><div class="ab-head"><b>우유 한 잔</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('yutaHeal')}} · 한 판에 {{ch('yuta', 'rctMax')}}번</span></div><p>우유를 마셔 자신이나 아군 중 가장 다친 쪽을 회복해요.</p></li>
         </ul>
       </article>
@@ -87,8 +87,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>광대 박치기</b><span class="ab-meta">평타 · 피해 {{d('butt')}}</span></div><p>뾰족한 광대뼈로 들이받아요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>뾰족 광대 찌르기</b><span class="ab-meta">능력1 · 주력 {{c('poke')}} · 피해 {{d('poke')}} · 방어력 무시</span></div><p>바늘처럼 뾰족해진 광대로 찔러요. 상대 자신의 방어력을 무시해요.</p></li>
-          <li><div class="ab-head"><b>광대 드릴</b><span class="ab-meta">능력2 · 주력 {{c('drill')}} · 피해 {{d('drill')}} · 상대 방어력 −{{p('drillCut')}}% {{t('drillTurns')}}턴</span></div><p>드릴처럼 돌아가는 광대로 파고들어요. 맞은 상대는 자기 턴 {{t('drillTurns')}}번이 지날 때까지 방어력 −{{p('drillCut')}}%예요.</p></li>
+          <li><div class="ab-head"><b>뾰족 광대 찌르기</b><span class="ab-meta">능력1 · 주력 {{c('poke')}} · 피해 {{d('poke')}} · 방어력 무시 · {{t('minCd')}}턴 쉼</span></div><p>바늘처럼 뾰족해진 광대로 찔러요. 상대 자신의 방어력을 무시해요.</p></li>
+          <li><div class="ab-head"><b>광대 드릴</b><span class="ab-meta">능력2 · 주력 {{c('drill')}} · 피해 {{d('drill')}} · 상대 방어력 −{{p('drillCut')}}% {{t('drillTurns')}}턴 · {{t('minCd')}}턴 쉼</span></div><p>드릴처럼 돌아가는 광대로 파고들어요. 맞은 상대는 자기 턴 {{t('drillTurns')}}번이 지날 때까지 방어력 −{{p('drillCut')}}%예요.</p></li>
           <li><div class="ab-head"><b>광대 승천</b><span class="ab-meta">능력3 · 주력 {{c('rise')}} · 피해 {{d('rise')}} · 정지 {{p('riseStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>커다랗게 부푼 광대를 앞세워 날아올라 올려쳐요. {{p('riseStun')}}% 확률로 1턴 멈추게 해요.</p></li>
           <li><div class="ab-head"><b>광대 미사일</b><span class="ab-meta">능력4 · 주력 {{c('missile')}} · 피해 {{d('missile')}} · {{t('missileCd')}}턴 쉼</span></div><p>뾰족한 광대들을 미사일처럼 쏟아부어요.</p></li>
         </ul>
@@ -170,7 +170,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적이 {{t('brainEvery')}}번 행동하면 충전 · 기술 1번 취소 + 왼손 카운터 {{d('counter')}}</span></div><p>코윤은 상대의 수를 미리 읽어요. 적이 {{t('brainEvery')}}번 행동할 때마다 두뇌 가속이 충전돼요. 충전된 채로 코윤을 노린 기술이 오면:</p><ul class="sub"><li>그 기술은 아예 나가지 않아요(주력은 그대로 써요).</li><li>곧바로 왼손 카운터로 받아쳐요({{d('counter')}}).</li><li>기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격, 소환수의 공격은 읽지 못해요.</li></ul></li>
-          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">한길·홍림·조바오·채호·형진 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>뼛속까지 좌파예요. 한길·홍림·조바오<span class="ur">·채호·형진</span>과 싸울 때는 공격력 +{{p('leftAtk')}}%, 방어력 +{{p('leftDef')}}%가 돼요. 조바오의 드럼통도 코윤에게는 안 통해요. 드럼통 가두기에 갇히지 않고, 드럼통 폭탄도 코윤의 방어력은 무시하지 못해요.</p></li>
+          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>뼛속까지 좌파예요. 우파(한길·홍림·조바오<span class="ur">·채호·형진·관현·은우</span>)와 싸울 때만 공격력 +{{p('leftAtk')}}%, 방어력 +{{p('leftDef')}}%가 돼요. 조바오의 드럼통도 코윤에게는 안 통해요. 드럼통 가두기에 갇히지 않고, 드럼통 폭탄도 코윤의 방어력은 무시하지 못해요.</p></li>
         </ul>
         <h4>영역전개 <small>(잠금)</small></h4>
         <p>지금은 잠겨 있어서 쓸 수 없어요.</p>
@@ -180,9 +180,9 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>왼손 잽</b><span class="ab-meta">평타 · 피해 {{d('jab')}}</span></div><p>왼손으로 빠르게 잽을 날려요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>재산몰수</b><span class="ab-meta">능력1 · 주력 {{c('seize')}} · 피해 {{d('seize')}} · 상대 주력 −{{t('seizeCe')}}</span></div><p>“재산몰수!” 왼손으로 후려치고, 상대의 주력 {{t('seizeCe')}}을 빼앗아 코윤이 가져요.</p></li>
+          <li><div class="ab-head"><b>재산몰수</b><span class="ab-meta">능력1 · 주력 {{c('seize')}} · 피해 {{d('seize')}} · 상대 주력 −{{t('seizeCe')}} · {{t('minCd')}}턴 쉼</span></div><p>“재산몰수!” 왼손으로 후려치고, 상대의 주력 {{t('seizeCe')}}을 빼앗아 코윤이 가져요.</p></li>
           <li><div class="ab-head"><b>좌파 드래프트</b><span class="ab-meta">능력2 · 주력 {{c('lefthook')}} · 피해 {{d('lefthook')}} · 상대 방어력 무시 · {{t('hookCd')}}턴 쉼</span></div><p>왼쪽으로 크게 휘두르는 레프트 훅이 바람을 일으키며 꽂혀요. 상대 자신의 방어력을 무시해요.</p></li>
-          <li><div class="ab-head"><b>탄핵</b><span class="ab-meta">능력3 · 주력 {{c('impeach')}} · 피해 {{d('impeach')}} · {{t('impeachTurns')}}턴 증가 무효 · {{t('impeachCd')}}턴 쉼</span></div><p>“탄핵합니다.” 거대한 의사봉을 내리쳐요. 맞은 상대는 자기 턴 {{t('impeachTurns')}}번 동안 공격력·방어력 증가가 모두 사라져요(줄어드는 쪽은 그대로예요).</p></li>
+          <li><div class="ab-head"><b>탄핵</b><span class="ab-meta">능력3 · 주력 {{c('impeach')}} · 피해 {{d('impeach')}} · {{p('impeachP')}}% {{t('impeachTurns')}}턴 증가 무효 · {{t('impeachCd')}}턴 쉼</span></div><p>“탄핵합니다.” 거대한 의사봉을 내리쳐요. 맞은 상대는 {{p('impeachP')}}% 확률로 자기 턴 {{t('impeachTurns')}}번 동안 공격력·방어력 증가가 모두 사라져요(줄어드는 쪽은 그대로예요).</p></li>
           <li><div class="ab-head"><b>해독제</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('rctHeal')}} · 한 판에 {{ch('koyun', 'rctMax')}}번</span></div><p>왼손으로 해독제를 들이켜요. 체력을 회복해요.</p></li>
         </ul>
       </article>
@@ -197,7 +197,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>리프팅 (0~5개)</b><span class="ab-meta">평타 · 피해 {{d('liftG')}}</span></div><p>공을 몇 번 못 띄우고 떨어뜨려요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>삑사리 패스</b><span class="ab-meta">능력1 · 주력 {{c('passG')}} · 피해 {{d('passG')}}</span></div><p>엉뚱한 데로 차 버린 공이 튕겨서 상대에게 맞아요.</p></li>
+          <li><div class="ab-head"><b>삑사리 패스</b><span class="ab-meta">능력1 · 주력 {{c('passG')}} · 피해 {{d('passG')}} · {{t('minCd')}}턴 쉼</span></div><p>엉뚱한 데로 차 버린 공이 튕겨서 상대에게 맞아요.</p></li>
           <li><div class="ab-head"><b>「어어?」 드리블</b><span class="ab-meta">능력2 · 주력 {{c('dribG')}} · 피해 {{d('dribG')}} · {{p('dribGBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>공에 발이 걸려 상대에게 넘어져요. 너무 어이없어서 {{p('dribGBurn')}}% 확률로 상대는 다음 행동에 기본 공격만 해요.</p></li>
           <li><div class="ab-head"><b>소녀 슛</b><span class="ab-meta">능력3 · 주력 {{c('shootG')}} · 피해 {{d('shootG')}} · {{t('shootGCd')}}턴 쉼</span></div><p>힘없이 데굴데굴 굴러가는 슛이에요. 쓰고 나면 {{t('shootGCd')}}턴 동안 못 써요.</p></li>
         </ul>
@@ -213,9 +213,9 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>리프팅 (10~100개)</b><span class="ab-meta">평타 · 피해 {{d('liftJ')}}</span></div><p>공을 계속 띄우다 그대로 차 넣어요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>완벽한 패스</b><span class="ab-meta">능력1 · 주력 {{c('passJ')}} · 피해 {{d('passJ')}} · 같은 팀 규언 AURA +{{t('passAura')}}</span></div><p>상대를 맞히는 완벽한 패스예요. 같은 팀에 규언이 있으면 튕긴 공이 규언에게 가서, 규언의 AURA가 +{{t('passAura')}} 올라요.</p></li>
-          <li><div class="ab-head"><b>슈슈슉 드리블</b><span class="ab-meta">능력2 · 주력 {{c('dribJ')}} · 피해 {{d('dribJ')}} · 상대 방어력 무시</span></div><p>왼쪽, 오른쪽, 왼쪽으로 제치고 들어가요. 상대 자신의 방어력을 무시해요.</p></li>
-          <li><div class="ab-head"><b>콜파머 슛</b><span class="ab-meta">능력4 · 주력 {{c('shootJ')}} · 피해 {{d('shootJ')}} · 쉼 없음</span></div><p>침착하게 감아 차는 재원의 필살 슛이에요. 쉬는 턴 없이 주력만 있으면 매번 찰 수 있어요.</p></li>
+          <li><div class="ab-head"><b>완벽한 패스</b><span class="ab-meta">능력1 · 주력 {{c('passJ')}} · 피해 {{d('passJ')}} · 같은 팀 규언 AURA +{{t('passAura')}} · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞히는 완벽한 패스예요. 같은 팀에 규언이 있으면 튕긴 공이 규언에게 가서, 규언의 AURA가 +{{t('passAura')}} 올라요.</p></li>
+          <li><div class="ab-head"><b>슈슈슉 드리블</b><span class="ab-meta">능력2 · 주력 {{c('dribJ')}} · 피해 {{d('dribJ')}} · 상대 방어력 무시 · {{t('minCd')}}턴 쉼</span></div><p>왼쪽, 오른쪽, 왼쪽으로 제치고 들어가요. 상대 자신의 방어력을 무시해요.</p></li>
+          <li><div class="ab-head"><b>콜파머 슛</b><span class="ab-meta">능력4 · 주력 {{c('shootJ')}} · 피해 {{d('shootJ')}} · {{t('shootCd')}}턴 쉼</span></div><p>침착하게 감아 차는 재원의 필살 슛이에요. 쓰고 나면 {{t('shootCd')}}턴 동안 못 써요.</p></li>
         </ul>
       </article>
       <article class="fighter-card" id="card-geto" aria-labelledby="codexName-geto">
@@ -228,7 +228,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>뱃살 펀치</b><span class="ab-meta">평타 · 피해 {{d('gfist')}}</span></div><p>묵직한 뱃살을 실은 주먹. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>토해 내기</b><span class="ab-meta">능력1 · 주력 {{c('curse')}} · 피해 {{d('curse')}} · 덩어리 1개</span></div><p>덩어리 하나를 토해 내서 덮치게 해요. 뱉은 덩어리는 {{t('outTurns')}}턴 동안 곁에 남아, 동연이 행동할 때마다 따로 달려들어요({{d('bite')}}, 최대 {{t('outMax')}}개). 달려드는 덩어리는 형진의 공부로 줄일 수 없고, 호창의 블록슛에도 안 걸리고, 홍찬의 거울에도 비치지 않아요. 시간이 지나면 다시 주워 먹어요.</p></li>
+          <li><div class="ab-head"><b>토해 내기</b><span class="ab-meta">능력1 · 주력 {{c('curse')}} · 피해 {{d('curse')}} · 덩어리 1개 · {{t('minCd')}}턴 쉼</span></div><p>덩어리 하나를 토해 내서 덮치게 해요. 뱉은 덩어리는 {{t('outTurns')}}턴 동안 곁에 남아, 동연이 행동할 때마다 따로 달려들어요({{d('bite')}}, 최대 {{t('outMax')}}개). 달려드는 덩어리는 형진의 공부로 줄일 수 없고, 호창의 블록슛에도 안 걸리고, 홍찬의 거울에도 비치지 않아요. 시간이 지나면 다시 주워 먹어요.</p></li>
           <li><div class="ab-head"><b>폭풍 구토</b><span class="ab-meta">능력2 · 주력 {{c('horde')}} · 적 모두 {{d('horde')}} · 덩어리 2개 · {{t('hordeCd')}}턴 쉼</span></div><p>덩어리 둘을 한꺼번에 토해 적 모두를 덮쳐요. 그 둘은 뱉은 덩어리가 되어 바로 달려들기 시작해요.</p></li>
           <li><div class="ab-head"><b>「역류」</b><span class="ab-meta">능력3 · 주력 {{c('uzumaki')}} · 피해 {{d('uzumaki')}} + 덩어리당 {{t('uzuPer')}} · {{t('uzumakiCd')}}턴 쉼</span></div><p>뱃속 덩어리와 뱉어 놓은 덩어리를 전부 뭉쳐 뿜어요({{t('uzuMin')}}개 이상 필요). 쓰고 나면 뱃속이 비어 방패도 물어뜯기도 끊기니, 끝낼 수 있을 때 쓰는 마무리 기술이에요.</p></li>
         </ul>
@@ -244,7 +244,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>근육 펀치</b><span class="ab-meta">평타 · 피해 {{d('jfist')}}</span></div><p>펌핑된 팔로 때려요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>드롭킥</b><span class="ab-meta">능력1 · 주력 {{c('insects')}} · 피해 {{d('insects')}} · 근육통</span></div><p>날아올라 두 발로 걷어차요. 주력이 거의 안 들어요. 근육통이 이미 있으면 {{t('insectAdd')}}턴 더 늘려요(최대 {{t('scaldMax')}}턴).</p></li>
+          <li><div class="ab-head"><b>드롭킥</b><span class="ab-meta">능력1 · 주력 {{c('insects')}} · 피해 {{d('insects')}} · 근육통 · {{t('minCd')}}턴 쉼</span></div><p>날아올라 두 발로 걷어차요. 주력이 거의 안 들어요. 근육통이 이미 있으면 {{t('insectAdd')}}턴 더 늘려요(최대 {{t('scaldMax')}}턴).</p></li>
           <li><div class="ab-head"><b>바닥 내려찍기</b><span class="ab-meta">능력2 · 주력 {{c('erupt')}} · 피해 {{d('erupt')}} · 근육통 · 정지 {{p('eruptStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>바닥을 내려찍어 상대의 발밑을 터뜨려요. {{p('eruptStun')}}% 확률로 상대가 공중에 떠서 1턴 멈춰요.</p></li>
           <li><div class="ab-head"><b>바벨 낙하</b><span class="ab-meta">능력3 · 주력 {{c('meteor')}} · 피해 {{d('meteor')}} · 근육통 · {{t('meteorCd')}}턴 쉼</span></div><p>하늘에서 거대한 바벨을 떨어뜨려요.</p></li>
           <li><div class="ab-head"><b>프로틴 원샷</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('rctHeal')}} · 한 판에 {{ch('jogo', 'rctMax')}}번</span></div><p>프로틴을 원샷해 체력을 회복해요.</p></li>
@@ -261,7 +261,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <ul class="abil">
           <li><div class="ab-head"><b>샤프 찌르기</b><span class="ab-meta">평타 · 피해 {{d('pen')}}</span></div><p>공부하던 샤프로 콕콕 찔러요. 크리티컬이 터질 수 있어요.</p></li>
           <li><div class="ab-head"><b>쪽지 시험</b><span class="ab-meta">능력1 · 주력 {{c('quiz')}} · 피해 {{d('quiz')}} · {{p('quizBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>갑자기 쪽지 시험을 내요. {{p('quizBurn')}}% 확률로 머리가 하얘진 상대는 다음 행동 1번 동안 기본 공격만 써요. 가장 싸게 공부하는 방법이에요.</p></li>
-          <li><div class="ab-head"><b>문제집 내려치기</b><span class="ab-meta">능력2 · 주력 {{c('book')}} · 피해 {{d('book')}}</span></div><p>두꺼운 기출 문제집으로 내려쳐요.</p></li>
+          <li><div class="ab-head"><b>문제집 내려치기</b><span class="ab-meta">능력2 · 주력 {{c('book')}} · 피해 {{d('book')}} · {{t('minCd')}}턴 쉼</span></div><p>두꺼운 기출 문제집으로 내려쳐요.</p></li>
           <li><div class="ab-head"><b>수능 한 방</b><span class="ab-meta">능력3 · 주력 {{c('exam')}} · 피해 {{d('exam')}} · {{t('examCd')}}턴 쉼</span></div><p>공부한 모든 걸 한 번에 쏟아내요. 수능은 피할 수 없어서, 대도도 도둑 체질로 피하지 못해요.</p></li>
         </ul>
       </article>
@@ -277,7 +277,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <ul class="abil">
           <li><div class="ab-head"><b>드리블 돌파</b><span class="ab-meta">평타 · 피해 {{d('dribble')}}</span></div><p>낮게 드리블하며 파고들어 밀쳐요. 크리티컬이 터질 수 있어요.</p></li>
           <li><div class="ab-head"><b>크로스오버</b><span class="ab-meta">능력1 · 주력 {{c('cross')}} · 피해 {{d('cross')}} · 정지 {{p('crossStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>좌우로 흔들어 발목을 꺾어요. {{p('crossStun')}}% 확률로 상대가 넘어져 1턴 멈춰요.</p></li>
-          <li><div class="ab-head"><b>3점슛</b><span class="ab-meta">능력2 · 주력 {{c('three')}} · 피해 {{d('three')}}</span></div><p>멀리서 높게 던져요. {{p('threeCrit')}}% 확률로 클린슛이 들어가 피해가 {{t('threeMult')}}배가 돼요.</p></li>
+          <li><div class="ab-head"><b>3점슛</b><span class="ab-meta">능력2 · 주력 {{c('three')}} · 피해 {{d('three')}} · {{t('minCd')}}턴 쉼</span></div><p>멀리서 높게 던져요. {{p('threeCrit')}}% 확률로 클린슛이 들어가 피해가 {{t('threeMult')}}배가 돼요.</p></li>
           <li><div class="ab-head"><b>덩크</b><span class="ab-meta">능력3 · 주력 {{c('dunk')}} · 피해 {{d('dunk')}} · {{t('dunkCd')}}턴 쉼</span></div><p>하늘 높이 뛰어올라 상대를 골대 삼아 꽂아요.</p></li>
         </ul>
       </article>
@@ -306,7 +306,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>대충 툭</b><span class="ab-meta">평타 · 피해 {{d('tap')}}</span></div><p>하품하며 대충 쳤는데 아파요. 크리티컬이 터질 수 있어요.</p></li>
-          <li><div class="ab-head"><b>한 번 보고 따라 하기</b><span class="ab-meta">능력1 · 주력 {{c('copycat')}} · 피해 {{d('copycat')}}</span></div><p>방금 본 동작을 그대로 따라 해요. 상대가 바로 전에 기술을 썼다면 피해가 {{t('copycatMult')}}배예요.</p></li>
+          <li><div class="ab-head"><b>한 번 보고 따라 하기</b><span class="ab-meta">능력1 · 주력 {{c('copycat')}} · 피해 {{d('copycat')}} · {{t('minCd')}}턴 쉼</span></div><p>방금 본 동작을 그대로 따라 해요. 상대가 바로 전에 기술을 썼다면 피해가 {{t('copycatMult')}}배예요.</p></li>
           <li><div class="ab-head"><b>공부 안 해도 1등</b><span class="ab-meta">능력2 · 주력 {{c('first')}} · 피해 {{d('first')}} · {{p('firstBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>1등 성적표를 들이밀어요. {{p('firstBurn')}}% 확률로 멘탈이 나간 상대는 다음 행동 1번 동안 기본 공격만 써요.</p></li>
           <li><div class="ab-head"><b>재능 폭발</b><span class="ab-meta">능력3 · 주력 {{c('prodigy')}} · 피해 {{d('prodigy')}} · {{t('prodigyCd')}}턴 쉼</span></div><p>노력 없이 터지는 최고의 한 방.</p></li>
           <li><div class="ab-head"><b>이게 왜 되지?</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('rctHeal')}} · 한 판에 {{ch('chaeho', 'rctMax')}}번</span></div><p>대충 문질렀을 뿐인데 상처가 나아요.</p></li>
@@ -327,15 +327,65 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>제로투</b><span class="ab-meta">능력3 · 주력 {{c('zerotwo')}} · 피해 {{d('zerotwo')}} · 흥 1마다 +{{p('grooveK')}}% · 흥 +1 · {{t('zerotwoCd')}}턴 쉼</span></div><p>갑자기 제로투를 추다가 그 흐름 그대로 들이받아요. 흥이 많을수록 더 세게 때리고, 추고 나면 흥이 1 올라요. 쓰고 나면 {{t('zerotwoCd')}}턴 동안 못 써요.</p></li>
         </ul>
       </article>
+      <article class="fighter-card" id="card-eunwoo" aria-labelledby="codexName-eunwoo">
+        <p class="eyebrow">극우청년</p>
+        <h3 id="codexName-eunwoo">은우</h3>
+        <p>확성기를 늘 들고 다니는 극우청년이에요. 멸공을 외치고, 애국 행진으로 밀어붙이고, 계엄령으로 상대를 멈춰 세워요.</p>
+        <h4>패시브</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>우익</b><span class="ab-meta">좌파 상대 · 공격력 +{{p('rightAtk')}}% · 방어력 +{{p('rightDef')}}%</span></div><p>뼛속까지 우파예요. 좌파(코윤)와 싸울 때만 공격력 +{{p('rightAtk')}}%, 방어력 +{{p('rightDef')}}%가 돼요.</p></li>
+          <li><div class="ab-head"><b>결집</b><span class="ab-meta">자기 턴마다 +1 · 최대 {{t('rallyMax')}} · 1마다 공격력 +{{p('rallyAtk')}}%</span></div><p>자기 턴이 올 때마다 지지자가 한 명씩 모여요(최대 {{t('rallyMax')}}명). 한 명마다 공격력 +{{p('rallyAtk')}}%예요.</p></li>
+        </ul>
+        <h4>능력</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>확성기</b><span class="ab-meta">평타 · 피해 {{d('megaphone')}}</span></div><p>“여러분!” 외치던 확성기로 그대로 때려요. 크리티컬이 터질 수 있어요.</p></li>
+          <li><div class="ab-head"><b>멸공</b><span class="ab-meta">능력1 · 주력 {{c('anticom')}} · 피해 {{d('anticom')}} · {{t('minCd')}}턴 쉼</span></div><p>“멸공!” 외치며 주먹을 내질러요.</p></li>
+          <li><div class="ab-head"><b>애국 행진</b><span class="ab-meta">능력2 · 주력 {{c('march')}} · 피해 {{d('march')}} · {{p('marchBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>깃발을 든 행진 대열이 상대를 휩쓸고 지나가요. {{p('marchBurn')}}% 확률로 상대는 다음 행동에 기본 공격만 해요.</p></li>
+          <li><div class="ab-head"><b>계엄령</b><span class="ab-meta">능력3 · 주력 {{c('martial')}} · 피해 {{d('martial')}} · 정지 {{p('martialStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>확성기로 계엄령을 선포해요. {{p('martialStun')}}% 확률로 상대가 1턴 멈춰요.</p></li>
+        </ul>
+      </article>
+      <article class="fighter-card" id="card-gwanhyun" aria-labelledby="codexName-gwanhyun">
+        <p class="eyebrow">준비 중</p>
+        <h3 id="codexName-gwanhyun">관현</h3>
+        <p>컨셉을 준비 중이에요. 지금은 임시 기술로 싸워요.</p>
+        <h4>패시브</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>임시 패시브</b><span class="ab-meta">공격력 +{{p('tempAtk')}}% · 방어력 +{{p('tempDef')}}%</span></div><p>컨셉이 정해질 때까지 쓰는 임시 패시브예요.</p></li>
+        </ul>
+        <h4>능력</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>주먹</b><span class="ab-meta">평타 · 피해 {{d('gPunch')}}</span></div><p>임시 기술이에요. 크리티컬이 터질 수 있어요.</p></li>
+          <li><div class="ab-head"><b>발차기</b><span class="ab-meta">능력1 · 주력 {{c('gKick')}} · 피해 {{d('gKick')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>어깨치기</b><span class="ab-meta">능력2 · 주력 {{c('gShoulder')}} · 피해 {{d('gShoulder')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>날아차기</b><span class="ab-meta">능력3 · 주력 {{c('gFlying')}} · 피해 {{d('gFlying')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+        </ul>
+      </article>
+      <article class="fighter-card" id="card-jungmin" aria-labelledby="codexName-jungmin">
+        <p class="eyebrow">준비 중</p>
+        <h3 id="codexName-jungmin">중민</h3>
+        <p>컨셉을 준비 중이에요. 지금은 임시 기술로 싸워요.</p>
+        <h4>패시브</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>임시 패시브</b><span class="ab-meta">공격력 +{{p('tempAtk')}}% · 방어력 +{{p('tempDef')}}%</span></div><p>컨셉이 정해질 때까지 쓰는 임시 패시브예요.</p></li>
+        </ul>
+        <h4>능력</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>잽</b><span class="ab-meta">평타 · 피해 {{d('jmJab')}}</span></div><p>임시 기술이에요. 크리티컬이 터질 수 있어요.</p></li>
+          <li><div class="ab-head"><b>로우킥</b><span class="ab-meta">능력1 · 주력 {{c('jmLow')}} · 피해 {{d('jmLow')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>박치기</b><span class="ab-meta">능력2 · 주력 {{c('jmHead')}} · 피해 {{d('jmHead')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>돌려차기</b><span class="ab-meta">능력3 · 주력 {{c('jmSpin')}} · 피해 {{d('jmSpin')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+        </ul>
+      </article>
     <div class="common">
       <h3>공통 규칙</h3>
       <ul class="abil">
         <li><div class="ab-head"><b>대진</b><span class="ab-meta">팀당 1~3명</span></div><p>두 팀이 번갈아 한 명씩 행동하고, 팀 안에서는 돌아가며 나와요. 한 팀이 모두 쓰러지면 끝나요. 너무 길어지면 남은 체력 비율로 판정해요.</p><ul class="sub"><li><b>선공·후공 보정</b> — 먼저 하는 쪽의 첫 공격은 피해가 {{p('firstCut')}}% 줄고, 나중에 하는 쪽은 모두 주력 +{{t('secondCe')}}을 더 갖고 시작해요.</li><li>3명 팀에 특급이 한 명뿐이면, 그 특급은 팀 차례 두 번에 한 번씩 나와요.</li><li>광역기와 영역은 여러 명을 맞히면 한 명당 피해가 줄어요(2명 {{round(TUNE.aoeSplit[1] * 100)}}%, 3명 {{round(TUNE.aoeSplit[2] * 100)}}%).</li><li>직접 조작할 때 노릴 적은 자동으로 정해지고, 발밑 고리가 빛나요.</li><li>반사 피해처럼 양쪽이 한꺼번에 모두 쓰러지면, 그때 행동한 쪽이 판정으로 이겨요.</li></ul></li>
-        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>한길·홍림·야동이 특급, 예성·대도가 1급, 제웅이 2급, 조바오·자홈·호창<span class="ur">·형진</span>이 3급, 익배·코윤·규언·재원<span class="ur">·채호·주환·홍찬·동연</span>이 4급이에요. 특급이 아니면 공격마다 최대 피해가 정해져 있어요.</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul><p>공격력 증가와 크리티컬은 이 제한에 들어가지 않아요.</p></li>
-        <li><div class="ab-head"><b>체력 · 주력 · 회복</b><span class="ab-meta">행동마다 주력 +{{t('regen')}}</span></div><p>체력은 특급 {{ch('gojo', 'hp')}}, 1급 {{ch('kashimo', 'hp')}}, 나머지 {{ch('megumi', 'hp')}}이에요. 주력은 기술을 쓰는 데 들고, 자기 행동이 끝날 때마다 누구나 {{t('regen')}}씩, 게임이 {{t('lateAt')}}턴이 되면 {{t('lateRegen')}}씩 차요. 시작 주력(최대)은 한길 {{ch('gojo', 'ceStart')}}({{ch('gojo', 'ceMax')}}), 홍림 {{ch('yuta', 'ceStart')}}({{ch('yuta', 'ceMax')}}), 야동 {{ch('nanami', 'ceStart')}}({{ch('nanami', 'ceMax')}}), 예성 {{ch('kashimo', 'ceStart')}}({{ch('kashimo', 'ceMax')}}), 제웅 {{ch('nobara', 'ceStart')}}({{ch('nobara', 'ceMax')}}), 나머지는 {{ch('koyun', 'ceStart')}}({{ch('koyun', 'ceMax')}})이에요(대도는 주력이 없어요). 기본 공격은 주력 없이 쓸 수 있어요.</p><ul class="sub"><li><b>반전술식</b>(주력 {{RCT_COST}}) — 한길 {{ch('gojo', 'rctMax')}}번, 홍림 {{ch('yuta', 'rctMax')}}번, 야동 {{ch('nanami', 'rctMax')}}번, 조바오 {{ch('panda', 'rctMax')}}번, 코윤 {{ch('koyun', 'rctMax')}}번<span class="ur">, 주환 {{ch('jogo', 'rctMax')}}번, 채호 {{ch('chaeho', 'rctMax')}}번</span>. 체력을 크게 회복해요.</li><li><b>자연회복</b>(누구나) — 한 턴 쉬면 다음 턴에 체력 {{r('restHeal')}} 회복. 그 뒤 {{t('restCd')}}턴 동안 다시 못 쉬어요.</li><li>젖어 있으면 어떤 회복도 못 해요.</li></ul></li>
+        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>한길·홍림·야동이 특급, 예성·대도가 1급, 제웅이 2급, 조바오·자홈·호창<span class="ur">·형진</span>이 3급, 익배·코윤·규언·재원<span class="ur">·채호·주환·홍찬·동연·은우·관현·중민</span>이 4급이에요. 특급이 아니면 공격마다 최대 피해가 정해져 있어요.</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul><p>공격력 증가와 크리티컬은 이 제한에 들어가지 않아요.</p></li>
+        <li><div class="ab-head"><b>체력 · 주력 · 회복</b><span class="ab-meta">행동마다 주력 +{{t('regen')}}</span></div><p>체력은 특급 {{ch('gojo', 'hp')}}, 1급 {{ch('kashimo', 'hp')}}, 나머지 {{ch('megumi', 'hp')}}이에요. 주력은 기술을 쓰는 데 들고, 자기 행동이 끝날 때마다 누구나 {{t('regen')}}씩, 게임이 {{t('lateAt')}}턴이 되면 {{t('lateRegen')}}씩 차요. 시작 주력(최대)은 한길 {{ch('gojo', 'ceStart')}}({{ch('gojo', 'ceMax')}}), 홍림 {{ch('yuta', 'ceStart')}}({{ch('yuta', 'ceMax')}}), 야동 {{ch('nanami', 'ceStart')}}({{ch('nanami', 'ceMax')}}), 예성 {{ch('kashimo', 'ceStart')}}({{ch('kashimo', 'ceMax')}}), 제웅 {{ch('nobara', 'ceStart')}}({{ch('nobara', 'ceMax')}}), 나머지는 {{ch('koyun', 'ceStart')}}({{ch('koyun', 'ceMax')}})이에요(대도는 주력이 없어요). 기본 공격은 주력 없이 쓸 수 있어요.</p><ul class="sub"><li><b>반전술식</b>(주력 {{RCT_COST}}) — 한길 {{ch('gojo', 'rctMax')}}번, 홍림 {{ch('yuta', 'rctMax')}}번, 야동 {{ch('nanami', 'rctMax')}}번, 조바오 {{ch('panda', 'rctMax')}}번, 코윤 {{ch('koyun', 'rctMax')}}번<span class="ur">, 주환 {{ch('jogo', 'rctMax')}}번, 채호 {{ch('chaeho', 'rctMax')}}번</span>. 체력을 크게 회복해요.</li><li><b>자연회복</b>(누구나) — 한 턴 쉬면 다음 턴에 체력 {{r('restHeal')}} 회복. 그 뒤 {{t('restCd')}}턴 동안 다시 못 쉬어요. 반전술식이 있으면 다 쓴 뒤에, 체력이 90% 아래일 때만 쉴 수 있어요(사춘기 대폭발의 두 번째 행동, 최홍림이 싸우는 동안은 못 쉬어요).</li><li>젖어 있으면 어떤 회복도 못 해요.</li></ul></li>
         <li><div class="ab-head"><b>공격력 · 방어력</b><span class="ab-meta">±N% · 방어력은 최대 {{p('defCap')}}%</span></div><p><b>공격력 +N%</b>면 주는 피해가 N% 늘고, <b>방어력 +N%</b>면 받는 피해가 N% 줄어요. −면 반대예요. 지금 붙어 있는 걸 모두 합친 값이 캐릭터 이름 아래에 나와요.</p></li>
         <li><div class="ab-head"><b>크리티컬</b><span class="ab-meta">평타 {{p('bfBase')}}% · 피해 {{t('bfMult')}}배</span></div><p>평타가 {{p('bfBase')}}% 확률로 {{t('bfMult')}}배 피해로 터져요. 방어력을 무시하고, 주력 +{{t('bfCe')}}, 맞은 상대는 {{p('bfStun')}}% 확률로 1턴 멈춰요.</p></li>
         <li><div class="ab-head"><b>기본 공격만</b><span class="ab-meta">다음 행동 1번</span></div><p>몇몇 기술(한길의 허둥지둥, 규언의 「어어?」 드리블 등)에 걸리면 다음 행동에 기본 공격만 할 수 있어요.</p></li>
+        <li><div class="ab-head"><b>쉬는 턴</b><span class="ab-meta">정지 기술 {{t('stopCd')}}턴 · 기본 공격만 기술 {{t('basicOnlyCd')}}턴 · 나머지 능력 {{t('minCd')}}턴 이상</span></div><p>능력은 쓰고 나면 자기 턴 몇 번 동안 다시 못 써요(쓴 턴은 세지 않아요). 상대를 멈추게 하는 기술은 {{t('stopCd')}}턴, 기본 공격만 하게 만드는 기술은 {{t('basicOnlyCd')}}턴, 나머지 능력은 적어도 {{t('minCd')}}턴 쉬어요. 기술마다 쉬는 턴은 능력 줄에 적혀 있어요.</p></li>
         <li><div class="ab-head"><b>영역전개</b><span class="ab-meta">주력 특급 {{t('domCost')}} · 그 외 {{t('domCostLow')}} · {{t('domFrom')}}턴부터 · {{t('domTurns')}}턴 동안</span></div><p>한길·홍림·야동의 필살기예요(제웅 「광대지옥」, 익배 「밤샘 피시방」, 코윤 「사회주의」는 지금 잠겨 있어요). 게임이 {{t('domFrom')}}턴이 되면 펼칠 수 있어요.</p><ul class="sub"><li>펼치는 순간 적 모두에게 영역의 공격이 들어가요. <b>영역의 공격과 효과는 막거나 피할 수 없어요.</b></li><li>{{t('domTurns')}}턴 동안 열려 있고, 그동안 펼친 쪽은 공격력 +{{p('domBuffDmg') - 100}}%에 영역마다 고유한 효과가 걸려요.</li><li>다시 펼치기: 영역이 <b>끝난 뒤</b> 자기 턴 {{t('domCdAfter')}}번이 지나야 해요.</li></ul><ul class="sub"><li><b>모루 지옥</b>(한길) — 적 모두 정지</li><li><b>소인국</b>(홍림) — 홍림 공격력 +{{p('swordSelfAtk')}}%, 방어력 +{{p('swordSelfDef')}}%</li><li><b>오줌받아라</b>(야동) — 맞을 때마다 젖음(겹당 공격력·방어력 −{{p('peeAtk')}}%, 회복 불가)</li><li><b>광대지옥</b>(제웅, 잠금) — 적이 준 피해의 {{p('hellBack')}}%를 자기가 입음</li><li><b>밤샘 피시방</b>(익배, 잠금) — 적의 주력 소모 {{t('gardenCost')}}배</li><li><b>사회주의</b>(코윤, 잠금) — 적의 공격력·방어력 증가가 사라지고, 코윤 방어력 +{{p('socialSelfDef')}}%</li></ul></li>
         <li><div class="ab-head"><b>영역 대결</b><span class="ab-meta">즉시 판정</span></div><p>상대가 영역을 펼칠 때 나도 펼칠 수 있으면 맞받아칠 수 있어요. 직접 조작이면 <b>영역전개 · 간이영역 · 무시</b> 중에 골라요(영역전개 부적에 이길 확률이 나와요). 맞받아치면 그 자리에서 바로 승패가 정해져요.</p><ul class="sub"><li>이길 확률은 두 영역의 세기 비율로 정하고, 남은 주력이 10 많을 때마다 {{round(TUNE.clashCe * 1000)}}%p씩 더해져요({{round(TUNE.clashP[0] * 100)}}~{{round(TUNE.clashP[1] * 100)}}%). 세기: 한길 {{ch('gojo', 'domStr')}} · 홍림 {{ch('yuta', 'domStr')}} · 야동 {{ch('nanami', 'domStr')}}.</li><li>내가 펼칠 때도 맞받아칠 수 있는 적이 있으면, 영역전개 부적에 그 적과 대결할 때의 승률이 나와요.</li><li>이긴 영역만 혼자 펼친 것처럼 열려요(첫 공격과 효과, {{t('domTurns')}}턴).</li><li>진 쪽은 주력만 쓰고 영역이 열리지 않아요. 다시 펼치기까지 자기 턴 {{t('domCdAfter')}}번을 기다려요.</li></ul></li>
         <li><div class="ab-head"><b>간이영역</b><span class="ab-meta">누구나 · 주력 {{t('simpleCost')}}</span></div><p>적이 영역을 펼치는 순간 막아서, 영역의 첫 공격 피해를 {{100 - p('simpleDmg')}}% 줄이고 그 영역이 {{t('simpleTurns')}}턴만 열리게 해요. 영역의 효과는 그대로 받아요. 직접 조작이면 상대가 영역을 펼칠 때 쓸지 골라요.</p></li>

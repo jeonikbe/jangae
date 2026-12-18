@@ -8,7 +8,7 @@ function renderToggles() {
 for (const b of document.querySelectorAll('.snd')) b.addEventListener('click', () => {
   AU.on = !AU.on;
   try { localStorage.setItem('jjk3d:sound', AU.on ? '1' : '0'); } catch (err) { /* storage unavailable */ }
-  if (AU.on) { au(); if (curView === 'battle') bgm(true); snd('tick'); } else bgm(false);
+  if (AU.on) { au(); bgm(curView === 'battle'); snd('tick'); } else music(null); // (V6.1) the menus have their own theme
   renderToggles();
 });
 // (V77) 관리자 모드: the code is HONG163 (V81; letters any case); tapping the switch again locks the unreleased fighters away

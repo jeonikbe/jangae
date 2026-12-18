@@ -42,7 +42,7 @@ function featCtx(end) {
   };
 }
 function checkFeats(end) {
-  if (!battle || battle.featsDone || mode.kind === 'replay' || !battle.ev || !battle.ev[0] || !battle.ev[0].s) return [];
+  if (!battle || battle.featsDone || battle.skipped || mode.kind === 'replay' || !battle.ev || !battle.ev[0] || !battle.ev[0].s) return []; // (V6.1) not after 결과로
   battle.featsDone = true;
   const got = [];
   if (battle.side !== null) {

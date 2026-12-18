@@ -84,6 +84,17 @@ const SPEC = {
   jahom: { stance: 'stanceHc', win: 'zeroTwoL', skin: 0xeccab0, hair: 0x2a1a10, hairStyle: 'noodle', noodle: 0x6b4423, glasses: null,
     eye: 0xb8742a, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.36, mouth: 'smile',
     top: 'hoodie', coat: 0xe9edf3, coat2: 0xc9ced8, trim: 0xf7f8fa, pants: 0x1c1c22, shoe: 0x141418 },
+  // (V6.1) 은우 (극우청년, unreleased): thick black hair with a heavy fringe, the beige school hoodie, a navy armband
+  eunwoo: { stance: 'stanceN', win: 'winKy', skin: 0xeccab0, hair: 0x141218, hairStyle: 'bowl', glasses: null,
+    eye: 0x1f3c88, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.4, mouth: 'smirk', brows: 'stern',
+    top: 'hoodie', coat: 0xd6c2a4, coat2: 0xb59d7e, trim: 0xe9dfcf, pants: 0x1c1c22, shoe: 0x141418, armband: 0x1f3c88 },
+  // (V6.1) 관현 · 중민 (unreleased, concepts to come): plain looks for now
+  gwanhyun: { stance: 'stanceHc', win: 'winHc', skin: 0xeccab0, hair: 0x18161c, hairStyle: 'crop', glasses: null,
+    eye: 0x3f7d5a, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
+    top: 'tshirt', coat: 0x3f7d5a, coat2: 0x2c5a40, trim: 0xa6dcbc, pants: 0x22242a, shoe: 0xf2f2f2 },
+  jungmin: { stance: 'stanceN', win: 'winHj', skin: 0xeccab0, hair: 0x1a161a, hairStyle: 'messy', glasses: null,
+    eye: 0x7b5aa6, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
+    top: 'polo', coat: 0x7b5aa6, coat2: 0x5a3f80, trim: 0xd3bdf2, pants: 0x1c1c22, shoe: 0x141418 },
   // 리카 (unused now): this game's own design
   rika: { kind: 'spirit', stance: 'stanceRika', skin: 0xe2d8fa, eye: 0xff5ce0, build: { h: 1.32, sh: 1.5, arm: 1.6, leg: 1 } }
 };
