@@ -27,8 +27,9 @@ function chipsFor(id, f, s) {
   if (id === 'gojo' && !f.burnout && !f.amp) cut += (1 - TUNE.infinityGuard) + (f.sixEyes ? TUNE.sixEyesCut : 0);
   const A = Math.round((atk - 1) * 100), D = Math.round(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more) * 100); // whole percents
   // (V6) both totals are always shown, 0% included
-  out.push(['공격력 ' + (A < 0 ? '−' : '+') + Math.abs(A) + '%', A < 0 ? 'warn' : A > 0 ? 'hot' : '']);
-  out.push(['방어력 ' + (D < 0 ? '−' : '+') + Math.abs(D) + '%', D < 0 ? 'warn' : D > 0 ? 'on' : '']);
+  // (V6.1) on one line: one chip for both
+  const sg = v => (v < 0 ? '−' : '+') + Math.abs(v) + '%';
+  out.push(['공격력 ' + sg(A) + ' · 방어력 ' + sg(D), A < 0 || D < 0 ? 'warn' : A > 0 ? 'hot' : D > 0 ? 'on' : '', 'stat']);
   if (best > 0) out.push(['최강 · 상대 공격력 +' + Math.round(best * 100) + '% 복사', 'hot']);
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);

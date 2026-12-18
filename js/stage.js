@@ -477,11 +477,14 @@ function fillChips(P0) {
   const box = P0.chips; let list = P0.list || [];
   // (V6) on the narrow plates of a team fight 공격력 and 방어력 share one short chip, so both are always on show
   if (hudEl.classList.contains('duo') || hudEl.classList.contains('trio')) {
-    const a = list[0], d = list[1];
-    if (a && d && /^공격력 /.test(a[0]) && /^방어력 /.test(d[0])) list = [['공' + a[0].slice(4) + ' 방' + d[0].slice(4), a[1] === 'warn' || d[1] === 'warn' ? 'warn' : a[1] || d[1]]].concat(list.slice(2));
+    const a = list[0], m = a && a[2] === 'stat' && a[0].match(/^공격력 (\S+) · 방어력 (\S+)$/);
+    if (m) list = [['공' + m[1] + ' 방' + m[2], a[1]]].concat(list.slice(1));
   }
   box.textContent = '';
   const chips = list.map(([t, c]) => { const x = el('span', 'chip ' + (c || ''), t); x.title = t; box.append(x); return x; });
+  // (V6.1) 공격력·방어력 stay whole on one line: shorter words when the plate is narrow
+  const st = list[0] && list[0][2] === 'stat' && chips[0], sm = st && list[0][0].match(/^공격력 (\S+) · 방어력 (\S+)$/);
+  if (sm && st.offsetParent) for (const t of ['공격 ' + sm[1] + ' · 방어 ' + sm[2], '공' + sm[1] + ' 방' + sm[2]]) { if (st.scrollWidth <= st.clientWidth + 1) break; st.textContent = t; }
   P0.refit = false;
   if (!chips.length) { if (chipPopFor === P0) closeChipPop(); return; }
   if (!box.offsetParent) { P0.refit = true; return; } // not on screen yet: fitted at the next update
