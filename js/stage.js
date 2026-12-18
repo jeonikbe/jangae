@@ -475,24 +475,24 @@ function hudSet(s, n) {
 // V50.2: only whole chips are shown; whatever doesn't fit in the plate's rows folds into one "+N" (the box used to cut a row in half,
 // and a long chip ran off the edge). Measured again when the window changes size.
 function fillChips(P0) {
-  const box = P0.chips; let list = P0.list || [];
-  // (V6) on the narrow plates of a team fight 공격력 and 방어력 share one short chip, so both are always on show
-  if (hudEl.classList.contains('duo') || hudEl.classList.contains('trio')) {
-    const a = list[0], m = a && a[2] === 'stat' && a[0].match(/^공격력 (\S+) · 방어력 (\S+)$/);
-    if (m) list = [['공' + m[1] + ' 방' + m[2], a[1]]].concat(list.slice(1));
-  }
+  const box = P0.chips, list = P0.list || [];
   box.textContent = '';
-  const chips = list.map(([t, c]) => { const x = el('span', 'chip ' + (c || ''), t); x.title = t; box.append(x); return x; });
-  // (V6.1) 공격력·방어력 stay whole on one line: shorter words when the plate is narrow
-  const st = list[0] && list[0][2] === 'stat' && chips[0], sm = st && list[0][0].match(/^공격력 (\S+) · 방어력 (\S+)$/);
-  if (sm && st.offsetParent) for (const t of ['공격 ' + sm[1] + ' · 방어 ' + sm[2], '공' + sm[1] + ' 방' + sm[2]]) { if (st.scrollWidth <= st.clientWidth + 1) break; st.textContent = t; }
+  // (V6.2) 공격력 and 방어력 sit in a block of their own, one line each, and are always on show; the other chips follow
+  const keep = list.filter(x => x[2] === 'stat').length;
+  const stat = keep ? el('div', 'stat2') : null; if (stat) box.append(stat);
+  const chips = list.map(([t, c], i) => { const x = el('span', 'chip ' + (c || ''), t); x.title = t; (i < keep ? stat : box).append(x); return x; });
+  // a plate too narrow for the whole word takes a shorter one (공격력 +20% → 공격 +20% → 공 +20%)
+  if (stat && stat.offsetParent) for (let i = 0; i < keep; i++) {
+    const c = chips[i], m = list[i][0].match(/^(공격|방어)력 (\S+)$/); if (!m) continue;
+    for (const t of [m[1] + ' ' + m[2], m[1][0] + m[2]]) { if (c.scrollWidth <= c.clientWidth + 1) break; c.textContent = t; }
+  }
   P0.refit = false;
   if (!chips.length) { if (chipPopFor === P0) closeChipPop(); return; }
   if (!box.offsetParent) { P0.refit = true; return; } // not on screen yet: fitted at the next update
   const lim = box.clientHeight + 0.5; // (layout boxes, not the drawn ones: the chips scale in as they appear)
   const fits = x => x.offsetTop + x.offsetHeight <= lim;
   if (fits(chips[chips.length - 1])) { if (chipPopFor === P0) closeChipPop(); return; } // (everything fits now: nothing left to open)
-  let shown = chips.length; const keep = st ? 1 : 0; // (V6.2) the 공격력/방어력 chip never folds into the "+N"
+  let shown = chips.length; // (V6.2) the 공격력/방어력 chips never fold into the "+N"
   const more = el('span', 'chip more');
   more.setAttribute('role', 'button'); more.tabIndex = 0;
   while (shown > keep) {
