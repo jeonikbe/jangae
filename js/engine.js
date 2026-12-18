@@ -138,13 +138,13 @@ const MOVES = {
   impeach:    { cost: 30, min: 120, max: 135, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
   counter:    { cost: 0,  min: 70, max: 90 },
   // (V77) 재규: 규언's (G) and 재원's (J) version of each move
-  liftG:      { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },   // 리프팅 0~5개
+  liftG:      { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },   // 리프팅 0~5개
   liftJ:      { cost: 0,  min: 30, max: 45,  block: 0.40, bf: true },   // 리프팅 10~100개
-  passG:      { cost: 0, min: 85, max: 100,  block: 0.30 },             // 패스: 삑사리
+  passG:      { cost: 0, min: 75, max: 90,  block: 0.30 },             // 패스: 삑사리
   passJ:      { cost: 0, min: 65, max: 80, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
-  dribG:      { cost: 5, min: 110, max: 125, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
+  dribG:      { cost: 5, min: 100, max: 115, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
   dribJ:      { cost: 10, min: 80, max: 95, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
-  shootG:     { cost: 15, min: 150, max: 165, block: 0.10 },             // 슛: 소녀 슛
+  shootG:     { cost: 15, min: 135, max: 150, block: 0.10 },             // 슛: 소녀 슛
   shootJ:     { cost: 25, min: 190, max: 210, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
   // (V5.7) 자홈: 짜파게티 머리, 람자홈자홈자홈, 제로투. 람자홈 leaves him 흥 (grooveMax at most, kept all fight), and 제로투 hits +grooveK a 흥
   hairWhip:   { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
