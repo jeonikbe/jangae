@@ -510,11 +510,14 @@ details.more[open]>*:not(summary){margin-top:10px}
 .pnum{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--moon-2);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 0 #000}
 .pnum b{font-family:var(--f-disp);font-weight:400;font-size:13px;color:var(--moon)}
 .plate.r .pnum{flex-direction:row-reverse}
-.chips{grid-area:chips;position:relative;display:flex;flex-wrap:wrap;gap:3px;max-height:44px;overflow:hidden}
-.plate.r .chips{justify-content:flex-end}
-/* (V6.2) 공격력 and 방어력: one line each, in a block of their own at the front (stage.js fillChips) */
-.chips .stat2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;max-width:100%}
-.plate.r .chips .stat2{align-items:flex-end}
+.chips{grid-area:chips;position:relative;display:block;line-height:0;max-height:44px;overflow:hidden}
+.plate.r .chips{text-align:right}
+/* (V6.2) 공격력 and 방어력: one line each, in a block of their own at the front (stage.js fillChips). The block floats, so the other
+   chips run on both of its lines beside it and then underneath (a flex row used to leave its second line empty) */
+.chips>.chip{display:inline-block;vertical-align:top;margin:0 3px 3px 0;white-space:normal;word-break:keep-all} /* a chip wider than the plate breaks onto a second line rather than lose its end */
+.plate.r .chips>.chip{margin:0 0 3px 3px}
+.chips .stat2{float:left;display:flex;flex-direction:column;align-items:flex-start;gap:3px;max-width:100%;margin:0 3px 3px 0}
+.plate.r .chips .stat2{float:right;align-items:flex-end;margin:0 0 3px 3px}
 .chip{font-size:10px;font-weight:700;line-height:1;padding:4px 6px;border-radius:3px;background:rgba(14,13,29,.78);border:1px solid var(--line);color:var(--moon-2);white-space:nowrap;max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;animation:chipIn .3s var(--ease) both}
 .chip.more{color:var(--moon-3);border-style:dashed;pointer-events:auto;cursor:pointer} /* V50.4: tap it to see them all (stage.js openChipPop) */
 .chip.more:hover,.chip.more:focus-visible{color:var(--moon);border-color:var(--moon-3);outline:none}
@@ -869,13 +872,13 @@ body.paused #game::after{content:"멈춤";position:absolute;left:50%;top:38%;z-i
   .pname{font-size:16px}
   .pnum{font-size:12px}
   .pnum b{font-size:14px}
-  .chips{max-height:50px}
+  .chips{max-height:none} /* (V6.2) one on one, a phone held upright has room above the fight: every chip is on show, no "+N" */
   .chip{font-size:11px;padding:4px 6px}
-  .hud.duo .chips{max-height:46px}
+  .hud.duo .chips{max-height:59px} /* (V6.2) three lines */
   .hud.trio .pname{font-size:13px}
   .hud.trio .pnum{font-size:10px}
   .hud.trio .pnum b{font-size:11px}
-  .hud.trio .chips{max-height:38px}
+  .hud.trio .chips{max-height:59px} /* (V6.2) three lines */
   .hud.trio .chip{font-size:9.5px;padding:3px 4px}
   .cap{min-height:44px}
   .cap .who{font-size:13px}

@@ -489,7 +489,9 @@ function fillChips(P0) {
   P0.refit = false;
   if (!chips.length) { if (chipPopFor === P0) closeChipPop(); return; }
   if (!box.offsetParent) { P0.refit = true; return; } // not on screen yet: fitted at the next update
-  const lim = box.clientHeight + 0.5; // (layout boxes, not the drawn ones: the chips scale in as they appear)
+  // (layout boxes, not the drawn ones: the chips scale in as they appear. V6.2: offsetTop/offsetHeight are whole pixels and a chip
+  // can be 17.5px tall, so a row that fits could read 1px too low and fold into the "+N": a rounding margin, far less than a row)
+  const lim = box.clientHeight + 1.5;
   const fits = x => x.offsetTop + x.offsetHeight <= lim;
   if (fits(chips[chips.length - 1])) { if (chipPopFor === P0) closeChipPop(); return; } // (everything fits now: nothing left to open)
   let shown = chips.length; // (V6.2) the 공격력/방어력 chips never fold into the "+N"
