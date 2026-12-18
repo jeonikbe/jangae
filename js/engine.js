@@ -310,7 +310,7 @@ const TUNE = {
   brainEvery: 4, poisonAdd: 2, poisonMax: 6, poisonDmg: 15, seizeCe: 15, seizePoison: 1, hookPer: 0.15, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.6,
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 400, auraInfAtk: 3, auraInfDef: 0.5, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; 400 → 무한
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 450, auraInfAtk: 3, auraInfDef: 0.5, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; 450 → 무한
   sauceBurn: 0.5, ramjaStun: 0.4, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.22, grooveSpend: false, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight (grooveSpend false)
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.5, martialStun: 0.5, rightAt: 0.5, rightDef: 0.65, extremeAtk: 1, extremeDef: 0.5, tempAtk: 0.4, tempDef: 0.2, // (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1) 관현·중민's stand-in passive; (V6.1 결집 is gone) (a stack at each of his turns); 관현·중민's stand-in passive
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
