@@ -47,11 +47,11 @@ function chipsFor(id, f, s) {
   else if (id === 'hyungjin' && f.study) out.push(['공부 ' + f.study + '/' + TUNE.studyMax, f.study >= TUNE.studyMax ? 'hot' : 'on']);
   else if (id === 'hongchan' && f.mirror > 0) out.push(['거울 준비', 'hot']);
   else if (id === 'koyun' && f.brain >= TUNE.brainEvery) out.push(['두뇌 가속 준비', 'hot']);
-  if (id === 'koyun' && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && LEFT_FOES.has(x))) out.push(['좌익', 'hot']); // (V5.7)
+  if (id === 'koyun' && !f.extreme && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && LEFT_FOES.has(x))) out.push(['좌익', 'hot']); // (V5.7)
   else if (id === 'jaegyu') out.push([f.auraInf ? 'AURA +무한' : 'AURA ' + (f.aura || 0), f.auraInf || (f.aura || 0) > 0 ? 'hot' : (f.aura || 0) < 0 ? 'warn' : '']); // (V5.7) 규언
   else if (id === 'jaegyuJ' && f.hype > 0) out.push(['신남', 'hot']); // (V5.7) 재원
-  if (id === 'eunwoo' && f.rally > 0) out.push(['결집 ' + f.rally + '/' + TUNE.rallyMax, f.rally >= TUNE.rallyMax ? 'hot' : 'on']); // (V6.1)
-  if (id === 'eunwoo' && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && x === 'koyun')) out.push(['우익', 'hot']); // (V6.1)
+  if (f.extreme) out.push(['극단주의자', 'hot']); // (V6.2) 코윤 vs 은우, one on one
+  else if (id === 'eunwoo' && f.hp > 0 && f.hp <= f.maxHp * TUNE.rightAt) out.push(['우익', 'on']); // (V6.2) 보수: dug in
   if (f.resting) out.push(['휴식 중', 'on']);
   // ---- 3. what is being done to this fighter ----
   if (f.stun > 0) out.push(['행동 불가', 'warn']);

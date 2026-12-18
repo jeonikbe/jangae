@@ -186,16 +186,17 @@ function stateSigns(f, dt, rt) {
 function hypeHop(f, st, up, dt) {
   const on = !!(st && st.hype) && up && !f.hold && !REDUCE;
   if (on) {
-    f.hypeOn = true; f.hypeT = (f.hypeT || 0) + dt * 1.7; // hops a second
-    const fr = f.hypeT % 1, s = fr * fr * (3 - 2 * fr);
-    f.body.position.y = Math.sin(fr * Math.PI) * 0.38 * f.B.h / 1.8;
-    f.body.rotation.y = s * TAU;
+    f.hypeOn = true; f.hypeT = (f.hypeT || 0) + dt * 1.9; // jumps a second
+    // (V6.2) 점프점프: a jump, then a higher one, round and round in each
+    const fr = f.hypeT % 1, s = fr * fr * (3 - 2 * fr), big = Math.floor(f.hypeT) % 2;
+    f.body.position.y = Math.sin(fr * Math.PI) * (big ? 0.7 : 0.45) * f.B.h / 1.8;
+    f.body.rotation.y = s * TAU * (big ? 2 : 1);
     if (fr < (f.hypeFr === undefined ? 1 : f.hypeFr)) { emit(ADD, { at: new V3(f.pos.x, 0.08, f.pos.z), n: 6, speed: [0.5, 1.4], dir: UPV, cone: 1.2, color: [0xffe27a, 0xffffff], size: [0.04, 0.09], life: [0.3, 0.5], drag: 2 }); }
     f.hypeFr = fr;
   } else if (f.hypeOn) {
     if (f.down) { f.body.rotation.y = 0; f.hypeOn = false; f.hypeT = 0; return; }
     const k = 1 - Math.exp(-dt * 16);
-    f.body.position.y = lerp(f.body.position.y, 0, k); f.body.rotation.y = lerp(f.body.rotation.y, f.body.rotation.y > Math.PI ? TAU : 0, k);
+    f.body.position.y = lerp(f.body.position.y, 0, k); f.body.rotation.y = lerp(f.body.rotation.y, Math.round(f.body.rotation.y / TAU) * TAU, k);
     if (Math.abs(f.body.position.y) < 0.004) { f.body.position.y = 0; f.body.rotation.y = 0; f.hypeOn = false; f.hypeT = 0; f.hypeFr = undefined; }
   }
 }

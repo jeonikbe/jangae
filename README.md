@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V6.1: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V6.2: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,17 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V6.2 (the user's list):
+- 은우 released (`UNRELEASED`), keyword (`FX.jp`, codex eyebrow) 계엄령 → 우파. 결집 is gone (`rally*`). 우익 reworked (the user chose 보수): at `rightAt` 0.5 of his HP or less, defence +`rightDef` (0.4 to start, 0.65 after balance).
+- 극단주의자 (코윤 and 은우, one on one only; `f.extreme` set at the start): both +`extremeAtk` 100% damage and −`extremeDef` 50% defence (`defOf`), 좌익 and 우익 off. 탄핵 does not take it (it is both sides' state; with it, 탄핵 took only 은우's +100% and he could not get past about 30% against 코윤).
+- 은우 against 코윤 about 50% (as asked): 은우's own moves set for it (확성기 55–70, 멸공 75–90, 애국 행진 100–115, 계엄령 135–150: 48–50% in 3000–4000 fights), then 우익's `rightDef` for his overall rate.
+- 코윤 damage up (asked): jab 40–55 → 45–60, seize 60–75 → 70–85, lefthook 75–90 → 85–100, impeach 105–120 → 120–135. With it he was at 50% (domains off), so 두뇌 가속 charges after `brainEvery` 3 → 4 enemy actions (balance) rather than taking the damage back.
+- 홍림 우유 원샷 `rikaDmg` 1.25 → 1.3, `rikaDef` 0.35 → 0.4 (asked).
+- 재원's 신남: jump, then a higher jump, a turn in the first and two in the second (`hypeHop`).
+- Balance only 2급 and below (asked; 특급 and 1급 untouched): butt 0/70–85 → 0/65–80; poke 0/90–105 → 0/85–100; drill 15/115–130 → 15/105–120; rise 35/145–160 → 35/135–150; missile 35/190–210 → 35/180–195; mstrike 0/55–75 → 0/50–70; nocare 10/80–95 → 10/75–90; pcbang 35/105–125 → 35/100–120; mahoraga 0/125–160 → 0/120–155; paw 0/45–65 → 0/40–60; belly 15/70–85 → 15/60–75; drum 35/115–130 → 35/100–115; gfist 0/40–55 → 0/30–45; curse 15/55–70 → 15/45–60; horde 30/75–90 → 30/60–75; uzumaki 15/105–120 → 15/85–100; jfist 0/45–60 → 0/40–55; insects 10/65–85 → 10/60–80; erupt 30/90–105 → 30/85–100; meteor 25/125–140 → 25/115–130; pen 0/55–75 → 0/50–70; quiz 15/80–95 → 15/75–90; book 20/105–120 → 20/95–110; exam 30/135–155 → 30/125–145; dribble 0/60–75 → 0/55–70; cross 15/85–100 → 15/80–95; three 20/115–130 → 20/105–120; dunk 10/150–165 → 10/140–155; stick 0/45–65 → 0/40–60; flash 20/70–85 → 20/65–80; shot 20/120–145 → 20/115–135; copycat 10/75–90 → 10/70–85; first 15/100–115 → 15/95–110; prodigy 25/135–150 → 25/130–145; liftJ 0/45–60 → 0/30–45; passJ 0/85–100 → 0/65–80; dribG 5/115–130 → 5/110–125; dribJ 10/110–125 → 10/80–95; shootG 15/155–170 → 15/150–165; hairWhip 0/45–60 → 0/40–55; sauce 10/70–85 → 10/60–75; ramja 30/95–110 → 30/85–100; zerotwo 25/125–140 → 25/115–130; megaphone 0/60–75 → 0/55–70; anticom 10/85–100 → 10/75–90; march 20/115–130 → 20/100–115; martial 30/155–170 → 30/135–150; gPunch 0/60–75 → 0/55–70; gKick 10/85–100 → 10/80–95; gShoulder 20/115–130 → 20/110–125; gFlying 30/145–160 → 30/140–155; jmJab 0/60–75 → 0/55–70; jmLow 10/85–100 → 10/80–95; jmHead 20/115–130 → 20/110–125; jmSpin 30/145–160 → 30/140–155.
+- Domains off (1000 a pair): 야동 90.1, 홍림 89.6, 한길 88.7 | 대도 72.7, 예성 71.0 | 제웅 45.2 | 자홈 44.9, 조바오 43.3, 형진 42.7, 호창 40.2 | 중민 39.8, 코윤 39.7, 익배 38.8, 규언 38.5, 주환 38.4, 동연 38.3, 채호 38.2, 관현 37.8, 재원 37.7, 홍찬 37.7, 은우 36.8. 특급 and 1급 came up (2급 and below lost a little damage, 홍림 got his buff) and were left as they are.
+- PRE (domains on): 한길 98.9, 야동 90.0, 홍림 87.8 | 예성 70.3, 대도 69.3 | 제웅 45.2 | 자홈 44.4, 형진 42.0, 조바오 41.2, 호창 39.9 | 중민 39.6, 코윤 39.6, 익배 39.1, 주환 38.3, 재원 38.3, 동연 38.3, 채호 38.1, 관현 37.8, 규언 37.6, 홍찬 37.3, 은우 37.0.
 
 V6.1 (the user's list; golden `4820 fights 2aae5963d7bf7d30`, manual `120 manual fights, 2695 stops 1f3a6fa29dcf1be2`, fuzz 1500 no problems (95 at the turn cap, V6 193), PRE recomputed):
 - Waits (the user: stop techniques 4, 「기본 공격만」 ones 3, every 능력 at least 1 — the user chose "at least", longer ones stay): `stopCd` 2 → 4, `bellyCd`/`pcbangCd`/`twirlCd` → 4; `basicOnlyCd` 1 → 3, `nocareCd`/`spearCd` → 3, `speechCd` (고함: basic attacks and 반전술식 only) 2 → 3; `minCd` 1 for every 능력 that had none (`OWN_CD`), `shootCd` 0 → 1. The wait is set in `act()` now (every path counts: 따라 하기, 점프 어퍼컷 …; a move cancelled by 두뇌 가속 waits too), and every `OWN_CD` key is in `CD_KEYS` (they never counted down at first).

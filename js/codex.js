@@ -170,7 +170,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적이 {{t('brainEvery')}}번 행동하면 충전 · 기술 1번 취소 + 왼손 카운터 {{d('counter')}}</span></div><p>코윤은 상대의 수를 미리 읽어요. 적이 {{t('brainEvery')}}번 행동할 때마다 두뇌 가속이 충전돼요. 충전된 채로 코윤을 노린 기술이 오면:</p><ul class="sub"><li>그 기술은 아예 나가지 않아요(주력은 그대로 써요).</li><li>곧바로 왼손 카운터로 받아쳐요({{d('counter')}}).</li><li>기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격, 소환수의 공격은 읽지 못해요.</li></ul></li>
-          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>뼛속까지 좌파예요. 우파(한길·홍림·조바오<span class="ur">·채호·형진·관현·은우</span>)와 싸울 때만 공격력 +{{p('leftAtk')}}%, 방어력 +{{p('leftDef')}}%가 돼요. 조바오의 드럼통도 코윤에게는 안 통해요. 드럼통 가두기에 갇히지 않고, 드럼통 폭탄도 코윤의 방어력은 무시하지 못해요.</p></li>
+          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>뼛속까지 좌파예요. 우파(한길·홍림·조바오·은우<span class="ur">·채호·형진·관현</span>)와 싸울 때만 공격력 +{{p('leftAtk')}}%, 방어력 +{{p('leftDef')}}%가 돼요. 조바오의 드럼통도 코윤에게는 안 통해요. 드럼통 가두기에 갇히지 않고, 드럼통 폭탄도 코윤의 방어력은 무시하지 못해요.</p>
+          <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">은우와 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}%</span></div><p>은우와 1대1로 붙으면 둘 다 극단으로 치달아요. 둘 다 주는 피해 +{{p('extremeAtk')}}%, 방어력 −{{p('extremeDef')}}%가 되고, 좌익과 우익은 꺼져요.</p></li>
         </ul>
         <h4>영역전개 <small>(잠금)</small></h4>
         <p>지금은 잠겨 있어서 쓸 수 없어요.</p>
@@ -328,13 +329,13 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
       </article>
       <article class="fighter-card" id="card-eunwoo" aria-labelledby="codexName-eunwoo">
-        <p class="eyebrow">극우청년</p>
+        <p class="eyebrow">우파</p>
         <h3 id="codexName-eunwoo">은우</h3>
         <p>확성기를 늘 들고 다니는 극우청년이에요. 멸공을 외치고, 애국 행진으로 밀어붙이고, 계엄령으로 상대를 멈춰 세워요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>우익</b><span class="ab-meta">좌파 상대 · 공격력 +{{p('rightAtk')}}% · 방어력 +{{p('rightDef')}}%</span></div><p>뼛속까지 우파예요. 좌파(코윤)와 싸울 때만 공격력 +{{p('rightAtk')}}%, 방어력 +{{p('rightDef')}}%가 돼요.</p></li>
-          <li><div class="ab-head"><b>결집</b><span class="ab-meta">자기 턴마다 +1 · 최대 {{t('rallyMax')}} · 1마다 공격력 +{{p('rallyAtk')}}%</span></div><p>자기 턴이 올 때마다 지지자가 한 명씩 모여요(최대 {{t('rallyMax')}}명). 한 명마다 공격력 +{{p('rallyAtk')}}%예요.</p></li>
+          <li><div class="ab-head"><b>우익</b><span class="ab-meta">체력 {{p('rightAt')}}% 이하 · 방어력 +{{p('rightDef')}}%</span></div><p>보수적으로 버텨요. 체력이 {{p('rightAt')}}% 이하로 떨어지면 방어력 +{{p('rightDef')}}%가 돼요.</p></li>
+          <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">코윤과 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}%</span></div><p>코윤과 1대1로 붙으면 둘 다 극단으로 치달아요. 둘 다 주는 피해 +{{p('extremeAtk')}}%, 방어력 −{{p('extremeDef')}}%가 되고, 우익과 좌익은 꺼져요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -380,7 +381,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
       <h3>공통 규칙</h3>
       <ul class="abil">
         <li><div class="ab-head"><b>대진</b><span class="ab-meta">팀당 1~3명</span></div><p>두 팀이 번갈아 한 명씩 행동하고, 팀 안에서는 돌아가며 나와요. 한 팀이 모두 쓰러지면 끝나요. 너무 길어지면 남은 체력 비율로 판정해요.</p><ul class="sub"><li><b>선공·후공 보정</b> — 먼저 하는 쪽의 첫 공격은 피해가 {{p('firstCut')}}% 줄고, 나중에 하는 쪽은 모두 주력 +{{t('secondCe')}}을 더 갖고 시작해요.</li><li>3명 팀에 특급이 한 명뿐이면, 그 특급은 팀 차례 두 번에 한 번씩 나와요.</li><li>광역기와 영역은 여러 명을 맞히면 한 명당 피해가 줄어요(2명 {{round(TUNE.aoeSplit[1] * 100)}}%, 3명 {{round(TUNE.aoeSplit[2] * 100)}}%).</li><li>직접 조작할 때 노릴 적은 자동으로 정해지고, 발밑 고리가 빛나요.</li><li>반사 피해처럼 양쪽이 한꺼번에 모두 쓰러지면, 그때 행동한 쪽이 판정으로 이겨요.</li></ul></li>
-        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>한길·홍림·야동이 특급, 예성·대도가 1급, 제웅이 2급, 조바오·자홈·호창<span class="ur">·형진</span>이 3급, 익배·코윤·규언·재원<span class="ur">·채호·주환·홍찬·동연·은우·관현·중민</span>이 4급이에요. 특급이 아니면 공격마다 최대 피해가 정해져 있어요.</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul><p>공격력 증가와 크리티컬은 이 제한에 들어가지 않아요.</p></li>
+        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>한길·홍림·야동이 특급, 예성·대도가 1급, 제웅이 2급, 조바오·자홈·호창<span class="ur">·형진</span>이 3급, 익배·코윤·규언·재원·은우<span class="ur">·채호·주환·홍찬·동연·관현·중민</span>이 4급이에요. 특급이 아니면 공격마다 최대 피해가 정해져 있어요.</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul><p>공격력 증가와 크리티컬은 이 제한에 들어가지 않아요.</p></li>
         <li><div class="ab-head"><b>체력 · 주력 · 회복</b><span class="ab-meta">행동마다 주력 +{{t('regen')}}</span></div><p>체력은 특급 {{ch('gojo', 'hp')}}, 1급 {{ch('kashimo', 'hp')}}, 나머지 {{ch('megumi', 'hp')}}이에요. 주력은 기술을 쓰는 데 들고, 자기 행동이 끝날 때마다 누구나 {{t('regen')}}씩, 게임이 {{t('lateAt')}}턴이 되면 {{t('lateRegen')}}씩 차요. 시작 주력(최대)은 한길 {{ch('gojo', 'ceStart')}}({{ch('gojo', 'ceMax')}}), 홍림 {{ch('yuta', 'ceStart')}}({{ch('yuta', 'ceMax')}}), 야동 {{ch('nanami', 'ceStart')}}({{ch('nanami', 'ceMax')}}), 예성 {{ch('kashimo', 'ceStart')}}({{ch('kashimo', 'ceMax')}}), 제웅 {{ch('nobara', 'ceStart')}}({{ch('nobara', 'ceMax')}}), 나머지는 {{ch('koyun', 'ceStart')}}({{ch('koyun', 'ceMax')}})이에요(대도는 주력이 없어요). 기본 공격은 주력 없이 쓸 수 있어요.</p><ul class="sub"><li><b>반전술식</b>(주력 {{RCT_COST}}) — 한길 {{ch('gojo', 'rctMax')}}번, 홍림 {{ch('yuta', 'rctMax')}}번, 야동 {{ch('nanami', 'rctMax')}}번, 조바오 {{ch('panda', 'rctMax')}}번, 코윤 {{ch('koyun', 'rctMax')}}번<span class="ur">, 주환 {{ch('jogo', 'rctMax')}}번, 채호 {{ch('chaeho', 'rctMax')}}번</span>. 체력을 크게 회복해요.</li><li><b>자연회복</b>(누구나) — 한 턴 쉬면 다음 턴에 체력 {{r('restHeal')}} 회복. 그 뒤 {{t('restCd')}}턴 동안 다시 못 쉬어요. 반전술식이 있으면 다 쓴 뒤에, 체력이 90% 아래일 때만 쉴 수 있어요(사춘기 대폭발의 두 번째 행동, 최홍림이 싸우는 동안은 못 쉬어요).</li><li>젖어 있으면 어떤 회복도 못 해요.</li></ul></li>
         <li><div class="ab-head"><b>공격력 · 방어력</b><span class="ab-meta">±N% · 방어력은 최대 {{p('defCap')}}%</span></div><p><b>공격력 +N%</b>면 주는 피해가 N% 늘고, <b>방어력 +N%</b>면 받는 피해가 N% 줄어요. −면 반대예요. 지금 붙어 있는 걸 모두 합친 값이 캐릭터 이름 아래에 나와요.</p></li>
         <li><div class="ab-head"><b>크리티컬</b><span class="ab-meta">평타 {{p('bfBase')}}% · 피해 {{t('bfMult')}}배</span></div><p>평타가 {{p('bfBase')}}% 확률로 {{t('bfMult')}}배 피해로 터져요. 방어력을 무시하고, 주력 +{{t('bfCe')}}, 맞은 상대는 {{p('bfStun')}}% 확률로 1턴 멈춰요.</p></li>

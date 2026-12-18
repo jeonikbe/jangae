@@ -26,7 +26,7 @@ const FX = {
   jaegyuJ: { name: '재원', col: '#2457d6', hi: '#a8c0ff', ink: '#0e2a73', jp: '축구', quoteKr: '“그냥 차니까 들어가던데.”', face: '50% 40%' }, // (V5.7) 재규 split in two
   jahom: { name: '자홈', col: '#b8742a', hi: '#ecc890', ink: '#5a3410', jp: '짜파게티', quoteKr: '“람자홈자홈자홈~”', face: '50% 70%' },
   // (V6.1) unreleased
-  eunwoo: { name: '은우', col: '#1f3c88', hi: '#9db6ff', ink: '#0c1a40', jp: '계엄령', quoteKr: '“계엄령을 선포한다!”', face: '50% 35%' },
+  eunwoo: { name: '은우', col: '#1f3c88', hi: '#9db6ff', ink: '#0c1a40', jp: '우파', quoteKr: '“계엄령을 선포한다!”', face: '50% 35%' },
   gwanhyun: { name: '관현', col: '#3f7d5a', hi: '#a6dcbc', ink: '#14301f', jp: '관현', quoteKr: '“…아직 비밀이야.”', face: '50% 40%' },
   jungmin: { name: '중민', col: '#7b5aa6', hi: '#d3bdf2', ink: '#2c1a44', jp: '중민', quoteKr: '“곧 보여 줄게.”', face: '50% 40%' } // (V5.7)
 };
