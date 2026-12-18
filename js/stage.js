@@ -492,10 +492,10 @@ function fillChips(P0) {
   const lim = box.clientHeight + 0.5; // (layout boxes, not the drawn ones: the chips scale in as they appear)
   const fits = x => x.offsetTop + x.offsetHeight <= lim;
   if (fits(chips[chips.length - 1])) { if (chipPopFor === P0) closeChipPop(); return; } // (everything fits now: nothing left to open)
-  let shown = chips.length;
+  let shown = chips.length; const keep = st ? 1 : 0; // (V6.2) the 공격력/방어력 chip never folds into the "+N"
   const more = el('span', 'chip more');
   more.setAttribute('role', 'button'); more.tabIndex = 0;
-  while (shown > 0) {
+  while (shown > keep) {
     shown--; chips[shown].remove();
     const hid = list.slice(shown).map(x => x[0]);
     more.textContent = '+' + hid.length; more.title = hid.join(' · ');

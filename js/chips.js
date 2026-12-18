@@ -7,8 +7,7 @@ const pctOf = v => Math.round(v * 1000) / 10; // a whole percent, or one decimal
 // 한길's 최강: the highest attack increase among the enemies still standing
 const strongestOf = (id, f, s) => (id !== 'gojo' ? 0 : Math.max(0, ...Object.keys(s).filter(k => s[k].team !== f.team && s[k].hp > 0).map(k => atkBonus(s[k], k))));
 function chipsFor(id, f, s) {
-  if (f.hp <= 0) return [['전투 불능', 'warn']];
-  const out = [];
+  const out = []; // (V6.2) the 공격력/방어력 chip stays even on a fighter that is down
   const allies = Object.keys(s).filter(k => k !== id && s[k].team === f.team && s[k].hp > 0);
   // an enemy domain open on this fighter (천여주박 is outside every domain)
   const foeDom = k => !f.hr && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && s[x].dom > 0 && CHAR[x] && CHAR[x].domain === k);
@@ -30,6 +29,7 @@ function chipsFor(id, f, s) {
   // (V6.1) on one line: one chip for both
   const sg = v => (v < 0 ? '−' : '+') + Math.abs(v) + '%';
   out.push(['공격력 ' + sg(A) + ' · 방어력 ' + sg(D), A < 0 || D < 0 ? 'warn' : A > 0 ? 'hot' : D > 0 ? 'on' : '', 'stat']);
+  if (f.hp <= 0) { out.push(['전투 불능', 'warn']); return out; }
   if (best > 0) out.push(['최강 · 상대 공격력 +' + Math.round(best * 100) + '% 복사', 'hot']);
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
