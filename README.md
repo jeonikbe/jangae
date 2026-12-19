@@ -31,7 +31,7 @@ label in a saved game into the new one):
 V6.3 (the user's list, 2026.12.19):
 - 익배 가스라이팅: `gaslightTurns` 7 → 6. Released-only win rate (domains off, 1000 a pair) 34.2 → 31.9 (4급 target 33; the 4급 sit at 31.0–33.2, so nothing else moved).
 - Rule (the user, in CLAUDE.md): balance is set from fights among the released fighters only.
-- 대전 has 1인 · AI와 / 2인 · 친구와 at the top (`#pWho`, saved as `playWho`). 2인: `mode.pvp` → `ctl.teams [0, 1]`, both sides picked by hand on one screen; `battle.side` follows whoever is picking (hand, rings), the hand says 1P/2P; the result says 1P/2P 승리; no streak and no 업적; history and scenes keep `pvp`, so a replay feeds the picks to both sides.
+- 대전 has 1인 / 2인 at the top (V6.3, the user: just those words) (`#pWho`, saved as `playWho`). 2인: `mode.pvp` → `ctl.teams [0, 1]`, both sides picked by hand on one screen; `battle.side` follows whoever is picking (hand, rings), the hand says 1P/2P; the result says 1P/2P 승리; no streak and no 업적; history and scenes keep `pvp`, so a replay feeds the picks to both sides.
 
 V6.2 (the user's list):
 - 은우 released (`UNRELEASED`), keyword (`FX.jp`, codex eyebrow) 계엄령 → 우파. 결집 is gone (`rally*`). 우익 reworked (the user chose 보수): at `rightAt` 0.5 of his HP or less, defence +`rightDef` (0.4 to start, 0.65 after balance).
