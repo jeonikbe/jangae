@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V6.2: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V6.3: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,11 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V6.3 (the user's list, 2026.12.19):
+- 익배 가스라이팅: `gaslightTurns` 7 → 6. Released-only win rate (domains off, 1000 a pair) 34.2 → 31.9 (4급 target 33; the 4급 sit at 31.0–33.2, so nothing else moved).
+- Rule (the user, in CLAUDE.md): balance is set from fights among the released fighters only.
+- 대전 has 1인 · AI와 / 2인 · 친구와 at the top (`#pWho`, saved as `playWho`). 2인: `mode.pvp` → `ctl.teams [0, 1]`, both sides picked by hand on one screen; `battle.side` follows whoever is picking (hand, rings), the hand says 1P/2P; the result says 1P/2P 승리; no streak and no 업적; history and scenes keep `pvp`, so a replay feeds the picks to both sides.
 
 V6.2 (the user's list):
 - 은우 released (`UNRELEASED`), keyword (`FX.jp`, codex eyebrow) 계엄령 → 우파. 결집 is gone (`rally*`). 우익 reworked (the user chose 보수): at `rightAt` 0.5 of his HP or less, defence +`rightDef` (0.4 to start, 0.65 after balance).

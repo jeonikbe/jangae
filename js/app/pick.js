@@ -95,7 +95,18 @@ const previewEnv = id => (id === 'random' || id === 'cycle' ? 'school' : id);
 
 /* ---------- 대전: my team (I choose every move) against an AI team ---------- */
 let playEnv = fixEnv(store.get('quickEnv2', 'random')); // (V5.3) one difficulty only: 보통 (쉬움·어려움 removed)
+// (V6.3) 1인: my team against the AI; 2인: both teams by hand, passing the phone (1P · 2P)
+let playWho = store.get('playWho', 1) === 2 ? 2 : 1;
 const PLAY_LABELS = ['내 팀', '상대'];
+const PLAY_SUB = { 1: '내 팀은 내가, 상대는 AI가 움직여요', 2: '1P와 2P가 번갈아 기술을 골라요' };
+function setPlayWho(n) {
+  playWho = n; store.set('playWho', n);
+  PLAY_LABELS[0] = n === 2 ? '1P' : '내 팀'; PLAY_LABELS[1] = n === 2 ? '2P' : '상대';
+  $('pSub').textContent = PLAY_SUB[n];
+  for (const b of $('pWho').querySelectorAll('button')) b.setAttribute('aria-pressed', String(+b.dataset.v === n));
+}
+setPlayWho(playWho);
+$('pWho').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; setPlayWho(+b.dataset.v); renderPlay(); });
 const play = makeTeams($('pTeams'), $('pGrid'), PLAY_LABELS, store.get('playTeams', [['gojo'], ['yuta']]), st => {
   store.set('playTeams', st.T);
   $('pGo').disabled = !st.ok();
@@ -114,5 +125,5 @@ $('pRandom').addEventListener('click', () => play.random());
 $('pGo').addEventListener('click', () => {
   if (!play.ok()) return;
   const L = play.lineup();
-  launch(L, mahoOpts(null), { kind: 'play', title: '대전', back: 'play', env: playEnv, manual: true, tags: [] });
+  launch(L, mahoOpts(null), { kind: 'play', title: playWho === 2 ? '2인 대전' : '대전', back: 'play', env: playEnv, manual: true, pvp: playWho === 2, tags: [] });
 });

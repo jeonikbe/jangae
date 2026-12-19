@@ -44,11 +44,12 @@ async function startBattle(L, opts, seed, picks) {
   buildHud(L);
   au(); bgm(true);
   const manual = !!mode.manual && mode.kind !== 'replay';
-  const ctl = manual ? { teams: [0], picks: [], auto: false } : picks ? { teams: [0], picks: picks.slice(), auto: true } : null;
-  battle = { seed, L: L.map(t => t.slice()), opts: opts || null, ctl, side: manual ? 0 : null, res: null, ev: null, done: false, recorded: false, arena };
+  const pvp = !!mode.pvp, hands = pvp ? [0, 1] : [0]; // (V6.3) 2인: both teams are picked by hand
+  const ctl = manual ? { teams: hands, picks: [], auto: false } : picks ? { teams: hands, picks: picks.slice(), auto: true } : null;
+  battle = { seed, L: L.map(t => t.slice()), opts: opts || null, ctl, side: manual ? 0 : null, pvp: pvp && manual, res: null, ev: null, done: false, recorded: false, arena };
   battle.res = simulate(seed, false, battle.L, runOpts());
   battle.ev = battle.res.ev.slice();
-  for (const fid of ST.on) F[fid].ringOn = manual && teamOfFighter(fid) === 0 ? 1 : 0;
+  for (const fid of ST.on) F[fid].ringOn = manual && (battle.pvp || teamOfFighter(fid) === 0) ? 1 : 0;
   // the skill panel keeps its space for the whole fight, so the picture never jumps
   skillsEl.hidden = !manual; dockEl.classList.remove('wait');
   lastFace = null; lastCount = 6;
@@ -74,7 +75,7 @@ async function startBattle(L, opts, seed, picks) {
       }
       const e = battle.ev[i++]; battle.at = i;
       deckWatch(e);
-      await perform(e, battle.side === null ? undefined : battle.side);
+      await perform(e, battle.side === null || battle.pvp ? undefined : battle.side);
       if (e.t !== 'end') await wait(e.t === 'act' || e.t === 'aoe' ? 110 : 60);
     }
     if (id !== runId) return;
@@ -174,7 +175,8 @@ function renderSkills(p) {
   // only the basic strike left: why (V66: 하율 never has more; 고함 and 오줌 lock it too)
   const forced = p.opts.length !== 1 || me === 'sukuna' ? '' : s.bind > 0 ? '고함에 눌려 이번엔 기본 공격만 쓸 수 있어요' : s.burnout > 0 ? (s.pee === 'basic' ? '오줌을 맞아서 이번엔 기본 공격만 쓸 수 있어요' : '허둥대서 이번엔 기본 공격만 쓸 수 있어요') : '이번엔 기본 공격만 쓸 수 있어요';
   $('skFace').dataset.c = me;
-  $('skWho').textContent = p.reply ? '상대 ' + shortOf(p.reply) + '의 영역전개!' : shortOf(me) + '의 차례'; // (V87) an enemy domain: how does this fighter answer?
+  const pv = battle.pvp ? (teamOfFighter(me) ? '2P · ' : '1P · ') : ''; // (V6.3) 2인: whose hand it is
+  $('skWho').textContent = pv + (p.reply ? '상대 ' + shortOf(p.reply) + '의 영역전개!' : shortOf(me) + '의 차례'); // (V87) an enemy domain: how does this fighter answer?
   $('skSub').textContent = p.reply ? (p.opts.length > 2 ? '영역전개 · 간이영역 · 무시 중에 골라요' : '간이영역 · 무시 중에 골라요') : forced || (amped ? '영역전연 중이에요. 계속 두르거나 풀 수 있어요' : 'HP ' + Math.max(0, Math.round(s.hp)) + (CHAR[me].ceMax ? ' · 주력 ' + Math.round(s.ce) : '')); // (short, so a phone keeps the 주력 in view)
   skillsEl.style.setProperty('--c', CSSC[me]);
   // who to aim at (not picked by hand): drawn once for this hand, weighted by how much of its HP each enemy has left (aimFoe); its ring shows it
@@ -291,9 +293,10 @@ function askPick(p) {
   return new Promise(res => {
     pickResolve = res;
     pickCancel = () => { pickResolve = null; res(null); };
+    if (battle.pvp) battle.side = teamOfFighter(p.who); // (V6.3) 2인: the side picking now is "mine" for the hand and the rings
     renderSkills(p);
     hudTurn(p.who);
-    for (const id of ST.on) F[id].ringOn = id === p.who ? 1 : teamOfFighter(id) === 0 ? 0.35 : 0;
+    for (const id of ST.on) F[id].ringOn = id === p.who ? 1 : teamOfFighter(id) === battle.side ? 0.35 : 0;
     if (p.foes.length > 1 && pickFoe && F[pickFoe]) F[pickFoe].ringOn = 0.6; // the one this turn's blow will go to
     if (p.opts.length === 1 && p.opts[0].on) { const id = runId; wait(900).then(() => { if (id === runId && pickResolve === res) choose(p.opts[0], p); }).catch(() => {}); }
     camSideFor(p.who);
@@ -339,13 +342,13 @@ function finishBattle(end) {
 }
 function showResult(end) {
   const w = battle.L[end.w], lead = w[0];
-  const mine = battle.side !== null;
+  const mine = battle.side !== null && !battle.pvp; // (V6.3) 2인: nobody's loss, just who won
   const won = mine ? end.w === battle.side : true;
   resultEl.style.setProperty('--c', CSSC[lead]);
   resultEl.classList.toggle('lose', mine && !won);
   const face = $('rsFace'); face.dataset.c = lead;
   $('rsK').textContent = won ? '승' : '패';
-  $('rsTitle').textContent = mine ? (won ? '승리' : '패배') : w.map(shortOf).join(' · ') + ' 승리';
+  $('rsTitle').textContent = mine ? (won ? '승리' : '패배') : battle.pvp ? (end.w ? '2P' : '1P') + ' 승리' : w.map(shortOf).join(' · ') + ' 승리';
   $('rsName').textContent = mine ? w.map(x => names[x]).join(' · ') + '의 승리' + (won && battle.streak > 1 ? ' · ' + battle.streak + '연승' : '') : FX[lead].quoteKr;
   const bf = end.bf ? Object.values(end.bf).reduce((a, b) => a + b, 0) : 0;
   { // three small tiles: how long, what ended it, how many 크리티컬

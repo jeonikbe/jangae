@@ -45,6 +45,7 @@ function checkFeats(end) {
   if (!battle || battle.featsDone || battle.skipped || mode.kind === 'replay' || !battle.ev || !battle.ev[0] || !battle.ev[0].s) return []; // (V6.1) not after 결과로
   battle.featsDone = true;
   const got = [];
+  if (battle.pvp) return checkCounters(); // (V6.3) 2인 대전: no 업적 for either side
   if (battle.side !== null) {
     const c = featCtx(end);
     if (c.won) { const w = new Set(store.get('featWins', [])); for (const id of c.mine) w.add(id); store.set('featWins', [...w]); }

@@ -3,13 +3,13 @@
 function recordBattle(e) {
   if (!battle || battle.recorded || mode.kind === 'replay') return; // a replay is not a new fight
   battle.recorded = true;
-  if (battle.side !== null) { // 직접 대전: a win extends the streak, a loss ends it
+  if (battle.side !== null && !battle.pvp) { // 직접 대전: a win extends the streak, a loss ends it (V6.3: not 2인)
     const st = streak();
     st.cur = e.w === 0 ? (battle.skipped ? st.cur : st.cur + 1) : 0; st.best = Math.max(st.best, st.cur); // (V6.1) 결과로: the AI's win doesn't extend it
     store.set('streak', st); battle.streak = st.cur; heroSub();
   }
   const h = store.get('history', []);
-  h.unshift({ t: Date.now(), L: battle.L, o: battle.opts, seed: battle.seed, w: e.w, turns: e.turns, fin: e.fin, by: e.by, kind: mode.kind, env: mode.env, title: mode.title, p: battle.ctl && battle.side !== null ? battle.ctl.picks.slice() : undefined, v: GAME_VER });
+  h.unshift({ t: Date.now(), L: battle.L, o: battle.opts, seed: battle.seed, w: e.w, turns: e.turns, fin: e.fin, by: e.by, kind: mode.kind, env: mode.env, title: mode.title, p: battle.ctl && battle.side !== null ? battle.ctl.picks.slice() : undefined, pvp: battle.pvp || undefined, v: GAME_VER });
   store.set('history', h.slice(0, 200));
 }
 const entryTitle = x => x.L.map(t => t.map(shortOf).join('·')).join(' VS ');
@@ -18,14 +18,14 @@ function entryMeta(x) {
   return w + ' 승리 · ' + x.turns + '턴 · ' + (x.fin === 'decision' ? '판정' : (FIN[x.fin] || x.fin)) + ' · ' + when(x.t) + (x.v === GAME_VER ? '' : ' · ' + (x.v ? verName(x.v) + ' 기록' : '이전 버전 기록'));
 }
 function replay(x, back) {
-  launch(x.L, x.o, { kind: 'replay', title: '다시 보기', back: back || 'dex', env: x.env || 'school', tags: x.p ? ['직접 조작 기록'] : [], seed: x.seed, picks: x.p || null, saved: { w: x.w, turns: x.turns, v: x.v } });
+  launch(x.L, x.o, { kind: 'replay', title: '다시 보기', back: back || 'dex', env: x.env || 'school', tags: x.p ? [x.pvp ? '2인 대전 기록' : '직접 조작 기록'] : [], seed: x.seed, picks: x.p || null, pvp: !!x.pvp, saved: { w: x.w, turns: x.turns, v: x.v } });
 }
 function saveScene() {
   if (!battle || !battle.done) return;
   const end = battle.ev[battle.ev.length - 1];
   const list = store.get('scenes', []);
   if (list.some(x => x.seed === battle.seed && JSON.stringify(x.L) === JSON.stringify(battle.L))) { $('bSave').textContent = '이미 저장됨'; return; }
-  list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), kind: mode.kind, env: mode.env });
+  list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), pvp: battle.pvp || mode.pvp || undefined, kind: mode.kind, env: mode.env });
   store.set('scenes', list.slice(0, 60));
   $('bSave').textContent = '저장했어요'; $('bSave').disabled = true;
   featToast(checkCounters());

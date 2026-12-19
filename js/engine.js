@@ -251,7 +251,7 @@ const TUNE = {
   // 가스라이팅: once a fight, and only at gaslightAt HP or less — 대하율 (SHIKI.mahoraga) fights in his place for gaslightTurns of his turns;
   // he steps back (no action, no 주력) and every blow aimed at him lands on 대하율. 대하율 has no 숙성.
   // 「밤샘 피시방」 (his domain, engine id garden): gardenHits strikes on every enemy, and each one burns out for gardenBurn of its actions
-  shikiMax: 1, shikiHit: 0.65, nocareBurn: 2, pcbangStun: 1, pcbangCd: 4, nocareCd: 3, gaslightTurns: 7, gaslightAt: 500,
+  shikiMax: 1, shikiHit: 0.65, nocareBurn: 2, pcbangStun: 1, pcbangCd: 4, nocareCd: 3, gaslightTurns: 6, gaslightAt: 500,
   pcroomTurns: 2, pcroomCut: 0.45,               // PC방 (익배): stopped, burned out or bound, he runs off to the PC방 — the next pcroomTurns of his turns he takes pcroomCut less
   gardenHits: 3, gardenDmg: [65, 100], gardenBurn: 0,  // (V66) 밤샘 피시방: basic strikes only while it is open (no more burnout)
   gutsCe: 20, gutsHp: 100,                        // 근성: once a battle a blow that would drop 노바라 leaves her standing at 1 HP, and she gets 주력
