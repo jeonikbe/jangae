@@ -11,8 +11,10 @@ IMG.maho = IMG.yuta; // (V77) 홍씨 가문의 최홍림 wears 홍림's face
     '';
   document.head.append(st);
 })();
+// (V6.3) a save of the wrong kind (damaged, or an older layout) gives the default instead of breaking a screen
+const sameKind = (v, d) => d === null || d === undefined || (Array.isArray(d) ? Array.isArray(v) : typeof d === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : typeof v === typeof d);
 const store = {
-  get(k, d) { try { const v = JSON.parse(localStorage.getItem('jjk3d:' + k) || 'null'); return v === null ? d : v; } catch (err) { return d; } },
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem('jjk3d:' + k) || 'null'); return v === null || !sameKind(v, d) ? d : v; } catch (err) { return d; } },
   set(k, v) { try { localStorage.setItem('jjk3d:' + k, JSON.stringify(v)); } catch (err) { /* storage unavailable */ } }
 };
 const pct = v => (Math.round(v * 10) / 10).toFixed(1) + '%';

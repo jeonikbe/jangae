@@ -2,7 +2,7 @@
 /* ---------- tournament: eight fighters drawn at random, three rounds (a bye only if fewer than eight could be drawn) ---------- */
 let tour = store.get('tour', null);
 // (V67) a saved bracket with a fighter no longer in the game starts over
-const tourOk = t => !!t && (t.rounds || []).flat().every(m => !m || [m.a, m.b, m.w].every(id => id === undefined || id === null || typeof id !== 'string' || (IDS.includes(id) && !LOCKED(id))));
+const tourOk = t => !!t && Array.isArray(t.rounds) && t.rounds.length === 3 && [4, 2, 1].every((n, r) => Array.isArray(t.rounds[r]) && t.rounds[r].length === n && t.rounds[r].every(m => !!m && typeof m === 'object')) && t.rounds.flat().every(m => !m || [m.a, m.b, m.w].every(id => id === undefined || id === null || typeof id !== 'string' || (IDS.includes(id) && !LOCKED(id)))); // (V6.3) and the bracket's shape
 if (tour && !tourOk(tour)) tour = null;
 // (V81) 관리자 모드 turned off: a bracket drawn with unreleased fighters starts over (boot.js admPrune)
 function admPruneViews() { if (tour && !tourOk(tour)) { tour = null; store.set('tour', null); } }

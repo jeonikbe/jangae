@@ -162,7 +162,7 @@ function renderSkills(p) {
   dockEl.classList.toggle('wait', !p); // (V5.2) off my turn the hand is hidden and the narration takes its place (it keeps its space, so nothing moves)
   if (!p) {
     // face down while the other side moves (invisible: they only hold the hand's height)
-    $('skWho').textContent = '상대의 차례'; $('skSub').textContent = '부적을 길게 누르면 설명이 나와요';
+    $('skWho').textContent = battle && battle.pvp ? '곧 다음 차례예요' : '상대의 차례'; $('skSub').textContent = '부적을 길게 누르면 설명이 나와요'; // (V6.3) 2인 has no AI side
     const lead = lastFace || (battle && battle.L[0][0]);
     if (lead) { skillsEl.style.setProperty('--c', CSSC[lead]); $('skFace').dataset.c = lead; }
     for (let n = 0; n < lastCount; n++) { const b = el('button', 'sk back'); b.type = 'button'; b.disabled = true; b.tabIndex = -1; const k = el('span', 'k', '부'); b.append(k); skRow.append(b); }

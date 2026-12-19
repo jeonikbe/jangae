@@ -1,5 +1,6 @@
 'use strict';
 /* ---------- history, highlights and replays ---------- */
+const okRec = x => !!x && typeof x === 'object' && Array.isArray(x.L) && x.L.length === 2 && x.L.every(Array.isArray); // (V6.3) a damaged entry is skipped
 function recordBattle(e) {
   if (!battle || battle.recorded || mode.kind === 'replay') return; // a replay is not a new fight
   battle.recorded = true;
@@ -8,7 +9,7 @@ function recordBattle(e) {
     st.cur = e.w === 0 ? (battle.skipped ? st.cur : st.cur + 1) : 0; st.best = Math.max(st.best, st.cur); // (V6.1) 결과로: the AI's win doesn't extend it
     store.set('streak', st); battle.streak = st.cur; heroSub();
   }
-  const h = store.get('history', []);
+  const h = store.get('history', []).filter(okRec);
   h.unshift({ t: Date.now(), L: battle.L, o: battle.opts, seed: battle.seed, w: e.w, turns: e.turns, fin: e.fin, by: e.by, kind: mode.kind, env: mode.env, title: mode.title, p: battle.ctl && battle.side !== null ? battle.ctl.picks.slice() : undefined, pvp: battle.pvp || undefined, v: GAME_VER });
   store.set('history', h.slice(0, 200));
 }
@@ -23,7 +24,7 @@ function replay(x, back) {
 function saveScene() {
   if (!battle || !battle.done) return;
   const end = battle.ev[battle.ev.length - 1];
-  const list = store.get('scenes', []);
+  const list = store.get('scenes', []).filter(okRec);
   if (list.some(x => x.seed === battle.seed && JSON.stringify(x.L) === JSON.stringify(battle.L))) { $('bSave').textContent = '이미 저장됨'; return; }
   list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), pvp: battle.pvp || mode.pvp || undefined, kind: mode.kind, env: mode.env });
   store.set('scenes', list.slice(0, 60));
@@ -43,7 +44,7 @@ function saveItem(x, o) {
 function renderSaves() {
   const sc = $('svScenes'), rc = $('svRecent');
   sc.textContent = ''; rc.textContent = '';
-  const scenes = store.get('scenes', []), hist = store.get('history', []).slice(0, 12);
+  const scenes = store.get('scenes', []).filter(okRec), hist = store.get('history', []).filter(okRec).slice(0, 12);
   if (!scenes.length) sc.append(el('li', 'empty', '아직 저장한 명장면이 없어요.'));
   // (V67) a record with a fighter no longer in the game can't be played again (its body is gone)
   const playable = x => x.L.every(t => t.every(id => IDS.includes(id) && !LOCKED(id)));
@@ -110,7 +111,7 @@ $('rateRun').addEventListener('click', () => {
   step();
 });
 function renderRec() {
-  const h = store.get('history', []);
+  const h = store.get('history', []).filter(okRec);
   const sum = $('recSum'); sum.textContent = '';
   const W = {}, Lo = {};
   for (const x of h) x.L.forEach((t, ti) => t.forEach(id => { if (ti === x.w) W[id] = (W[id] || 0) + 1; else Lo[id] = (Lo[id] || 0) + 1; }));

@@ -113,7 +113,7 @@ const play = makeTeams($('pTeams'), $('pGrid'), PLAY_LABELS, store.get('playTeam
   $('pHint').textContent = st.ok() ? lineupHint(st.T, PLAY_LABELS) + ' · 팀마다 ' + TEAM_MAX + '명까지' : '위에서 팀을 누르고 캐릭터를 골라요. 팀마다 1~' + TEAM_MAX + '명이에요.';
   if (curView === 'play') { hideCast(); teamScene(st.lineup()); }
 });
-const streak = () => store.get('streak', { cur: 0, best: 0 });
+const streak = () => { const s = store.get('streak', { cur: 0, best: 0 }); return { cur: +s.cur || 0, best: +s.best || 0 }; }; // (V6.3) numbers, whatever was saved
 function heroSub() { const b = streak().best; $('heroSub').textContent = b ? '내 캐릭터로 직접 싸워요 · 최고 ' + b + '연승' : '내 캐릭터로 직접 싸워요'; }
 function renderPlay() {
   play.render();

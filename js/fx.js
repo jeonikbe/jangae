@@ -412,9 +412,11 @@ function num(p, text, cls, dy) {
   d.className = 'num ' + (cls || '');
   d.textContent = text;
   d.style.setProperty('--r', rnd(-6, 6).toFixed(1) + 'deg');
-  d.style.left = clamp(s.x + rnd(-14, 14), 30, view.w - 30) + 'px';
-  d.style.top = clamp(s.y + (dy || 0), 70, view.h - 120) + 'px';
   numsEl.appendChild(d);
+  // (V6.3) the number is centred on its point: keep all of it on screen (a fixed 30px let a wide one hang over the edge)
+  const half = Math.min((d.offsetWidth || 60) / 2 + 6, view.w / 2);
+  d.style.left = clamp(s.x + rnd(-14, 14), half, view.w - half) + 'px';
+  d.style.top = clamp(s.y + (dy || 0), 70, view.h - 120) + 'px';
   setTimeout(() => d.remove(), 1700 / Math.max(0.3, clock.speed));
 }
 const liveTags = [];
@@ -428,7 +430,7 @@ function tag(f, text, color, dy) {
   numsEl.appendChild(d);
   // (V77) a tag never lands on another one still showing: it steps up (or down, at the top) until it is clear
   for (let i = liveTags.length - 1; i >= 0; i--) if (!liveTags[i].el.isConnected) liveTags.splice(i, 1);
-  const w = d.offsetWidth || 120, h = (d.offsetHeight || 24) + 4, x = clamp(s.x, Math.min(60, w / 2 + 6), view.w - Math.min(60, w / 2 + 6));
+  const w = d.offsetWidth || 120, h = (d.offsetHeight || 24) + 4, half = Math.min(w / 2 + 6, view.w / 2), x = clamp(s.x, half, view.w - half); // (V6.3) all of the tag on screen: a 60px cap let a wide one hang off the edge
   let y = clamp(s.y - (dy || 0), 80, view.h - 140), dir = -1;
   for (let k = 0; k < 10; k++) {
     const hit = liveTags.find(t => Math.abs(t.x - x) < (t.w + w) / 2 + 4 && Math.abs(t.y - y) < h);
