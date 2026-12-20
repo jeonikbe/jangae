@@ -340,7 +340,16 @@ function finishBattle(end) {
   showResult(end);
   featToast(got);
 }
+// (V6.3) the mode's name, for the result and the 기록 list: 대전 1인 · 대전 2인 · AI 매칭 · 토너먼트 · 다시 보기 (· the mode it came from)
+function modeName(kind, pvp, title, from, fromTitle) {
+  if (kind === 'play') return pvp ? '대전 2인' : '대전 1인';
+  if (kind === 'ai') return 'AI 매칭';
+  if (kind === 'tour') return title && /^토너먼트 · /.test(title) ? title : '토너먼트';
+  if (kind === 'replay') { const f = from && from !== 'replay' ? modeName(from, pvp, fromTitle) : ''; return '다시 보기' + (f ? ' · ' + f : ''); }
+  return '';
+}
 function showResult(end) {
+  $('rsMode').textContent = modeName(mode.kind, battle.pvp || mode.pvp, mode.title, mode.from, mode.fromTitle);
   const w = battle.L[end.w], lead = w[0];
   const mine = battle.side !== null && !battle.pvp; // (V6.3) 2인: nobody's loss, just who won
   const won = mine ? end.w === battle.side : true;

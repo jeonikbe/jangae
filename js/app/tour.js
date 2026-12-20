@@ -70,7 +70,7 @@ function renderTour() {
       else if (m.w && m.res) {
         meta.append(el('small', '', m.res.turns + '턴'));
         const rb = el('button', 'btn ghost small', '다시 보기'); rb.type = 'button';
-        rb.addEventListener('click', () => launch([[m.a], [m.b]], m.res.o || null, { kind: 'replay', title: '토너먼트 다시 보기', back: 'tour', env: ROUND_ENV[r], tags: [ROUND_NAMES[r]], seed: m.res.seed }));
+        rb.addEventListener('click', () => launch([[m.a], [m.b]], m.res.o || null, { kind: 'replay', title: '토너먼트 다시 보기', back: 'tour', env: ROUND_ENV[r], tags: [ROUND_NAMES[r]], seed: m.res.seed, from: 'tour', fromTitle: '토너먼트 · ' + ROUND_NAMES[r] }));
         meta.append(rb);
       } else if (m === nm) {
         const wb = el('button', 'btn main small', '관전'); wb.type = 'button';

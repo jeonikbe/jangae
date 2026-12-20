@@ -125,5 +125,5 @@ $('pRandom').addEventListener('click', () => play.random());
 $('pGo').addEventListener('click', () => {
   if (!play.ok()) return;
   const L = play.lineup();
-  launch(L, mahoOpts(null), { kind: 'play', title: playWho === 2 ? '2인 대전' : '대전', back: 'play', env: playEnv, manual: true, pvp: playWho === 2, tags: [] });
+  launch(L, mahoOpts(null), { kind: 'play', title: playWho === 2 ? '대전 2인' : '대전 1인', back: 'play', env: playEnv, manual: true, pvp: playWho === 2, tags: [] });
 });

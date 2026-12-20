@@ -16,17 +16,18 @@ function recordBattle(e) {
 const entryTitle = x => x.L.map(t => t.map(shortOf).join('·')).join(' VS ');
 function entryMeta(x) {
   const w = x.L[x.w].map(shortOf).join('·');
-  return w + ' 승리 · ' + x.turns + '턴 · ' + (x.fin === 'decision' ? '판정' : (FIN[x.fin] || x.fin)) + ' · ' + when(x.t) + (x.v === GAME_VER ? '' : ' · ' + (x.v ? verName(x.v) + ' 기록' : '이전 버전 기록'));
+  const md = modeName(x.kind, x.pvp, x.title, x.from, x.fromTitle); // (V6.3) which mode
+  return (md ? md + ' · ' : '') + w + ' 승리 · ' + x.turns + '턴 · ' + (x.fin === 'decision' ? '판정' : (FIN[x.fin] || x.fin)) + ' · ' + when(x.t) + (x.v === GAME_VER ? '' : ' · ' + (x.v ? verName(x.v) + ' 기록' : '이전 버전 기록'));
 }
 function replay(x, back) {
-  launch(x.L, x.o, { kind: 'replay', title: '다시 보기', back: back || 'dex', env: x.env || 'school', tags: x.p ? [x.pvp ? '2인 대전 기록' : '직접 조작 기록'] : [], seed: x.seed, picks: x.p || null, pvp: !!x.pvp, saved: { w: x.w, turns: x.turns, v: x.v } });
+  launch(x.L, x.o, { kind: 'replay', title: '다시 보기', back: back || 'dex', env: x.env || 'school', tags: x.p ? [x.pvp ? '대전 2인 기록' : '직접 조작 기록'] : [], seed: x.seed, picks: x.p || null, pvp: !!x.pvp, from: x.kind, fromTitle: x.title, saved: { w: x.w, turns: x.turns, v: x.v } });
 }
 function saveScene() {
   if (!battle || !battle.done) return;
   const end = battle.ev[battle.ev.length - 1];
   const list = store.get('scenes', []).filter(okRec);
   if (list.some(x => x.seed === battle.seed && JSON.stringify(x.L) === JSON.stringify(battle.L))) { $('bSave').textContent = '이미 저장됨'; return; }
-  list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), pvp: battle.pvp || mode.pvp || undefined, kind: mode.kind, env: mode.env });
+  list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), pvp: battle.pvp || mode.pvp || undefined, kind: mode.kind === 'replay' ? mode.from || 'replay' : mode.kind, title: mode.kind === 'replay' ? mode.fromTitle : mode.title, env: mode.env });
   store.set('scenes', list.slice(0, 60));
   $('bSave').textContent = '저장했어요'; $('bSave').disabled = true;
   featToast(checkCounters());
