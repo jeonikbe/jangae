@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- 형진 (공부): 쪽지 시험, 문제집 내려치기, 수능 한 방 — and his 공부 단계 going up ---------- */
+/* ---------- 앤드류 (공부): 쪽지 시험, 문제집 내려치기, 수능 한 방 — and his 공부 단계 going up ---------- */
 const HJ = 0x4f9dde, HJW = 0xb4d8f5;
 // pages fluttering off him (every technique is study too)
 function studyPages(A, n) {

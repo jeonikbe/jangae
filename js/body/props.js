@@ -103,7 +103,7 @@ function buildProps(f, mats) {
   mk('ball', g => { const b = ballMesh(0.15); b.position.set(0, -0.03, 0.1); g.add(b); });
   // (V77) 재규's football
   mk('soccer', g => { const b = soccerMesh(0.14); b.position.set(0, -0.03, 0.1); g.add(b); });
-  // 형진's mechanical pencil
+  // 앤드류's mechanical pencil
   mk('pencil', g => {
     part(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), f.mat(0x3a7ad8), g, 0, 0, 0.06, 0.004).rotation.x = Math.PI / 2;
     part(new THREE.ConeGeometry(0.012, 0.04, 8), steel, g, 0, 0, 0.19, 0).rotation.x = Math.PI / 2;

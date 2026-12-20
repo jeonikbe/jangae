@@ -3,13 +3,13 @@
    charge that is up, and what is being done to this fighter. Cooldowns and standing passives are in the codex, not here.) */
 // 간이영역 is up while the domain it was cast against is still open
 const simpleOn = (f, s) => !!f.simpleVs && !!s[f.simpleVs] && s[f.simpleVs].dom > 0;
-const pctOf = v => Math.round(v * 1000) / 10; // a whole percent, or one decimal when it isn't (형진's 공부: 1.5% a stage)
+const pctOf = v => Math.round(v * 1000) / 10; // a whole percent, or one decimal when it isn't (앤드류's 공부: 1.5% a stage)
 // 한길's 최강: the highest attack increase among the enemies still standing
 const strongestOf = (id, f, s) => (id !== 'gojo' ? 0 : Math.max(0, ...Object.keys(s).filter(k => s[k].team !== f.team && s[k].hp > 0).map(k => atkBonus(s[k], k))));
 function chipsFor(id, f, s) {
   const out = []; // (V6.2) the 공격력/방어력 chip stays even on a fighter that is down
   const allies = Object.keys(s).filter(k => k !== id && s[k].team === f.team && s[k].hp > 0);
-  // an enemy domain open on this fighter (천여주박 is outside every domain)
+  // an enemy domain open on this fighter
   const foeDom = k => !f.hr && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && s[x].dom > 0 && CHAR[x] && CHAR[x].domain === k);
   // ---- 1. the totals, built the way the engine applies them ----
   let atk = 1 + atkBonus(f, id); // the engine's own formula
@@ -20,10 +20,11 @@ function chipsFor(id, f, s) {
   if (f.peeA > 0) atk *= Math.max(0.1, 1 - TUNE.peeAtk * f.peeA);
   if (f.atkK && f.atkK !== 1) atk *= f.atkK;
   let own = defOf(f.id ? f : Object.assign({ id }, f)), cut = 0, more = 1; // the engine's own-defence list
-  if (f.pcroom > 0) own += TUNE.pcroomCut;
+  const eq = eqOf(f); // (V7) 탄핵 · 「사회주의」: the 방패's cut and PC방 don't count either, as in the engine
+  if (f.pcroom > 0 && !eq) own += TUNE.pcroomCut;
   if (f.peeD > 0) more *= 1 + TUNE.peeDef * f.peeD;
   if (f.wound > 0) more *= 1 + TUNE.drillCut;
-  if (id === 'gojo' && !f.amp) cut += (1 - TUNE.infinityGuard) + (f.sixEyes && !f.burnout ? TUNE.sixEyesCut : 0); // (V6.4) the 방패 stays on under 기본 공격만
+  if (id === 'gojo' && !eq) cut += (1 - TUNE.infinityGuard) + (f.sixEyes && !f.burnout ? TUNE.sixEyesCut : 0); // (V6.4) the 방패 stays on under 기본 공격만
   const A = Math.round((atk - 1) * 100), D = Math.round(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more) * 100); // whole percents
   // (V6) both totals are shown (V6.2: unless 0%)
   // (V6.2) two chips, one under the other (stage.js fillChips puts them in their own two-line block)
@@ -36,12 +37,9 @@ function chipsFor(id, f, s) {
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
   if (simpleOn(f, s)) out.push(['간이영역', 'hot']);
-  if (f.amp) out.push(['영역전연', 'hot']);
   if (f.goal > 0) out.push(['세리머니 · 무적', 'hot']); // (V6.4)
-  if (f.zone > 0) out.push(['크리티컬 존', 'hot']);
   if (id === 'yuta') { if (f.rika > 0) out.push(['우유 원샷 · ' + f.rika + '턴', 'hot']); if (f.gap) out.push(['미세한 틈새 ' + pctOf(TUNE.gapP[f.gap - 1]) + '%', 'hot']); }
   else if (id === 'nanami') { const lv = f.dress || 0; if (lv) out.push([lv >= TUNE.dressMax ? '완전한 여장괴물' : '여장 ' + lv + '/' + TUNE.dressMax, lv >= TUNE.monsterAt ? 'hot' : 'on']); }
-  else if (id === 'toji' && f.tired) out.push(['체력 바닥', 'warn']);
   else if (id === 'panda') { if (f.gorilla > 0) out.push(['폭식 · ' + f.gorilla + '턴', 'hot']); if (allies.length && f.hp > f.maxHp * TUNE.tankAt) out.push(['탱커', 'on']); }
   else if (id === 'megumi') { const dae = (f.summons || []).find(x => x.k === 'mahoraga'); if (dae) out.push(['최홍림' + (dae.left < 99 ? ' · ' + dae.left + '턴' : ''), 'hot']); if (f.pcroom > 0) out.push(['PC방 · ' + f.pcroom + '턴', 'hot']); }
   else if (id === 'kashimo') { if (f.amber > 0) out.push(['대폭발 · ' + (f.amber + (f.amberFresh ? 1 : 0)) + '턴', 'hot']); if (f.liz) out.push(['리즈시절', 'hot']); }
@@ -59,11 +57,9 @@ function chipsFor(id, f, s) {
   if (f.stun > 0) out.push(['행동 불가', 'warn']);
   else if (f.bind > 0) out.push(['기본 공격만 · 고함', 'warn']);
   else if (f.burnout > 0) out.push(['기본 공격만', 'warn']);
-  if (f.poison > 0) out.push(['독 ' + f.poison + '겹', 'warn']);
   if (f.peeA > 0 || f.peeD > 0) out.push(['젖음 · 회복 불가', 'warn']);
   if (f.wound > 0) out.push(['상처 ' + f.wound + '턴', 'warn']);
   if (f.scald > 0) out.push(['근육통 ' + f.scald + '턴', 'warn']);
-  if (f.nails > 0) out.push(['광대 자국 ×' + f.nails, 'warn']);
   if (f.charge > 0) out.push(['여드름 ×' + f.charge, 'warn']);
   if (foeDom('garden')) out.push(['주력 ' + TUNE.gardenCost + '배', 'warn']);
   if (foeDom('hell')) out.push(['때리면 반사', 'warn']);

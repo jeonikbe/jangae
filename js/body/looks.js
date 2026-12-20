@@ -5,11 +5,6 @@ const SPEC = {
   gojo: { stance: 'stanceG', win: 'winG', skin: 0xf0ceb8, hair: 0x1c1a1e, hairStyle: 'headband', band: 0x1a1e2c, glasses: 'round', frame: 0x2a2a2e,
     eye: 0x7fe6ff, iris: '#4fc3ff', irisDark: '#1a5fb0', lids: 0.32, mouth: 'smirk',
     top: 'tshirt', coat: 0x1c1c21, coat2: 0x131316, trim: 0x1c1c21, pants: 0x2a2d36, shoe: 0x16171c, blockPack: true },
-  // 하율 (냄새·더러움): long unbrushed hair, a pale hoodie covered in stains, black nails
-  sukuna: { stance: 'stanceS', win: 'winS', skin: 0xe8bf9f, hair: 0x2b1f1a, hairStyle: 'shaggy', glasses: 'round', frame: 0x9a9aa6,
-    eye: 0xff2c3c, iris: '#ff4256', irisDark: '#7a0a1a', lids: 0.18, mouth: 'grin', marks: 'dirt',
-    top: 'hoodie', coat: 0xdcd6e6, coat2: 0xc6bfd4, trim: 0xf2f0f6, pants: 0x3a3a44, shoe: 0x2e2a24, claws: true, arms4: true,
-    stain: 0x4f4a22, stains: [['c', 0.085, 0.2, 0.036], ['c', -0.1, 0.12, 0.028], ['s', 0.05, 0.11, 0.04], ['s', -0.075, 0.2, 0.022], ['c', -0.025, 0.28, 0.02], ['s', 0.1, 0.24, 0.018]] },
   // 홍림 (작은 키, 우유): the school polo with the checked collar, a backpack with milk in the side pocket
   yuta: { stance: 'stanceY', win: 'winY', skin: 0xf1d2bc, hair: 0x17141e, hairStyle: 'messy', glasses: 'round', frame: 0x3a3640,
     eye: 0xc49bff, iris: '#8a66e0', irisDark: '#2b1d55', lids: 0.22, mouth: 'smile',
@@ -43,7 +38,7 @@ const SPEC = {
   // 예성 (여드름, 사춘기; V77 photo): big wavy brown-black hair, thin round metal glasses, a gaming headset, the white school polo
   kashimo: { stance: 'stanceK', win: 'winK', skin: 0xf2cfc0, hair: 0x2e1f1c, hairStyle: 'gojo', glasses: 'round', frame: 0xb0a898, headset: true,
     eye: 0x7fe8ff, iris: '#3c3a40', irisDark: '#141418', lids: 0.42, mouth: 'flat', brows: 'stern', marks: 'acne',
-    top: 'polo', coat: 0xf2f2f0, coat2: 0xe05a6c, trim: 0xf0c8cc, pants: 0x6f86a8, shoe: 0xe6e6ea }, // (V6.4) a pink collar and light jeans (told apart from 홍림·규언)
+    top: 'polo', coat: 0xf2f2f0, coat2: 0x17171b, trim: 0x232328, pants: 0x6f86a8, shoe: 0xe6e6ea }, // (V7) a black collar as in his photo (V6.4 pink), light jeans (told apart from 홍림·규언)
   // 동연 (조바오 상위 호환): the school polo, a backpack, a mushroom cut, a round belly, and a little crown
   geto: { stance: 'stanceGe', win: 'winGe', skin: 0xe0af96, hair: 0x141216, hairStyle: 'bowl', glasses: null,
     eye: 0xffa65a, iris: '#3a2a20', irisDark: '#120c08', lids: 0.36, mouth: 'flat',
@@ -55,7 +50,7 @@ const SPEC = {
     eye: 0xff6a1f, iris: '#3a2a20', irisDark: '#120c08', lids: 0.3, mouth: 'grin',
     top: 'tshirt', coat: 0x18181c, coat2: 0x101013, trim: 0x18181c, pants: 0x4a4b53, shoe: 0xe6e6ea, baggy: true, liftBelt: 0x6e4424, wristbands: 0xf2f2f2,
     build: { h: 1.06, sh: 1.36, arm: 1.6, leg: 1.22 } }, // 주환: 근육맨
-  // 형진 (공부): a black zip-up with white stripes down the sleeves as in his photo, round glasses, straight bangs, a school backpack
+  // 앤드류 (공부): a black zip-up with white stripes down the sleeves as in his photo, round glasses, straight bangs, a school backpack
   hyungjin: { stance: 'stanceHj', win: 'winHj', skin: 0xeccab0, hair: 0x121216, hairStyle: 'bowl', glasses: 'round', frame: 0xc8ccd4,
     eye: 0x4f9dde, iris: '#3a2c24', irisDark: '#120c08', lids: 0.3, mouth: 'smile',
     top: 'hoodie', zip: true, coat: 0x18181c, coat2: 0x111114, trim: 0xf2f2f2, stripes: 0xf2f2f2, pants: 0x2a2d36, shoe: 0x111114, pack: 0x2c3a5a, prop: 'pencil' },

@@ -12,10 +12,11 @@ function teamOfFighter(id) {
   return 0;
 }
 function buildCast() {
-  for (const id of IDS) if (UNRELEASED.includes(id)) lazyBody(id); else { F[id] = new Fighter(id); F[id].hide(); CAST.push(id); }
+  for (const id of IDS) lazyBody(id); // (V7) everyone, not only the unreleased: the home stage needs 8 (최적화 모드 4) of them, not all
   RIKA = new Fighter('rika'); RIKA.hide();
 }
-// (V84) an unreleased fighter's body (about 15 ms to build) is made the first time something asks for F[id]
+// (V84) a fighter's body (about 15 ms to build) is made the first time something asks for F[id]
+// (code that only wants to look at one that may not be there asks CAST first: it would build it)
 function lazyBody(id) {
   const keep = f => {
     Object.defineProperty(F, id, { value: f, writable: true, enumerable: true, configurable: true });
@@ -23,16 +24,6 @@ function lazyBody(id) {
   };
   Object.defineProperty(F, id, { enumerable: true, configurable: true, set: keep, get() { const f = new Fighter(id); f.hide(); keep(f); return f; } });
 }
-/* (V77–V5.6) 재규 was two people on one plate (규언 in front, 재원 behind). (V5.7) They are two fighters, F.jaegyu (규언) and F.jaegyuJ (재원):
-   DUO stays empty, so the old two-bodies paths below do nothing. */
-const DUO = { g: null, j: null };
-const duoBenchBody = () => null;
-function duoReset() {
-  if (!DUO.g) return;
-  F.jaegyu = DUO.g;
-  DUO.j.hide(); DUO.j.hold = false; DUO.g.hold = false;
-}
-function duoShowBench(at, yaw) { const b = duoBenchBody(); if (b) { b.show(at, yaw); b.face = null; b.hold = false; } return b; }
 const alive = id => F[id] && F[id].on && !F[id].down;
 const foesOf = id => ST.L[1 - teamOfFighter(id)].filter(alive);
 const flat = v => { v.y = 0; return v; };
@@ -80,11 +71,6 @@ function frontOf(id) {
   if (d.lengthSq() < 0.01) d.copy(axisNow()).multiplyScalar(teamOfFighter(id) ? -1 : 1);
   return d.normalize();
 }
-function outwardOf(id) {
-  const t = teamOfFighter(id), list = ST.L[t];
-  if (list.length < 2) return 1;
-  return list.indexOf(id) ? -1 : 1;
-}
 // 대하율 stands in 익배's place, a little forward; 익배 steps back behind it (backSpot) while it fights
 function shikiSlot(k, out) {
   out = out || new V3();
@@ -92,8 +78,6 @@ function shikiSlot(k, out) {
   return inArena(slotOf('megumi', out).addScaledVector(frontOf('megumi'), 0.5));
 }
 function backSpot(out) { return inArena(slotOf('megumi', out).addScaledVector(frontOf('megumi'), -2.1)); }
-// (V77) where 재규's other half waits: behind the one in front, a little to the outside
-function duoSpot(out) { const fw = frontOf('jaegyu'); return inArena(slotOf('jaegyu', out).addScaledVector(fw, -1.55).addScaledVector(sideOf(fw), 0.75 * outwardOf('jaegyu'))); }
 // where 리카 stands: just behind 홍림 on his far side from the camera
 const _rs = new V3(), _rk = new V3();
 function rikaSpot(out) {
@@ -120,8 +104,6 @@ function formation(dt) {
   for (const id of ST.on) stateSigns(F[id], dt, clock.real);
   // 리카 looms behind 홍림: always on his far side from the camera, so she is never hidden or cut off
   if (RIKA.on && !RIKA.hold && F.yuta && F.yuta.on) { stepToward(RIKA, rikaSpot(_ft), dt, 7); RIKA.face = F.yuta.face; }
-  // (V77) 재규's other half waits just behind the one in front
-  { const b = duoBenchBody(); if (b && b.on && !b.hold && !b.down && F.jaegyu.on && ST.on.includes('jaegyu')) { stepToward(b, duoSpot(_ft), dt, 3.2); b.face = foesCenter('jaegyu', b.faceV || (b.faceV = new V3())); } } // (V83) each body's own vector, no new one a frame
   // 대하율 keeps to its place in front of 익배
   for (const k of Object.keys(SHK)) {
     const sh = SHK[k];
@@ -141,7 +123,6 @@ function stageBodies() {
     add(f, ST.team[id]);
   }
   if (RIKA.on && RIKA.alpha > 0.3) add(RIKA, teamOfFighter('yuta'), { w: 0.9, y: 0 });
-  { const b = duoBenchBody(); if (b && b.on && !b.down && ST.on.includes('jaegyu')) add(b, teamOfFighter('jaegyu'), { w: 0.4 }); }
   for (const k of Object.keys(SHK)) for (const b of SHK[k].bodies) {
     if (!b.on || b.down || b.alpha < 0.3) continue;
     add(b, teamOfFighter('megumi'), { y: 0, h: b.height, w: 0.7 });
@@ -216,9 +197,9 @@ function infAura(f, st, dt, rt) {
     // light pouring off him
     const halo = glowSprite(0x2457d6, 7, 0.28), halo2 = glowSprite(0x7fa6ff, 3.6, 0.18), core2 = glowSprite(0xcfe0ff, 1.2, 0.12); // (kept low: 규언 himself must stay clear, only the light round him shines)
     const rays = new THREE.Group();
-    for (let i = 0; i < 10; i++) { const r = new THREE.Mesh(RAY_G, addMat(i % 2 ? 0xa8c0ff : 0x3d6dff, 0.09)); r.rotation.y = i / 10 * Math.PI; r.userData.k = 0.7 + (i % 3) * 0.25; rays.add(r); }
+    for (let i = 0; i < (LITE ? 4 : 10); i++) { const r = new THREE.Mesh(RAY_G, addMat(i % 2 ? 0xa8c0ff : 0x3d6dff, 0.09)); r.rotation.y = i / (LITE ? 4 : 10) * Math.PI; r.userData.k = 0.7 + (i % 3) * 0.25; rays.add(r); }
     // the whirlwind: three cones turning at their own speeds, wider at the top
-    const tw = [[0x2f63ff, 0.11, 1], [0x5a8cff, 0.08, 1.45], [0xa8c0ff, 0.06, 1.9]].map(([c, o, w]) => { const m = new THREE.Mesh(TWISTER_G, addMat(c, o)); m.userData.w = w; return m; });
+    const tw = [[0x2f63ff, 0.11, 1], [0x5a8cff, 0.08, 1.45], [0xa8c0ff, 0.06, 1.9]].slice(0, LITE ? 1 : 3).map(([c, o, w]) => { const m = new THREE.Mesh(TWISTER_G, addMat(c, o)); m.userData.w = w; return m; });
     // the black hole, far behind him
     const bh = new THREE.Group();
     const core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
@@ -229,6 +210,7 @@ function infAura(f, st, dt, rt) {
     for (const m of [disk, disk2, glow]) m.material.fog = false; // far away, it still shows through the fog
     core.scale.setScalar(2.2); rim.scale.setScalar(2.9); disk.scale.setScalar(8); disk2.scale.setScalar(4.8);
     const tilt = new THREE.Group(); tilt.rotation.x = 1.2; tilt.add(disk, disk2); bh.add(glow, tilt, rim, core);
+    if (LITE) { glow.visible = false; halo.visible = false; } // (V7) 최적화 모드: without the biggest see-through layers (they cover most of the screen, over and over)
     g.add(bh, ...tw, rays, halo, halo2, core2);
     const dir = new V3();
     f.infFx = addFx(g, 1e9, (p, d2, me) => {
@@ -327,7 +309,6 @@ function stageLineup(L, theme) {
   ST.L = L.map(t => t.slice()); ST.team = {}; ST.on = []; ST.orbit = rnd(-0.3, 0.3); ST.shOrder = [];
   L.forEach((t, ti) => t.forEach(id => { ST.team[id] = ti; ST.on.push(id); }));
   lineup = ST.L; // the word list names teams from this
-  duoReset();
   for (const id of CAST) F[id].hide();
   RIKA.hide(); RIKA.hold = false; RIKA.want = undefined; clearShiki();
   for (const id of ST.on) {
@@ -335,18 +316,15 @@ function stageLineup(L, theme) {
     f.show(p, Math.atan2(-p.x, -p.z));
     f.trance = false; f.base = P[f.s.stance]; f.face = null; f.ringOn = 0; f.glowEyes = 0; f.root.scale.set(1, 1, 1);
     if (f.setGiant) f.setGiant(false, true);
-    if (f.setMakeover) f.setMakeover(false);
     if (f.setDress) { f.setDress(0, true); f.eyeBase = 0; }
     f.eyeMat.color.set(f.s.eye);
   }
   mirrorStand(null, false);
-  if (ST.on.includes('jaegyu')) { const fw = frontOf('jaegyu'); duoShowBench(duoSpot(new V3()), Math.atan2(fw.x, fw.z)); }
   if (theme) setTheme(theme);
 }
 // ready poses for the menus: anyone, anywhere
 function standAt(id, at, yaw) {
   const f = F[id]; f.show(at, yaw); f.hold = true; f.face = null; f.trance = false;
-  if (id === 'jaegyu' && DUO.j && f === DUO.g) { const b = DUO.j; b.show(at.clone().add(new V3(Math.cos(yaw) * 0.8, 0, -Math.sin(yaw) * 0.8 - 0.55)), yaw); b.hold = true; b.face = null; } // (V77) 재원 beside 규언
   return f;
 }
 
@@ -371,7 +349,6 @@ function syncWorld(s, instant) {
   for (const id of ST.on) {
     const f = F[id], x = s[id];
     if (!x || !f.on) continue;
-    f.setNails(x.nails);
     f.st = { stun: x.stun > 0, burn: x.burnout > 0 || x.bind > 0, rest: !!x.resting, weary: x.hp > 0 && x.hp / x.maxHp < 0.25,
       hype: id === 'jaegyuJ' && x.hp > 0 && x.hype > 0, auraInf: id === 'jaegyu' && x.hp > 0 && !!x.auraInf }; // (V6) 재원's 신남, 규언's AURA +무한
     if (x.hp <= 0 && !f.down) {
@@ -394,11 +371,7 @@ function syncWorld(s, instant) {
   const want = m && m.hp > 0 ? m.summons || [] : [];
   ST.shOrder = want.map(x => x.k);
   for (const k of Object.keys(SHK)) if (!want.some(x => x.k === k) && !SHK[k].leaving) { if (instant) removeShiki(k); else go(shikiGone(k, false)); }
-  for (const x of want) {
-    const sh = SHK[x.k] || addShiki(x.k, true);
-    if (sh.leaving) continue;
-    for (const b of sh.bodies) b.setNails(x.nails || 0);
-  }
+  for (const x of want) if (!SHK[x.k]) addShiki(x.k, true);
 }
 
 /* ---------- HUD: one plate per fighter, the side's colour on the ring and the bars ---------- */

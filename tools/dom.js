@@ -1,7 +1,7 @@
 // node dom.js <site> : 영역전개 balance — win-rate gain, usage, damage, clashes, 간이영역 (1:1 and 2:2, released fighters)
 const E = require(require('path').resolve(process.argv[2]) + '/js/engine.js');
-const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '재규', megumi: '익배' };
-const R = E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x) && x !== 'sukuna');
+const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', megumi: '익배' };
+const R = E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x));
 const D = R.filter(x => E.CHAR[x].domain).concat(['megumi']);
 const KINDS = new Set(['void', 'swords', 'toilet', 'hell', 'garden']);
 const pool = x => x === 'megumi' ? R.concat('megumi') : R;

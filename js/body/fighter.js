@@ -1,9 +1,5 @@
 'use strict';
 /* ---------- the fighter ---------- */
-// 제웅's 광대 자국 (engine: nails): a sore red bump where a cheekbone landed
-const NAIL_GEO = (() => { const g = new THREE.SphereGeometry(0.035, 8, 6); g.scale(1, 1, 0.45); g.translate(0, 0, 0.015); g.userData.keep = true; return g; })();
-const nailMat = new THREE.MeshBasicMaterial({ color: 0xd8506a }); nailMat.userData.keep = true;
-const FOUR_SIZE = 1.22, FOUR_AT = 4; // 하율: from 숙성 4단계 he has four arms and stands this much bigger
 const GIANT_SIZE = 1.75; // 홍림's 우유 원샷: this much bigger than his (small) self
 class Fighter {
   constructor(id) {
@@ -16,9 +12,9 @@ class Fighter {
     this.sway = new THREE.Group(); this.root.add(this.sway);
     this.body = new THREE.Group(); this.sway.add(this.body);
     const B = this.s.build || {}; this.B = { h: B.h || 1, sh: B.sh || 1, arm: B.arm || 1, leg: B.leg || 1 };
-    this.baseH = this.B.h; this.sizeTo = 1; this.four = false;
+    this.baseH = this.B.h; this.sizeTo = 1;
     this.body.scale.setScalar(this.B.h);
-    this.j = {}; this.mats = []; this.marks = []; this.hand = {}; this.props = {}; this.prop = null; this.nails = []; this.skirt = null; this.links = null; this.tails = null;
+    this.j = {}; this.mats = []; this.marks = []; this.hand = {}; this.props = {}; this.prop = null; this.skirt = null; this.links = null; this.tails = null;
     this.outM = outlineMat(); OUTM = this.outM;
     if (this.kind === 'spirit') this.buildSpirit(); else this.build();
     // merge the static pieces of each moving part
@@ -65,15 +61,6 @@ class Fighter {
     this.links = this.prop === 'staff' ? this.props.staff.userData.links : null;
   }
   showDoll(on) { if (this.props.doll) this.props.doll.visible = !!on; }
-  // 슥하율 진화 4단계: the second pair of arms comes out and the body grows (instant: no growing, e.g. a skip or a new fight)
-  setFour(on, instant) {
-    if (!this.arms2) return;
-    on = !!on;
-    if (on === this.four && !instant) return;
-    this.four = on; this.sizeTo = on ? FOUR_SIZE : 1;
-    for (const g of this.arms2) g.visible = on;
-    if (instant) this.applySize(this.sizeTo);
-  }
   // 홍림's 우유 원샷: he grows into a giant (instant: no growing, e.g. a skip or a new fight)
   setGiant(on, instant) {
     on = !!on;
@@ -97,18 +84,6 @@ class Fighter {
   }
   koFace() { if (this.faceMat) this.faceMat.map = this.faceTex.ko; if (this.photoMat) this.photoMat.color.setRGB(0.62, 0.6, 0.66); }
   flash(c, v) { this.flashC.set(c || 0xffffff); this.flashV = v || 1; }
-  // 벡바라's nails, stuck in this body
-  setNails(n) {
-    n = Math.min(12, n || 0);
-    while (this.nails.length < n) {
-      const i = this.nails.length, m = new THREE.Mesh(NAIL_GEO, nailMat);
-      const host = i % 3 === 2 ? this.j.spine : this.j.chest;
-      m.position.set(rnd(-0.14, 0.14), host === this.j.chest ? rnd(0.05, 0.3) : rnd(0.04, 0.2), 0.11);
-      m.rotation.set(rnd(-0.4, 0.4), rnd(-0.5, 0.5), 0);
-      host.add(m); this.nails.push(m);
-    }
-    while (this.nails.length > n) { const m = this.nails.pop(); m.parent.remove(m); }
-  }
   // fade the whole body (spirits appearing, shikigami sinking back into the shadow)
   setAlpha(a) {
     if (Math.abs(a - this.alpha) < 0.001) return;
@@ -136,9 +111,8 @@ class Fighter {
     if (this.faceMat) this.faceMat.map = this.faceTex.normal;
     if (this.photoMat) this.photoMat.color.set(0xffffff);
     if (this.panda && this.form !== 'panda') this.setForm('panda');
-    this.exprT = 0; this.setNails(0); this.showDoll(false);
+    this.exprT = 0; this.showDoll(false);
     if (this.s.prop) this.setProp(this.s.prop); else this.setProp(null);
-    if (this.arms2) this.setFour(false, true);
     for (const m of this.mats) m.emissive.setRGB(0, 0, 0);
     this.root.visible = true; this.shadow.visible = true; this.ring.visible = true;
   }
@@ -329,20 +303,6 @@ class Fighter {
       g.rotation.set(x, y, z);
     }
     { const cur = this.B.h / this.baseH; if (Math.abs(cur - this.sizeTo) > 0.0005) this.applySize(lerp(cur, this.sizeTo, 1 - Math.exp(-dt * 5))); }
-    if (this.arms2) {
-      if (this.four) {
-        // the lower arms follow the upper ones a beat late, spread wider and a little lower
-        const f = 1 - Math.exp(-dt * 14);
-        for (const [sd, sx] of [['l', 1], ['r', -1]]) {
-          const a = this.j[sd + 'Sh'].rotation, b = this.j[sd + '2Sh'].rotation;
-          b.set(lerp(b.x, a.x * 0.6 + 0.1, f), lerp(b.y, a.y * 0.5, f), lerp(b.z, a.z + sx * 0.75, f));
-          const ea = this.j[sd + 'El'].rotation, eb = this.j[sd + '2El'].rotation;
-          eb.set(lerp(eb.x, ea.x * 0.75 - 0.35, f), lerp(eb.y, ea.y, f), lerp(eb.z, ea.z, f));
-          const ha = this.j[sd + 'Ha'].rotation, hb = this.j[sd + '2Ha'].rotation;
-          hb.set(lerp(hb.x, ha.x, f), lerp(hb.y, ha.y, f), lerp(hb.z, ha.z, f));
-        }
-      }
-    }
     { // the springs' say: lean and squash, on the group above the body
       const S = this.spr, sw2 = this.sway;
       if (this.down) { sw2.rotation.set(0, 0, 0); sw2.scale.set(1, 1, 1); }

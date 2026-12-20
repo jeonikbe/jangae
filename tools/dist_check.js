@@ -1,7 +1,7 @@
 // open the single file straight from disk with every network request blocked
-const { chromium } = require('playwright');
+const { launch } = require('./browser.js');
 (async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await launch();
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const blocked = []; await p.route(/^https?:/, r => { blocked.push(r.request().url().slice(0, 60)); r.abort(); });
   const errs = []; p.on('pageerror', e => errs.push(e.message));

@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V6.4: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V7: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,37 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V7 (the user's list, 2026.12.20; development moved from the cloud to the user's own computer):
+- 예성 여드름 폭탄 (`pimple`) only during 사춘기 대폭발 (`ready`, `legal`).
+- 업적 only in 대전 1인 (`checkFeats`: `mode.kind === 'play'`, not `pvp`); 한길잡기: one to three fighters of 1급 or below against 한길 alone. The old counters (`featWatch`, `featSim`, `featChamp`, `featWins`, `checkCounters`) are gone.
+- 탄핵: the chance of its effect `impeachP` 0.6 → 0.35 (the user chose this; it stops nobody).
+- One order, strongest first, for the 도감's tabs, every picker and the 종합 순위: `strongOrder()` (records.js), the average 1:1 win rate against whoever can be picked.
+- 형진 → 앤드류 (texts and comments; the code id stays `hyungjin`). A name saved before the rename is ignored (`OLD` in words.js: all names are saved together, so one renamed fighter would have brought 형진 back).
+- 재원 완벽한 패스 `passAura` 50 → 60. 규언 리프팅: `liftP` 0.5 → 0개, AURA −`liftLow` 15; else 5개, AURA +`liftHigh` 30 (`e.lift`, `e.liftAura`; hit or miss), its damage down.
+- 예성's collar black (`SPEC.kashimo` coat2, trim).
+- Balance, 1급 and below only (released only, domains off, 4000 a pair; targets 1급 55 · 2급 42 · 3급 37.5 · 4급 32.5): 예성 54.6 · 대도 54.1 | 제웅 42.6 | 조바오 38.1 · 호창 37.8 · 자홈 36.8 | 규언 33.3 · 코윤 32.8 · 익배 32.2 · 재원 31.8 · 은우 31.2; 특급 (not touched) 한길 93.0 · 홍림 92.6 · 야동 89.1. 은우 vs 코윤 55.6.
+- Domains on (PRE, released only): 한길 98.8 · 야동 89.9 · 홍림 87.2 | 대도 54.4 · 예성 54.0 | 제웅 42.6 | 조바오 38.1 · 호창 37.6 · 자홈 36.9 | 규언 33.1 · 코윤 32.8 · 익배 32.0 · 재원 31.6 · 은우 31.1.
+- Every value that moved (V6.4 → V7):
+  - 대도: cloud 115–145 → 110–140
+  - 조바오: drum 100–115 → 105–120
+  - 예성: rod 40–55 → 45–60, bolt 40–65 → 45–70, wave 85–100 → 95–110, thunder 105–130 → 120–145, pimple 115–145 → 130–160
+  - 규언: liftG 45–60 → 25–40, passG 65–80 → 50–65, dribG 100–115 → 80–95, shootG 115–130 → 90–105
+  - 재원: shootJ 190–210 → 185–205
+  - 자홈: sauce 70–85 → 75–90, ramja 100–115 → 105–120, zerotwo 115–130 → 120–135
+- Lopsided pairs that come from passives, left alone (the user's rule: say where, don't touch): 조바오 beats 익배 and 은우 99% (nothing stops him, 먹방), 예성 beats 코윤 100%, 익배 beats 코윤 95%, 은우 beats 익배 93%, 대도 beats 은우 96% and 익배 93%.
+- Engine bugs fixed:
+  1. 점프 어퍼컷 (id `rika`) and 우유 원샷 shared the counter `rikaCd`: an uppercut cut the giant's wait short, and the uppercut stayed sealed as long as the milk. It has its own now (`waitKey`, `upperCd`).
+  2. 중독성 held for two turns (set in the turn, never counted as served) and caught 대도, whom nothing leaves 기본 공격만 (`sung`).
+  3. 선공 보정 (`firstCut`) was in `hit()` only: 고함, 따라 하기 and the area attacks opened a fight at full strength. It is in `land()` now.
+  4. 고함 and 따라 하기 slipped past 블록슛, 재능, the mirror, 덩어리 방패 and 뾰족한 광대 (`soften()`, shared with `hit()`).
+  5. A side of three with one 특급: once a teammate was down the 특급 moved twice running (`upNext`).
+  6. AI: 탄핵's worth, 여드름 짜기's stop chance, and 극단주의자 in `attackK`.
+- Screen bugs fixed: a comment had swallowed the end of `hideCast` (야동's dress and 홍찬's mirror stayed on the menus); on a phone a four-digit HP pushed the plate's numbers, bars and name under the face (`.pinfo`); 자홈·은우's basic strike was drawn as a technique (`BASIC_MV` is the engine's list now); a copied 드레스 회오리 played an old scene; rings in 2인; chips under 탄핵 (한길's 방패, PC방); wrong numbers in three lines (단단한 광대's HP, 힘힘힘, 블록슛); 자연회복's letter; an old record's deleted fighter shows as 삭제된 캐릭터.
+- 최적화 모드: an endless animation had been made .01s long (the ring round the face of whoever's turn it is flickered and repainted without a stop; reduced motion too) → off; emitters of one or two particles are thinned as well (`emit` rounds by chance); AURA +무한 without its biggest see-through layers; four fighters on the home stage (148 draw calls, was 287); the pixel density steps down twice more when it still runs under 30 frames (`LITE_PR`); 승률 다시 계산 100 a pair. The automatic step-down waits for 1.5 s of slowness, not one hitch.
+- Code: everything nothing could reach is gone (about 1,900 lines: 하율, the moves before V66, 영역전연, 독, 재규's two bodies, the gym · court · rubbish worlds, 18 poses), found by coverage of 6,000 fights and 33 staged ones, and checked by playing 5,000 fights on the old and the new engine to the same result before any rule changed. Constants left `simulate()`, the fighter object is written out whole (a long one grown key by key turns into a hash table), each fighter counts only its own waits (`CD_MINE`): about 20% faster. Every body is built when first asked for (`lazyBody`); code that only looks asks `CAST` first. `--spd` is written only when it changes.
+- Tools: `tools/browser.js` (playwright's Chromium, else the Chrome or Edge on the computer), `pre50run.sh` in 12 parts.
+- golden `4820 fights 362fc0067da2a872`, manual `120 manual fights, 2490 stops 3174867d7987f183`, fuzz 3000 no problems.
 
 V6.4 (the user's list, 2026.12.20):
 - 한길: 기본 공격만 no longer turns the 방패 off (`infinityUp`; the 방패 멈춤 chip is gone, he shows 기본 공격만 like anyone). 크리에이티브 모드's own cut still pauses under it (as before; the user asked about the 방패 only).
@@ -498,8 +529,8 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 | `js/stage.js` | who stands where, 리카 behind 홍림, 대하율 in front of 익배 (and 익배 stepping back), HUD plates, caption |
 | `js/moves/kit.js` | choreography toolkit (approach, landHit, knock, camera shots) + basic strikes |
 | `js/moves/gag.js` | shared props for the gag concepts: blocks, stink, goo, barbell/dumbbell, sock, giant shoe, spiral |
-| `js/moves/<fighter>.js` | each fighter's techniques (gojo, sukuna, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom); hochang.js also builds 「농구 코트」's room (`court`), hongchan.js the mirror stand (`mirrorStand`) |
-| `js/moves/area.js` | area attacks (러시아형 부르기, 피지 폭풍, 폭풍 구토, 광대 폭발) |
+| `js/moves/<fighter>.js` | each fighter's techniques (gojo, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom); hongchan.js builds the mirror stand (`mirrorStand`) |
+| `js/moves/area.js` | area attacks (드레스 회오리, 피지 폭풍, 폭풍 구토) |
 | `js/moves/dispatch.js` | which function stages which move (`ACT_FX`) |
 | `js/events.js` | everything that isn't an attack: domains, KO, intro + VS splash, summons, rest… |
 | `js/battle.js` | a fight: arena pick, run the engine, the talisman deck, result, controls |
@@ -550,7 +581,7 @@ The engine and the code still use the old ids (gojo, sukuna, …, and move ids l
 | id | name | concept | notes |
 |---|---|---|---|
 | gojo | 한길 | 블록 게임 | 무하한 → 방패 (`shieldUp` via `barrier`), 육안 → 크리에이티브 모드, void → 모루 지옥 (`anvilDrop`) |
-| sukuna | 하율 | 냄새·더러움 | removed from the game in V67 (not in `CHAR_IDS`); his body, face and 겨드랑이 펀치 live on in 대하율 |
+| sukuna | 하율 | 냄새·더러움 | removed from the game in V67; the last of his code and pictures in V7 |
 | yuta | 홍림 | 작은 키 | build h 0.86; 리카 완전현현 → 우유 원샷 = `setGiant` (`GIANT_SIZE`), no 리카 model, `rikaTurns` turns then `rikaCd` turns' wait, `rikaDef` less damage taken; swords → 소인국; 미세한 틈새 (V49, `gap`: a stage every `gapEvery` game turns, `gapMax` at most; `gapRoll` in the engine — every attack of his, 고함 and 따라 하기 too since V50, goes through defence, 방패 and dodge `gapP` × stage of the time) |
 | nanami | 야동 | 여장 → 여장괴물 | V66: bag → 핸드백 후리기, heel → 하이힐 찍기, kiss → 뽀뽀 세례, twirl → 드레스 회오리, monster → 여장괴물 강림, toilet → 「오줌받아라」; 여장 stages (`dress`, `setDress`; `setMakeover` is stage 3 or 0) |
 | nobara | 제웅 | 뾰족한 광대 | V66: butt → 광대 박치기, poke → 뾰족 광대 찌르기, drill → 광대 드릴 (`wound`), rise → 광대 승천, missile → 광대 미사일, hell → 「광대지옥」 (`recoil`); every blow is the cheekbone itself (`cheekWind`/`cheekHit` poses, `cheekPop` swells the cheekbones, `cheekPos`); no 광대 자국 any more |
@@ -560,7 +591,7 @@ The engine and the code still use the old ids (gojo, sukuna, …, and move ids l
 | kashimo | 예성 | 여드름 | 전하 → 여드름, 환수호박 → 사춘기 대폭발 (V49: techniques cost `amberRate` of their price, `amberTurns` + 1 turns; V50: he stays 1급 throughout — `atkGrade`/`defGrade` no longer count it, and his 1급 limits stay) |
 | geto | 동연 | 조바오 상위 호환 | `fat` build; 주령 → 뱃속 덩어리 (goo); a released one's bite (`bite`) goes past 형진's 공부 (`biteStudy`) and 호창's 블록슛 (`biteSwat`) (V56) |
 | jogo | 주환 | 근육맨 | 화상 → 근육통, meteor → 바벨 낙하 (V66: no domain; 헬스장's code is unused) |
-| hyungjin | 형진 | 공부 | 공부 단계 `study` 0–`studyMax`: +`studySkill` for every technique he uses (nothing for basic strikes, turns or blows taken); `studyAtk` more damage and `studyDef` less taken a stage (defence capped at 90%; not against 동연's bites, `biteStudy`) |
+| hyungjin | 앤드류 (V7; 형진 before) | 공부 | 공부 단계 `study` 0–`studyMax`: +`studySkill` for every technique he uses (nothing for basic strikes, turns or blows taken); `studyAtk` more damage and `studyDef` less taken a stage (defence capped at 90%; not against 동연's bites, `biteStudy`) |
 | hochang | 호창 | 농구 | (new) 블록슛 (`swat`; not 동연's bites, `biteSwat`), 크로스오버, 3점슛, 덩크 (V66: no domain; 「농구 코트」's code is unused) |
 | hongchan | 홍찬 | 거울 셀카 | (new) 플래시 셀카, 거울 셀카 (`mirror`: pokes for `mirrorPoke`, then the next single blow is cut and `mirrorBack` of a technique, `mirrorBackBasic` of a basic strike goes back, a reflected technique gives `mirrorCe` 주력), 인생샷 |
 | chaeho | 채호 | 재능충 | 재능: `talentP` of his blows ×`talentMult`, `talentDefP` of single blows at him −`talentDefCut` (`talent` / `natural`; not 대도's tools, `toolPierce`) |

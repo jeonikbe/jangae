@@ -1,11 +1,11 @@
 // node ui80.js <site> <out> [WxH] : click through every screen and button; report page errors, stuck states and layout overflow
-const http = require('http'), fs = require('fs'), path = require('path'); const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'); const { launch } = require('./browser.js');
 const [ROOT, OUT, VPs] = process.argv.slice(2), NPM = require('path').join(__dirname, '..', 'lib', 'three') + '/';
 const VP = (VPs || '390x844').split('x').map(Number); fs.mkdirSync(OUT, { recursive: true });
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
 srv.listen(0, '127.0.0.1', async () => {
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await launch();
   const p = await b.newPage({ viewport: { width: VP[0], height: VP[1] }, hasTouch: true });
   await p.route(/three(\.js\/r128|@0\.128\.0)/, r => { const u = r.request().url(); r.fulfill({ path: u.includes('three.min') ? NPM + 'build/three.min.js' : NPM + 'examples/js/' + u.split('/examples/js/')[1], contentType: 'text/javascript' }); });
   await p.route(/fonts\.g/, r => r.abort());

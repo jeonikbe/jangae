@@ -26,9 +26,6 @@ const FIDGET = {
   gojo: [
     { d: [0.35, 1.3, 0.45], pose: { head: [0.08, 0, 0], neck: [0.04, 0, 0] }, osc: [['head', 2, 0.28, 4.6], ['head', 0, 0.14, 4.6, HALF], ['neck', 2, 0.1, 4.6]] },
     { d: [0.3, 0.75, 0.4], pose: Object.assign({ rHa: [0.25, 0, 0], head: [0.1, 0.08, 0] }, HAND_FACE_R), osc: [['rHa', 0, 0.16, 13]] }],
-  // 하율: scratches his head; lifts an arm and sniffs his own armpit (and regrets it)
-  sukuna: [SCRATCH,
-    { d: [0.4, 1.1, 0.45], pose: { lSh: [-0.45, 0, 1.45], lEl: [-2.0, 0, 0], neck: [0.15, 0.25, 0], head: [0.35, 0.6, -0.2] }, fx: f => f.expr('hurt', 1500) }],
   // 홍림: up on his toes to look taller; a little stamp of the foot
   yuta: [
     { d: [0.4, 1.3, 0.45], pose: { lAn: [0.5, 0, 0], rAn: [0.5, 0, 0], lHip: [-0.08, 0, 0.05], lKn: [0.08, 0, 0], rHip: [0.04, 0, -0.05], rKn: [0.06, 0, 0],
@@ -71,7 +68,7 @@ const FIDGET = {
     { d: [0.3, 1.0, 0.4], pose: { lSh: [-0.15, 0, 1.45], lEl: [-2.2, 0, 0], lHa: [0, 0, 0.3], rSh: [-0.15, 0, -1.45], rEl: [-2.2, 0, 0], rHa: [0, 0, -0.3], chest: [-0.16, 0, 0], head: [-0.08, 0, 0] },
       osc: [['lEl', 0, 0.12, 9], ['rEl', 0, 0.12, 9]], fx: f => f.expr('shout', 800) },
     { d: [0.35, 1.3, 0.45], pose: { rSh: [-0.35, 0, -0.25], rEl: [-1.3, 0, 0], head: [0.15, -0.35, 0] }, osc: [['rEl', 0, 0.85, 6]] }],
-  // 형진: pushes his glasses up; taps his chin with the pencil, thinking
+  // 앤드류: pushes his glasses up; taps his chin with the pencil, thinking
   hyungjin: [
     { d: [0.25, 0.5, 0.35], pose: { rSh: [-1.85, 0, -0.3], rEl: [-2.5, 0, 0], rHa: [0.3, 0, 0], head: [0.08, 0, 0] } },
     { d: [0.35, 1.2, 0.45], pose: { rSh: [-1.6, 0, -0.35], rEl: [-2.3, 0, 0], head: [-0.15, 0.1, 0.1] }, osc: [['rHa', 0, 0.15, 10]] }],
@@ -95,7 +92,7 @@ const FIDGET = {
 let FIDGET_OK = true;
 
 /* The winners keep it up while the result is on: a fist pumped, little hops, a roar, a flex, or (the cool ones) a slow sway */
-const CHEER = { gojo: 'cool', sukuna: 'roar', yuta: 'hop', nanami: 'cool', nobara: 'pump', toji: 'cool', megumi: 'cool', panda: 'pump', kashimo: 'pump',
+const CHEER = { gojo: 'cool', yuta: 'hop', nanami: 'cool', nobara: 'pump', toji: 'cool', megumi: 'cool', panda: 'pump', kashimo: 'pump',
   geto: 'cool', jogo: 'flex', hyungjin: 'pump', hochang: 'hop', hongchan: 'cool', chaeho: 'cool', koyun: 'pump', jaegyu: 'cool', jaegyuJ: 'cool', jahom: 'hop', eunwoo: 'pump', gwanhyun: 'hop', jungmin: 'flex' };
 function startCheer(f) {
   if (REDUCE || !f.on || f.down || !f.hold) return;
@@ -122,11 +119,6 @@ function cheerPose(f, dt) {
     if (!c.upL) add('lSh', -1.7 * air, 0, 0.25 * air); else add('lSh', 0, 0, 0.12 * Math.sin(t * 9));
     if (!c.upR) add('rSh', -1.7 * air, 0, -0.25 * air); else add('rSh', 0, 0, -0.12 * Math.sin(t * 9 + 1));
     add('head', -0.12 * air);
-  } else if (c.s === 'roar') {
-    const s = Math.sin(t * TAU / 1.6);
-    add('chest', -0.08 * s); add('spine', -0.04 * s); add('head', -0.1 * s, 0, 0.05 * Math.sin(t * 7));
-    add('lSh', 0, 0, 0.05 * Math.sin(t * 23)); add('rSh', 0, 0, -0.05 * Math.sin(t * 23 + 0.5));
-    if (Math.floor(t / 1.6) !== Math.floor((t - dt) / 1.6)) f.spr.whv -= 1.4;
   } else if (c.s === 'flex') {
     const q = Math.pow(Math.max(0, Math.sin(t * TAU / 1.0)), 2);
     add('lEl', -0.35 * q); add('rEl', -0.35 * q); add('lSh', 0, 0, 0.12 * q); add('rSh', 0, 0, -0.12 * q); add('chest', -0.08 * q); add('lKn', 0.1 * q); add('rKn', 0.1 * q);

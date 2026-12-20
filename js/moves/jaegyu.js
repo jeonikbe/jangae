@@ -180,24 +180,3 @@ async function doGoal(e) {
   hud(e);
   await wait(900); A.hold = false; go(A.stance(300));
 }
-// (V77–V5.6) the other half stepped in; the engine no longer sends 'swap' or 'duoDown' (kept for old replays)
-async function doSwap(e) {
-  const nb = DUO[e.body];
-  if (nb && nb.on && !nb.down) tag(nb, DUO_NAME[e.body] + ' 차례', '#a8c0ff', 20);
-  hud(e);
-  await wait(e.why === 'down' ? 420 : 160);
-}
-// the one in front goes down: he lies where he fell, and the other one is all that's left
-async function doDuoDown(e) {
-  const A = F.jaegyu;
-  if (!A || A.down) { hud(e); return wait(200); }
-  callout('交代', DUO_NAME[e.body] + ' 쓰러짐', CSSC.jaegyu, true);
-  A.down = true; A.hold = true; A.noWalk = true; A.aura = null; A.koDue = false; A.ringOn = 0; A.koFace();
-  const r0 = A.body.rotation.x; A.to(P.lie, 480);
-  await tween(520, p => { A.body.rotation.x = lerp(r0, -Math.PI / 2, EASE.in2(p)); A.body.position.y = 0.13 * p; }, EASE.lin);
-  snd('land'); dust(A.pos, 18, 1.2); camShake(0.4);
-  const nb = duoBenchBody();
-  if (nb && nb.on && !nb.down) sayBubble(() => nb.headPos(), DUO_NAME[e.body] + '!', 0.42, 900);
-  hud(e);
-  await wait(500);
-}

@@ -13,7 +13,7 @@ srv.listen(0, '127.0.0.1', async () => {
   await p.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'load', timeout: 90000 }); await p.waitForTimeout(1500);
   await p.evaluate(() => window.__step(20, 33));
   const data = await p.evaluate(() => {
-    const ids = CHAR_IDS.concat(['sukuna']);
+    const ids = CHAR_IDS.slice();
     const mvInfo = mv => Object.assign({ mv, ko: META[mv] ? (META[mv].ko || META[mv].kr) : null, card: (typeof CARD_NAME !== 'undefined' && CARD_NAME[mv]) || null, hint: (typeof MV_HINT !== 'undefined' && MV_HINT[mv]) || null }, MOVES[mv] || {});
     const fighters = {};
     for (const id of ids) {

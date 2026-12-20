@@ -128,27 +128,6 @@ function anvilDrop(at, k, o) {
 }
 // stink: slow greenish puffs that swell and drift up (normal blending, so they read as smell, not light)
 const STINK = [0x8a9a3a, 0x6f7a2a, 0xa8b45a, 0x5a6420];
-function stink(at, n, power, spread) {
-  emit(DUST, { at, n: n || 20, speed: [0.3, 1.6 * (power || 1)], dir: UPV, cone: 1.2, spread: spread || 0.2, color: STINK, size: [0.35, 0.9], life: [0.8, 1.6], drag: 1.6, grav: -0.5, kind: 1 });
-}
-// a few flies circling a point for a while
-function flies(at, n, ms) {
-  const g = new THREE.Group(); g.position.copy(at);
-  const fl = [];
-  for (let i = 0; i < (n || 6); i++) { const m = new THREE.Mesh(SPH, gagMat(0x141414)); m.scale.setScalar(0.03); g.add(m); fl.push({ m, a: rnd(0, TAU), r: rnd(0.25, 0.6), y: rnd(-0.2, 0.4), s: rnd(6, 11) }); }
-  addFx(g, ms || 1400, (p, dt) => { for (const f of fl) { f.a += dt * f.s; f.m.position.set(Math.cos(f.a) * f.r, f.y + Math.sin(f.a * 3) * 0.08, Math.sin(f.a) * f.r); } });
-  return g;
-}
-// a wavy smell line rising from a point (three of them read as "it stinks")
-function stinkLines(at, color, k) {
-  for (let j = 0; j < 3; j++) {
-    const base = at.clone().add(new V3((j - 1) * 0.18 * (k || 1), 0, 0)), pts = [];
-    for (let i = 0; i <= 10; i++) pts.push(new V3(Math.sin(i * 1.3 + j) * 0.06 * (k || 1), i * 0.07 * (k || 1), 0));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.014 * (k || 1), 4, false), new THREE.MeshBasicMaterial({ color: color || 0x9aae3a, transparent: true }));
-    tube.position.copy(base); tube.lookAt(cam.pos.x, base.y, cam.pos.z);
-    addFx(tube, 900, p => { tube.position.y = base.y + p * 0.5; tube.material.opacity = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; });
-  }
-}
 // goo: thick blobs that fly and fall (동연's 덩어리)
 const GOO = [0xb9c46a, 0xd8cf8a, 0x9aa84a, 0xe6dca2];
 function goo(at, n, power) { emit(DUST, { at, n: n || 20, speed: [1, 4 * (power || 1)], dir: UPV, cone: 1.1, color: GOO, size: [0.18, 0.45], life: [0.5, 1.0], drag: 1, grav: 7, kind: 1 }); }
@@ -171,13 +150,6 @@ function barbellMesh(k) {
   g.scale.setScalar(k || 1);
   return g;
 }
-function dumbbellMesh(k) {
-  const g = new THREE.Group();
-  const bar = outlined(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 8), gagMat(0xc9ccd4), 1.1); bar.rotation.z = Math.PI / 2; g.add(bar);
-  for (const sx of [1, -1]) { const p = outlined(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 6), gagMat(0x26262c), 1.06); p.rotation.z = Math.PI / 2; p.position.x = sx * 0.3; g.add(p); }
-  g.scale.setScalar(k || 1);
-  return g;
-}
 // a thrown thing flying along an arc and spinning; resolves on arrival
 // (V78) each flight keeps its own "landed" flag. Before, the flag sat on the object: kicking the same ball again (재규's
 // 콜파머 슛, 완벽한 패스, 삑사리 패스) while the last flight's few extra frames were still running let that old flight take the
@@ -197,14 +169,6 @@ function throwMesh(obj, from, to, ms, arc, spin) {
     }, () => { land(); if (obj.userData.flight === f) obj.userData.flight = null; });
     obj.userData.flight = f;
   });
-}
-// a burning sock (하율's 양말 투척)
-function sockMesh() {
-  const g = new THREE.Group(), white = gagMat(0xe8e2cc), band = gagMat(0x9a8f6a);
-  const leg = outlined(new THREE.CylinderGeometry(0.09, 0.09, 0.34, 10), white, 1.08); leg.position.y = 0.12; g.add(leg);
-  const foot = outlined(new THREE.CylinderGeometry(0.09, 0.08, 0.26, 10), white, 1.08); foot.rotation.x = Math.PI / 2; foot.position.set(0, -0.06, 0.1); g.add(foot);
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.05, 10), band); b.position.y = 0.24; g.add(b);
-  return g;
 }
 // a floor print where a giant foot came down (홍림)
 function footprint(at, k, color) {
@@ -416,7 +380,7 @@ function phoneMesh() {
   return g;
 }
 
-/* ---------- V35: 형진 (공부), 호창 (농구), 홍찬 (거울 셀카), 채호 (재능충), 야동 (화장) ---------- */
+/* ---------- V35: 앤드류 (공부), 호창 (농구), 홍찬 (거울 셀카), 채호 (재능충), 야동 (화장) ---------- */
 // a basketball: orange with the black seams painted on (this game's own ball, no brand)
 const BALL_TEX = canvasTex(128, 64, (g, w, h) => {
   g.fillStyle = '#e8702a'; g.fillRect(0, 0, w, h);
@@ -461,7 +425,7 @@ function mirrorMesh(k) {
   g.scale.setScalar(k || 1);
   return g;
 }
-// a thick workbook (형진's 문제집) and a sheet of paper (쪽지 시험 · 답안지)
+// a thick workbook (앤드류's 문제집) and a sheet of paper (쪽지 시험 · 답안지)
 function bookMesh(k, col) {
   const g = new THREE.Group();
   const cover = outlined(GAG_BOX, gagMat(col || 0x2c5aa0), 1.04); cover.scale.set(0.5, 0.14, 0.7); g.add(cover);
@@ -491,24 +455,6 @@ const STAR_GEO = (() => {
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: false }); g.translate(0, 0, -0.07); g.userData.keep = true; return g;
 })();
 function starMesh(k, col) { const m = outlined(STAR_GEO, gagMat(col || 0xffd84a), 1.08); m.scale.setScalar(k || 0.3); return m; }
-// 러시아 형 (야동's 러시아형 부르기): a very big friend in a fur hat and a striped vest (this game's own design)
-function bigBroMesh(k) {
-  const g = new THREE.Group(), skin = gagMat(0xf0d0b8), vest = gagMat(0xf2f2f2), stripe = gagMat(0x2a4aa0), fur = gagMat(0x6a4a30), pants = gagMat(0x2a2d36), ink = gagMat(0x141414);
-  const body = outlined(new THREE.CylinderGeometry(0.42, 0.5, 0.95, 16), vest, 1.04); body.position.y = 1.35; g.add(body);
-  for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.43 + i * 0.02, 0.43 + i * 0.02, 0.06, 16, 1, true), stripe); r.position.y = 1.1 + i * 0.2; g.add(r); }
-  const head = outlined(new THREE.SphereGeometry(0.26, 16, 12), skin, 1.06); head.position.y = 2.05; g.add(head);
-  const hat = outlined(new THREE.CylinderGeometry(0.29, 0.3, 0.26, 16), fur, 1.05); hat.position.y = 2.28; g.add(hat);
-  for (const sx of [1, -1]) {
-    const flap = new THREE.Mesh(GAG_BOX, fur); flap.scale.set(0.08, 0.2, 0.22); flap.position.set(sx * 0.28, 2.08, 0); g.add(flap);
-    const brow = new THREE.Mesh(GAG_BOX, ink); brow.scale.set(0.1, 0.025, 0.01); brow.position.set(sx * 0.09, 2.12, 0.25); g.add(brow);
-    const eye = new THREE.Mesh(GAG_BOX, ink); eye.scale.set(0.035, 0.04, 0.01); eye.position.set(sx * 0.09, 2.07, 0.255); g.add(eye);
-    const arm = outlined(new THREE.CylinderGeometry(0.13, 0.11, 0.8, 10), skin, 1.06); arm.position.set(sx * 0.6, 1.5, 0.05); arm.rotation.z = sx * 0.35; g.add(arm); g.userData[sx > 0 ? 'armL' : 'armR'] = arm;
-    const leg = outlined(new THREE.CylinderGeometry(0.16, 0.14, 0.9, 10), pants, 1.06); leg.position.set(sx * 0.2, 0.45, 0); g.add(leg);
-  }
-  const smile = new THREE.Mesh(GAG_BOX, ink); smile.scale.set(0.12, 0.02, 0.01); smile.position.set(0, 1.97, 0.255); g.add(smile);
-  g.scale.setScalar(k || 1);
-  return g;
-}
 // a flash going off (홍찬): a white burst and a ring
 function camFlash(at, k) {
   k = k || 1;

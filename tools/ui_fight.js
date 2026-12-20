@@ -1,10 +1,10 @@
-const http = require('http'), fs = require('fs'), path = require('path'); const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'); const { launch } = require('./browser.js');
 const ROOT = process.argv[2], OUT = process.argv[4], NPM = require('path').join(__dirname, '..', 'lib', 'three') + '/';
 const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
 srv.listen(0, '127.0.0.1', async () => {
   if (OUT) require('fs').mkdirSync(OUT, { recursive: true }); // (handoff copy) the output folder is made if missing
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await launch();
   const p = await b.newPage({ viewport: +process.argv[3] ? { width: 1280, height: 720 } : { width: 390, height: 844 } });
   await p.route(/three(\.js\/r128|@0\.128\.0)/, r => { const u = r.request().url(); r.fulfill({ path: u.includes('three.min') ? NPM + 'build/three.min.js' : NPM + 'examples/js/' + u.split('/examples/js/')[1], contentType: 'text/javascript' }); });
   await p.route(/fonts\.g/, r => r.abort());

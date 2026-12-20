@@ -154,7 +154,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h3 id="codexName-kashimo">예성</h3>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>사춘기 대폭발</b><span class="ab-meta">체력 {{p('amberAt')}}% 이하 · 한 판에 1번 · {{t('amberTurns')}}턴 · 한 턴 {{t('amberActs')}}번 · 주력 −{{100 - p('amberRate')}}% · 끝나면 쓰러짐</span></div><p>호르몬이 폭주해요. 체력 +{{t('amberHeal')}}, 행동 불가가 풀리고 걸리지도 않아요. 고름 레이저를 쓸 수 있어요. 시간이 다 되면 쓰러져요.</p></li>
+          <li><div class="ab-head"><b>사춘기 대폭발</b><span class="ab-meta">체력 {{p('amberAt')}}% 이하 · 한 판에 1번 · {{t('amberTurns')}}턴 · 한 턴 {{t('amberActs')}}번 · 주력 −{{100 - p('amberRate')}}% · 끝나면 쓰러짐</span></div><p>호르몬이 폭주해요. 체력 +{{t('amberHeal')}}, 행동 불가가 풀리고 걸리지도 않아요. 고름 레이저와 여드름 폭탄을 쓸 수 있어요. 시간이 다 되면 쓰러져요.</p></li>
           <li><div class="ab-head"><b>여드름</b><span class="ab-meta">한 몸에 최대 {{t('chargeMax')}}개</span></div><p>기름 손 펀치·피지 폭풍·고름 레이저에 맞으면 1개, 여드름 폭탄에 맞으면 {{t('pimpleCharge')}}개가 생겨요. 여드름 짜기로 한꺼번에 터뜨려요.</p></li>
           <li><div class="ab-head"><b>예성이 리즈시절</b><span class="ab-meta">자기 턴마다 {{p('lizP')}}% · 그 턴 공격력 +{{round((TUNE.lizMult - 1) * 100)}}%</span></div><p>가끔 리즈시절로 돌아가 세게 때려요.</p></li>
         </ul>
@@ -164,7 +164,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>여드름 짜기</b><span class="ab-meta">능력1 · 주력 {{c('bolt')}} · 피해 {{d('bolt')}} + 여드름당 {{t('boltPer')}} · {{t('boltStunAt')}}개 이상이면 정지 {{p('boltStunP')}}% · {{t('stopCd')}}턴 쉼</span></div><p>상대의 여드름을 모두 짜서 터뜨려요.</p></li>
           <li><div class="ab-head"><b>피지 폭풍</b><span class="ab-meta">능력2 · 주력 {{c('wave')}} · 적 모두 {{d('wave')}} · 여드름 +1 · {{t('waveCd')}}턴 쉼</span></div><p>피지를 폭풍처럼 뿜어 적 모두를 쳐요.</p></li>
           <li><div class="ab-head"><b>고름 레이저</b><span class="ab-meta">능력3 · 대폭발 전용 · 주력 {{c('thunder')}} · 피해 {{d('thunder')}} · 여드름 +1 · {{t('thunderCd')}}턴 쉼</span></div><p>짜낸 고름이 레이저처럼 꿰뚫어요.</p></li>
-          <li><div class="ab-head"><b>여드름 폭탄</b><span class="ab-meta">능력4 · 주력 {{c('pimple')}} · 피해 {{d('pimple')}} · 여드름 +{{t('pimpleCharge')}} · {{t('pimpleCd')}}턴 쉼</span></div><p>얼굴의 여드름을 뭉쳐 던져요. 여드름 짜기와 이어 쓰면 세요.</p></li>
+          <li><div class="ab-head"><b>여드름 폭탄</b><span class="ab-meta">능력4 · 대폭발 전용 · 주력 {{c('pimple')}} · 피해 {{d('pimple')}} · 여드름 +{{t('pimpleCharge')}} · {{t('pimpleCd')}}턴 쉼</span></div><p>얼굴의 여드름을 뭉쳐 던져요. 여드름 짜기와 이어 쓰면 세요.</p></li>
         </ul>
       </article>
       <article class="fighter-card" id="card-koyun" aria-labelledby="codexName-koyun">
@@ -173,7 +173,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적 행동 {{t('brainEvery')}}번마다 충전 · 기술 1번 취소 · 카운터 {{d('counter')}}</span></div><p>코윤을 노린 기술을 미리 읽고 없앤 뒤 왼손으로 받아쳐요. 기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격, 소환수의 공격은 못 읽어요.</p></li>
-          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>우파(한길·홍림·조바오·은우<span class="ur">·채호·형진·관현</span>)와 싸울 때 강해져요. 드럼통 가두기에 안 갇히고, 드럼통 폭탄도 코윤의 방어력을 못 뚫어요.</p></li>
+          <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>우파(한길·홍림·조바오·은우<span class="ur">·채호·앤드류·관현</span>)와 싸울 때 강해져요. 드럼통 가두기에 안 갇히고, 드럼통 폭탄도 코윤의 방어력을 못 뚫어요.</p></li>
           <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">은우와 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}% · 좌익·우익 꺼짐</span></div><p>은우와 1대1이면 둘 다 극단으로 치달아요.</p></li>
         </ul>
         <h4>영역전개 <small>(잠금)</small></h4>
@@ -200,7 +200,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>리프팅 (0~5개)</b><span class="ab-meta">평타 · 피해 {{d('liftG')}}</span></div><p>몇 번 못 띄우고 떨어뜨려요.</p></li>
+          <li><div class="ab-head"><b>리프팅</b><span class="ab-meta">평타 · 피해 {{d('liftG')}} · {{p('liftP')}}% 0개 AURA −{{t('liftLow')}} · {{100 - p('liftP')}}% 5개 AURA +{{t('liftHigh')}}</span></div><p>하나도 못 띄우면 AURA가 깎이고, 다섯 개를 띄우면 올라요.</p></li>
           <li><div class="ab-head"><b>삑사리 패스</b><span class="ab-meta">능력1 · 주력 {{c('passG')}} · 피해 {{d('passG')}} · {{t('minCd')}}턴 쉼</span></div><p>엉뚱하게 찬 공이 튕겨서 맞아요.</p></li>
           <li><div class="ab-head"><b>「어어?」 드리블</b><span class="ab-meta">능력2 · 주력 {{c('dribG')}} · 피해 {{d('dribG')}} · {{p('dribGBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>공에 걸려 상대에게 넘어져요.</p></li>
           <li><div class="ab-head"><b>소녀 슛</b><span class="ab-meta">능력3 · 주력 {{c('shootG')}} · 피해 {{d('shootG')}} · {{t('shootGCd')}}턴 쉼</span></div><p>힘없이 데굴데굴 굴러가는 슛이에요.</p></li>
@@ -257,7 +257,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
       </article>
       <article class="fighter-card" id="card-hyungjin" aria-labelledby="codexName-hyungjin">
         <p class="eyebrow">공부</p>
-        <h3 id="codexName-hyungjin">형진</h3>
+        <h3 id="codexName-hyungjin">앤드류</h3>
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>공부</b><span class="ab-meta">{{t('studyStart')}}단계에서 시작 · 기술마다 +{{r('studySkill')}} · 최대 {{t('studyMax')}} · 단계마다 공격력 +{{round(TUNE.studyAtk * 10000) / 100}}% · 방어력 +{{round(TUNE.studyDef * 10000) / 100}}%</span></div><p>기술을 쓸수록 강해져요. 처음엔 약해도 뒤로 갈수록 무서워져요.</p></li>
@@ -275,7 +275,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h3 id="codexName-hochang">호창</h3>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>블록슛</b><span class="ab-meta">{{p('swatP')}}% · 피해 −{{p('swatCut')}}%</span></div><p>한 명을 노린 공격을 쳐내요. 한길의 공격·영역을 펼친 쪽의 공격·미세한 틈새<span class="ur">·빛과 사진</span>은 {{p('photoSwat')}}% 확률로만 쳐내요.</p></li>
+          <li><div class="ab-head"><b>블록슛</b><span class="ab-meta">{{p('swatP')}}% · 피해 −{{p('swatCut')}}%</span></div><p>한 명을 노린 공격을 쳐내요. 한길의 공격·영역을 펼친 쪽의 공격·미세한 틈새는 못 쳐내요.<span class="ur"> 빛과 사진은 절반만 쳐내고, 덩어리의 물기는 못 쳐내요.</span></p></li>
           <li><div class="ab-head"><b>속공</b><span class="ab-meta">드리블 돌파가 맞으면 주력 +{{t('hochangFast')}}</span></div><p>드리블로 주력을 모아 덩크를 꽂아요.</p></li>
         </ul>
         <h4>능력</h4>
@@ -386,7 +386,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
       <h3>공통 규칙</h3>
       <ul class="abil">
         <li><div class="ab-head"><b>대진</b><span class="ab-meta">팀당 1~3명 · 선공 첫 공격 −{{p('firstCut')}}% · 후공 주력 +{{t('secondCe')}}</span></div><p>두 팀이 번갈아 한 명씩 행동하고, 한 팀이 모두 쓰러지면 끝나요. 너무 길어지면 남은 체력으로 판정해요.</p><ul class="sub"><li>광역기와 영역은 여러 명을 맞히면 한 명당 피해가 줄어요(2명 {{round(TUNE.aoeSplit[1] * 100)}}%, 3명 {{round(TUNE.aoeSplit[2] * 100)}}%).</li><li>3명 팀에 특급이 한 명뿐이면, 그 특급은 두 차례에 한 번 나와요.</li></ul></li>
-        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>특급 한길·홍림·야동, 1급 예성·대도, 2급 제웅, 3급 조바오·자홈·호창<span class="ur">·형진</span>, 4급 익배·코윤·규언·재원·은우<span class="ur">·채호·주환·홍찬·동연·관현·중민</span>. 특급이 아니면 칸마다 최대 피해가 있어요(공격력 증가·크리티컬은 빼고).</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul></li>
+        <li><div class="ab-head"><b>등급</b><span class="ab-meta">특급 · 1급 · 2급 · 3급 · 4급</span></div><p>{{grades()}}. 특급이 아니면 칸마다 최대 피해가 있어요(공격력 증가·크리티컬은 빼고).</p><ul class="sub"><li>1급: 평타 {{cap(1, 0)}} · 능력 {{cap(1, 1)}}/{{cap(1, 2)}}/{{cap(1, 3)}}/{{cap(1, 4)}}</li><li>2급: 평타 {{cap(2, 0)}} · 능력 {{cap(2, 1)}}/{{cap(2, 2)}}/{{cap(2, 3)}}/{{cap(2, 4)}}</li><li>3급: 평타 {{cap(3, 0)}} · 능력 {{cap(3, 1)}}/{{cap(3, 2)}}/{{cap(3, 3)}}/{{cap(3, 4)}}</li><li>4급: 평타 {{cap(4, 0)}} · 능력 {{cap(4, 1)}}/{{cap(4, 2)}}/{{cap(4, 3)}}/{{cap(4, 4)}}</li></ul></li>
         <li><div class="ab-head"><b>체력 · 주력</b><span class="ab-meta">체력 특급 {{ch('gojo', 'hp')}} · 1급 {{ch('kashimo', 'hp')}} · 나머지 {{ch('megumi', 'hp')}} · 행동마다 주력 +{{t('regen')}} ({{t('lateAt')}}턴부터 +{{t('lateRegen')}})</span></div><p>기술은 주력을 써요. 기본 공격은 공짜예요. 시작(최대) 주력: 한길 {{ch('gojo', 'ceStart')}}({{ch('gojo', 'ceMax')}}), 홍림 {{ch('yuta', 'ceStart')}}({{ch('yuta', 'ceMax')}}), 야동 {{ch('nanami', 'ceStart')}}({{ch('nanami', 'ceMax')}}), 예성 {{ch('kashimo', 'ceStart')}}({{ch('kashimo', 'ceMax')}}), 제웅 {{ch('nobara', 'ceStart')}}({{ch('nobara', 'ceMax')}}), 나머지 {{ch('koyun', 'ceStart')}}({{ch('koyun', 'ceMax')}}). 대도는 주력이 없어요.</p></li>
         <li><div class="ab-head"><b>회복</b><span class="ab-meta">반전술식 주력 {{RCT_COST}} · 자연회복 {{r('restHeal')}} · 쉬고 나면 {{t('restCd')}}턴 못 쉼</span></div><p><b>반전술식</b>은 한 판에 정해진 횟수만큼 크게 회복해요. <b>자연회복</b>은 누구나: 한 턴 쉬면 다음 턴에 회복해요(반전술식을 다 쓴 뒤, 체력 90% 아래일 때만). 젖어 있으면 어떤 회복도 못 해요.</p></li>
         <li><div class="ab-head"><b>공격력 · 방어력</b><span class="ab-meta">±N% · 방어력 최대 {{p('defCap')}}%</span></div><p>공격력 +N%면 주는 피해가 N% 늘고, 방어력 +N%면 받는 피해가 N% 줄어요. 0%가 아니면 캐릭터 이름 아래에 나와요.</p></li>
@@ -406,7 +406,12 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
     d: mv => (MOVES[mv].min === MOVES[mv].max ? String(MOVES[mv].min) : MOVES[mv].min + '–' + MOVES[mv].max), c: mv => MOVES[mv].cost, six: n => costOf({ id: 'gojo', sixEyes: true }, n),
     t: k => num(TUNE[k]), p: k => Math.round(TUNE[k] * 1000) / 10, r: k => TUNE[k][0] + '–' + TUNE[k][1],
     dr: k => r5(Math.round(TUNE[k][0] * TUNE.domDmgK)) + '–' + r5(Math.round(TUNE[k][1] * TUNE.domDmgK)), // (V77) a domain's hits, with its +N% (domDmgK) // p: a whole percent, or one decimal (공부 1.5%)
-    ch: (i, k) => CHAR[i][k], sk: (k, f) => SHIKI[k][f], round: Math.round, cap: (g, i) => SLOT_CAP[g][i]
+    ch: (i, k) => CHAR[i][k], sk: (k, f) => SHIKI[k][f], round: Math.round,
+    // (V7) who is in which grade, strongest first, from the engine (the unreleased only in 관리자 모드)
+    grades: () => ['특급', '1급', '2급', '3급', '4급'].map((g, i) => {
+      const L = IDS.filter(id => GRADE_N[id] === i), out = L.filter(id => !UNRELEASED.includes(id)), un = L.filter(id => UNRELEASED.includes(id));
+      return g + ' ' + out.map(id => FX[id].name).join('·') + (un.length ? '<span class="ur">·' + un.map(id => FX[id].name).join('·') + '</span>' : '');
+    }).join(', '), cap: (g, i) => SLOT_CAP[g][i]
   };
   const keys = Object.keys(H), vals = keys.map(k => H[k]);
   const html = CODEX_T.replace(/\{\{(.*?)\}\}/g, (_, e) => String(new Function(...keys, 'return ' + e)(...vals)));

@@ -30,7 +30,6 @@ function saveScene() {
   list.unshift({ t: Date.now(), v: GAME_VER, L: battle.L, o: battle.opts, seed: battle.seed, w: end.w, turns: end.turns, fin: end.fin, by: end.by, p: battle.ctl && battle.ctl.picks.length ? battle.ctl.picks.slice() : (mode.picks || undefined), pvp: battle.pvp || mode.pvp || undefined, kind: mode.kind === 'replay' ? mode.from || 'replay' : mode.kind, title: mode.kind === 'replay' ? mode.fromTitle : mode.title, env: mode.env });
   store.set('scenes', list.slice(0, 60));
   $('bSave').textContent = '저장했어요'; $('bSave').disabled = true;
-  featToast(checkCounters());
 }
 function saveItem(x, o) {
   const li = el('li', 'sv');
@@ -58,12 +57,14 @@ function renderSaves() {
 /* ---------- analysis ---------- */
 let matrix = PRE ? PRE.m : null, matrixNote = PRE ? '1:1 각 ' + PRE.n.toLocaleString() + '판 기준이에요.' : '';
 const avgOf = (M, id) => { if (!M[id]) return 0; const o = PLAY().filter(x => x !== id && M[id][x] !== undefined); return o.reduce((s, x) => s + M[id][x], 0) / Math.max(1, o.length); }; // (V77) against who can be picked
+// (V7, the user) the 도감's tabs, every picker and the 종합 순위 read in one order: strongest first, by the average 1:1 win rate against whoever can be picked
+const strongOrder = () => { const P = PLAY(); if (!matrix) return P; const v = {}; for (const id of P) v[id] = avgOf(matrix, id); return P.sort((a, b) => v[b] - v[a]); };
 function heat(v) { const d = Math.abs(v - 50) / 50, a = (0.1 + d * 0.6).toFixed(2); return v >= 50 ? 'rgba(46,204,120,' + a + ')' : 'rgba(255,72,96,' + a + ')'; }
 function renderRate() {
   $('rateNote').textContent = matrixNote;
   const rk = $('rateRank'); rk.textContent = '';
   if (!matrix) return;
-  const order = PLAY().filter(id => matrix[id]).sort((a, b) => avgOf(matrix, b) - avgOf(matrix, a));
+  const order = strongOrder().filter(id => matrix[id]);
   for (const id of order) {
     const v = avgOf(matrix, id), li = el('li');
     li.style.setProperty('--fc', FX[id].col);
@@ -91,7 +92,7 @@ function renderRate() {
 }
 let rateJob = 0;
 $('rateRun').addEventListener('click', () => {
-  const job = ++rateJob, N = 300, pairs = [];
+  const job = ++rateJob, N = LITE ? 100 : 300, pairs = [];
   const R = PLAY();
   for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) pairs.push([R[i], R[j]]);
   const M = {}; for (const id of R) M[id] = {};
@@ -138,7 +139,7 @@ $('recClear').addEventListener('click', () => { store.set('history', []); render
 const cmp = { a: 'gojo', b: 'yuta' };
 function cmpPicker(box, key) {
   box.textContent = '';
-  for (const id of PLAY()) {
+  for (const id of strongOrder()) {
     const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(cmp[key] === id)); b.setAttribute('aria-label', names[id]);
     b.append(avatar(id));
     b.addEventListener('click', () => { const o = key === 'a' ? 'b' : 'a'; if (cmp[o] === id) cmp[o] = cmp[key]; cmp[key] = id; renderCmp(); hideCast(); pairScene(cmp.a, cmp.b); });

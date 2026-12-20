@@ -5,65 +5,9 @@ const YD = 0xff7aa8;
 function sparkle(f, n) {
   emit(ADD, { at: f.chestPos(), n: n || 20, speed: [0.5, 2.2], color: [YD, 0xffffff, 0xffe27a], size: [0.05, 0.12], life: [0.4, 0.8], drag: 2, spread: 0.4 });
 }
-// 여장하기: a spin, the dress is on, a wink — the target forgets to guard and he goes for the weak spot
-async function doRatio(A, D, e) {
-  callout('女装', '여장하기', '#ff7aa8', true);
-  A.hold = true; A.face = D.pos;
-  rangedCam(A, D);
-  const was = !!A.makeoverOn;
-  await tween(260, p => { A.yaw += 0.45; }, EASE.lin);
-  A.setMakeover(true); sparkle(A, 30); snd('heal');
-  A.to(P.kissBlow, 160);
-  sayBubble(() => A.headPos(), '어때?', 0.42, 800);
-  if (!e.blocked && !e.evaded) { D.jit = 0.2; heartMeshPop(D.headPos().add(new V3(0, 0.4, 0))); }
-  await wait(420);
-  await approach(A, D, 1.05, 200);
-  A.to(P.windR, 90); await wait(90);
-  A.to(P.palm, 70); snd('whoosh'); await wait(60);
-  if (e.weak && !e.blocked && !e.evaded) { slash(D.chestPos(), YD, 1.1, 360, 0); sparks(D.chestPos(), YD, 40, 1.4); }
-  await landHit(A, D, e, { melee: true, color: YD, kd: e.weak ? 1.6 : 0.8, lift: e.weak ? 0.4 : 0 });
-  await wait(200); camFree(4.5);
-  if (!was) A.setMakeover(false);
-  await hopBack(A, D, 4.6, 360);
-}
 function heartMeshPop(at) {
   const h = heartMesh(0.3); h.position.copy(at);
   addFx(h, 800, p => { h.position.y += 0.006; h.lookAt(camera.position); h.scale.setScalar(0.3 * (p < 0.2 ? EASE.back(p / 0.2) : 1 - (p - 0.2) * 0.9)); });
-}
-// 손키스: a kiss on his fingertips, blown — a heart flies over and lands through every guard
-async function doRope(A, D, e) {
-  callout('投吻', '손키스', '#ff7aa8', true);
-  A.face = D.pos; A.to(P.lipstick, 120);
-  await wait(160);
-  rangedCam(A, D, 5);
-  A.to(P.kissBlow, 90); snd('whoosh');
-  const h = heartMesh(0.28), to = D.chestPos();
-  addFx(h, 400, () => { h.lookAt(camera.position); });
-  await throwMesh(h, A.headPos(), to, 280, 0.4, 0);
-  h.visible = false;
-  ring(to, YD, 0.1, 1.2, 300, dirFrom(D, A)); sparks(to, YD, 16, 0.8);
-  await landHit(A, D, e, { color: YD, kd: 0.4 });
-  if (e.left !== undefined && !e.broke) tag(A, '남은 손키스 ' + e.left, '#ff7aa8', 52);
-  await wait(200); go(A.stance(260));
-}
-// 풀메이크업 변신 (engine: overtime): powder in a cloud, sparkles, and out he steps in the wig and the dress
-async function doOvertime(e) {
-  const A = F[e.a];
-  if (!A || !A.on) { hud(e); return; }
-  A.hold = true; hudTurn(e.a);
-  const fw = A.forward();
-  shotFit(A.chestPos(), fw.clone().multiplyScalar(0.9).addScaledVector(sideOf(fw), 0.5), 0.06, [A.pos], { k: 4, fov: 44, min: 2.4 });
-  A.to(P.lipstick, 220);
-  sayBubble(() => A.headPos(), '화장 좀 고칠게', 0.44, 900); snd('charge', 0.6);
-  for (let i = 0; i < 6; i++) { emit(DUST, { at: A.chestPos(), n: 10, speed: [0.5, 2], color: [0xffe6ee, 0xffffff, 0xffc8d8], size: [0.3, 0.6], life: [0.5, 0.9], drag: 1.5, grav: -0.5, kind: 1 }); await wait(80); }
-  A.setMakeover(true);
-  A.to(P.kissBlow, 200); A.flash(YD, 0.8); snd('heal');
-  callout('化粧', '풀메이크업 변신', '#ff7aa8');
-  ring(new V3(A.pos.x, 0.05, A.pos.z), YD, 0.3, 2.8, 700); sparkle(A, 50);
-  for (let i = 0; i < 5; i++) heartMeshPop(A.headPos().add(new V3(rnd(-0.6, 0.6), rnd(0.2, 0.7), rnd(-0.3, 0.3))));
-  tag(A, '주는 피해 ×' + TUNE.overtimeDmg + ' · 주력 회복 +' + TUNE.overtimeRegen, '#ffd0e0', 30);
-  hud(e);
-  await wait(800); A.hold = false; go(A.stance(300)); camFree();
 }
 
 /* ---------- (V66) 야동: wants to be a woman — the dress turns her, stage by stage, into a 여장괴물 ---------- */

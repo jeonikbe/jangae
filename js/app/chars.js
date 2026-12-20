@@ -18,8 +18,6 @@ const LOCK_HINT = {
   hyungjin: '싸우는 동안에도 뭔가를 익혀요. 오래 끌수록 위험해요.',
 };
 const lockedIds = () => IDS.filter(LOCKED);
-// (V5.4) the codex's tabs follow the 종합 순위: the average 1:1 win rate against whoever can be picked (avgOf, records.js)
-const dexOrder = () => { const P = PLAY(); return matrix ? P.slice().sort((a, b) => avgOf(matrix, b) - avgOf(matrix, a) || P.indexOf(a) - P.indexOf(b)) : P; };
 function renderModelCtl() {
   const box = $('mCtl'); box.textContent = '';
   if (chSel === 'rules' || chSel === 'locked') return;
@@ -47,7 +45,7 @@ function renderModelCtl() {
 function applyModelPose() {
   const f = F[chSel]; if (!f || !f.on) return;
   f.aura = null; f.expr('normal', 1);
-  amberLook(F.kashimo, chSel === 'kashimo' && chPose === 'show'); // 기술 자세 shows 환수호박
+  if (CAST.includes('kashimo')) amberLook(F.kashimo, chSel === 'kashimo' && chPose === 'show'); // 기술 자세 shows 환수호박
   if (chSel === 'nanami' && F.nanami.dressLvl !== (chPose === 'show' ? TUNE.dressMax : 0)) {
     // (V66) 기술 자세 shows the full 여장괴물: the dress, the horns and the bigger body, so the camera steps back to fit her
     F.nanami.setDress(chPose === 'show' ? TUNE.dressMax : 0, true);
@@ -61,8 +59,8 @@ function applyModelPose() {
 function renderChars() {
   const tabs = $('chTabs'); tabs.textContent = '';
   const locked = lockedIds();
-  if (chSel !== 'rules' && (chSel === 'locked' ? !locked.length : !IDS.includes(chSel) || LOCKED(chSel))) chSel = dexOrder()[0];
-  for (const id of dexOrder().concat(locked.length ? ['locked'] : [], ['rules'])) {
+  if (chSel !== 'rules' && (chSel === 'locked' ? !locked.length : !IDS.includes(chSel) || LOCKED(chSel))) chSel = strongOrder()[0];
+  for (const id of strongOrder().concat(locked.length ? ['locked'] : [], ['rules'])) {
     const b = el('button', 'ct' + (id === 'rules' || id === 'locked' ? ' rule' : '')); b.type = 'button'; b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(chSel === id));
     if (id === 'rules') { const a = el('span', 'av rule', '규'); b.append(a, el('span', '', '공통 규칙')); }

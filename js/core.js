@@ -6,20 +6,17 @@
    word list (IDS, FX, names, describe, …).
    ============================================================ */
 const $ = id => document.getElementById(id);
-// every fighter list (1:1 roster, AI 매칭, 캐릭터 소개 tabs, the menu line-up) reads strongest first:
-// the average 1:1 win rate in the balance data, so the order follows the balance by itself
+// the roster's own order, strongest first by the balance data (the lists on the screens: strongOrder, app/records.js)
 {
   const avg = id => { const v = Object.values((PRE.m && PRE.m[id]) || {}); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : 0; };
   // (V89) the unreleased come after the released, the higher grade first (then the stronger)
   const un = id => (UNRELEASED.includes(id) ? 1 : 0), gr = id => (un(id) ? GRADE_N[id] : 0);
   IDS.sort((a, b) => un(a) - un(b) || gr(a) - gr(b) || avg(b) - avg(a) || CHAR_IDS.indexOf(a) - CHAR_IDS.indexOf(b));
-  // (V66) 하율 (67급) always comes last on the character lists, strongest as he is
 }
-// 등급 (labels; V77): 특급 한길·홍림·야동, 1급 대도·예성, 2급 제웅, 3급 조바오·자홈·호창·형진, 4급 익배·코윤·채호·주환·홍찬·동연·규언·재원 (V6)
+// 등급 (labels; V77): 특급 한길·홍림·야동, 1급 대도·예성, 2급 제웅, 3급 조바오·자홈·호창·앤드류, 4급 익배·코윤·채호·주환·홍찬·동연·규언·재원 (V6)
 // (each grade's average 1:1 win rate sits in its own band — check after a balance change)
-const GRADE_OF = Object.assign({}, GRADE_N, { sukuna: -1 }); // (V77; V6: the engine's own grades, so a grade change can't miss the badges again)
 const GRADE_NAME = {}, GRADE_SEAL = {};
-for (const id of IDS) { const g = GRADE_OF[id] === undefined ? 4 : GRADE_OF[id]; GRADE_NAME[id] = g < 0 ? '67급' : g ? g + '급' : '특급'; GRADE_SEAL[id] = g < 0 ? '67' : ['특', '1', '2', '3', '4'][g]; } // (V79) no kanji
+for (const id of IDS) { const g = GRADE_N[id]; GRADE_NAME[id] = g ? g + '급' : '특급'; GRADE_SEAL[id] = g ? String(g) : '특'; } // (V79) no kanji
 // the game runs a little slower than its timings say (at 1×); the speed button multiplies on top
 const PACE = 0.816; // (V77) 0.8× the old pace (0.85): 0.68; (V5.7) 1.2× that (the user)
 const V3 = THREE.Vector3;
@@ -46,15 +43,15 @@ const REDUCE_OS = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: r
 // 최적화 모드 takes the reduced-motion path too: no fidgets, joint springs, cheers, hit-stop, impacts, shakes, trails or confetti
 let REDUCE = REDUCE_OS || LITE;
 // short names for tight spots (the HUD, the caption chip)
-const SHORT = { gojo: '한길', sukuna: '하율', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', megumi: '익배', panda: '조바오', kashimo: '예성', geto: '동연', jogo: '주환',
-  hyungjin: '형진', hochang: '호창', hongchan: '홍찬', chaeho: '채호', koyun: '코윤', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', gwanhyun: '관현', jungmin: '중민' };
-const shortOf = id => (names[id] && names[id] !== FX[id].name ? names[id].split(' ').pop() : SHORT[id] || id);
+const SHORT = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', megumi: '익배', panda: '조바오', kashimo: '예성', geto: '동연', jogo: '주환',
+  hyungjin: '앤드류', hochang: '호창', hongchan: '홍찬', chaeho: '채호', koyun: '코윤', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', gwanhyun: '관현', jungmin: '중민' };
+const shortOf = id => (names[id] && names[id] !== FX[id].name ? names[id].split(' ').pop() : SHORT[id] || '삭제된 캐릭터'); // (V7) an old record may hold a fighter no longer in the game
 const CSSC = {}, HEX = {};
 for (const id of IDS) { CSSC[id] = FX[id].col; HEX[id] = parseInt(FX[id].col.slice(1), 16); }
 CSSC.rika = '#ff5ce0'; HEX.rika = 0xff5ce0; CSSC.maho = '#c49bff'; HEX.maho = 0xc49bff; // 최홍림 (V77: was 대하율)
 const FXC = id => (HEX[id] !== undefined ? HEX[id] : 0xffffff);
 const DOMAIN = { gojo: 'void', yuta: 'swords', megumi: 'garden', nanami: 'toilet', nobara: 'hell', koyun: 'social' }; // (V66: these five; V5.7 코윤 too)
-const DOMAIN_COL = { void: 0xc9ccd4, shrine: 0x8fa31e, swords: 0xc49bff, garden: 0x19d8c4, volcano: 0xffc06a, court: 0xff9d3a, toilet: 0xf2d43a, hell: 0xff3b2e, social: 0xe0303a };
+const DOMAIN_COL = { void: 0xc9ccd4, swords: 0xc49bff, garden: 0x19d8c4, toilet: 0xf2d43a, hell: 0xff3b2e, social: 0xe0303a };
 
 /* ---------- renderer ---------- */
 const canvas = $('stage');
@@ -249,6 +246,7 @@ function abortAll() {
 }
 function hitstop(ms) { if (!REDUCE) clock.stopUntil = Math.max(clock.stopUntil, clock.real + ms / 1000 / Math.max(1, clock.speed * 0.7)); }
 function slowmo(k, ms) { clock.slow = k; clock.slowUntil = clock.real + ms / 1000 / Math.max(1, clock.speed); }
+let spdShown = 0;
 function stepTime(rdt) {
   clock.real += rdt;
   if (clock.real > clock.slowUntil) clock.slow = 1;
@@ -266,7 +264,8 @@ function stepTime(rdt) {
   for (let i = 0; i < timers.length; i++) {
     if (timers[i].at <= clock.t) { const x = timers[i]; timers.splice(i, 1); i--; x.res(); }
   }
-  document.documentElement.style.setProperty('--spd', String(clamp(clock.speed * clock.slow, 0.3, 3)));
+  const spd = clamp(clock.speed * clock.slow, 0.3, 3); // (V7) written only when it changes, not every frame: the whole page's style hangs on it
+  if (spd !== spdShown) { spdShown = spd; document.documentElement.style.setProperty('--spd', String(spd)); }
   return dt;
 }
 

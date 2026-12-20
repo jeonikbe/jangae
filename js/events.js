@@ -34,62 +34,6 @@ async function doStun(e) {
   await wait(650);
   A.dazed = false; go(A.stance(260));
 }
-async function doEvolve(e) {
-  const A = F[e.a];
-  if (A.arms2 && e.lvl >= FOUR_AT && !A.four) return doFourArms(e);
-  A.hold = true; A.to(P.crouchPower, 220); await wait(220);
-  A.to(P.roar, 160); A.expr('shout', 800); snd('heavy');
-  ring(new V3(A.pos.x, 0.05, A.pos.z), 0x8fa31e, 0.3, 3.4, 650); shock(A.chestPos(), 0x8fa31e, 2.2, 500);
-  emit(ADD, { at: A.pos.clone().add(new V3(0, 0.6, 0)), n: 90, speed: [1, 5], dir: new V3(0, 1, 0), cone: 0.9, color: [0x8fa31e, 0xc8d860, 0x4d5a0a], size: [0.1, 0.26], life: [0.5, 1.0], drag: 1.5, grav: -1, kind: 2 });
-  camShake(0.4); stink(A.chestPos(), 30, 1.2, 0.4); flies(A.headPos().add(new V3(0, 0.3, 0)), 6, 1400);
-  callout('熟成', '숙성 ' + e.lvl + '단계', CSSC.sukuna, true);
-  if (e.heal) num(A.chestPos(), '+' + e.heal, 'heal');
-  if (e.world && e.lvl === TUNE.evoWorldAt) tag(A, '「한 달 안 씻은 몸」 해방', '#d4e27a', 30);
-  hud(e);
-  await wait(560); go(A.stance(300)); A.hold = false;
-}
-// 숙성 4단계: the smell is too much for one pair of arms — a second pair of arms, and he grows
-async function doFourArms(e) {
-  const A = F[e.a], fw = A.forward(), sd = sideOf(fw);
-  A.hold = true; letterbox(true); hudTurn(e.a);
-  sgAura(A, [0x8fa31e, 0x4d5a0a, 0x2a3008], 120);
-  // 1. something is coming up from inside: a low shot, the floor cracking, red pouring off him
-  shotFit(A.chestPos(), fw.clone().multiplyScalar(0.9).addScaledVector(sd, 0.5), -0.05, [A.pos], { k: 4, fov: 46, min: 2.6 });
-  A.to(P.crouchPower, 260); A.expr('shout', 2600); snd('charge', 1.2);
-  impact({ vig: 0.7, ms: 2200, hold: 0.6 });
-  liftRocks(A.pos, 14, 2.6, 2000);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + rnd(-0.2, 0.2), r = rnd(1.6, 2.8); groundCut(A.pos, new V3(A.pos.x + Math.cos(a) * r, 0, A.pos.z + Math.sin(a) * r), 0x8fa31e, 0.1, 2200); }
-  for (let i = 0; i < 6; i++) {
-    emit(ADD, { at: A.pos.clone().add(new V3(0, 0.6, 0)), n: 40, speed: [1, 4], dir: new V3(0, 1, 0), cone: 0.8, color: [0x8fa31e, 0x4d5a0a, 0xc8d860], size: [0.1, 0.24], life: [0.4, 0.8], drag: 1.5, grav: -1, kind: 2 });
-    A.jit = 0.5; camShake(0.15 + i * 0.07); snd('heavy');
-    await wait(120);
-  }
-  // 2. the arms tear out and the body swells
-  A.setFour(true);
-  for (const g of A.arms2) {
-    const p = g.getWorldPosition(new V3());
-    emit(ADD, { at: p, n: 60, speed: [2, 6], color: [0x8fa31e, 0x4d5a0a, 0x3a4010], size: [0.06, 0.18], life: [0.3, 0.7], drag: 2.5, grav: 3 });
-    ring(p, 0x8fa31e, 0.1, 1.2, 380, sideOf(fw).multiplyScalar(g === A.arms2[0] ? 1 : -1));
-  }
-  stink(A.chestPos(), 60, 2, 0.6); flies(A.headPos().add(new V3(0, 0.4, 0)), 10, 2200);
-  A.to(P.roar, 180); snd('boom'); snd('domain');
-  hitstop(120); screenFlash('r');
-  impact({ at: A.chestPos(), blur: 0.9, chroma: 0.04, ms: 800 });
-  shock(A.chestPos(), 0x8fa31e, 3.2, 600); shock(A.chestPos(), 0x4d5a0a, 5, 900);
-  ring(new V3(A.pos.x, 0.05, A.pos.z), 0x8fa31e, 0.4, 5, 800);
-  pillar(A.pos, 0x8fa31e, 14, 1.8, 1000);
-  debris(A.pos, 18, 1.6); dust(A.pos, 24, 2.2); camShake(1.2); lightPulse(A.chestPos(), 0x8fa31e, 8, 900);
-  callout('熟成', '숙성 ' + e.lvl + '단계', CSSC.sukuna);
-  if (e.heal) num(A.chestPos(), '+' + e.heal, 'heal');
-  await wait(500);
-  // 3. a slow turn round the new body
-  const c0 = A.pos.clone().setY(1.3 * FOUR_SIZE), a0 = Math.atan2(cam.pos.x - c0.x, cam.pos.z - c0.z);
-  await sweepCam(c0, 4.4, 0.4, a0, a0 + 1.2, 1200, 48);
-  tag(A, '팔이 넷 · 몸이 커졌다', '#d4e27a', 30);
-  if (e.world && e.lvl === TUNE.evoWorldAt) tag(A, '「한 달 안 씻은 몸」 해방', '#d4e27a', 56);
-  hud(e);
-  await wait(300); letterbox(false); unAmp(A); go(A.stance(300)); A.hold = false; camFree();
-}
 // a domain spreads out from its owner and swallows the world
 function domainSphere(at, color, life, size, alpha) {
   const m = new THREE.Mesh(SPH, new THREE.ShaderMaterial({
@@ -102,7 +46,7 @@ function domainSphere(at, color, life, size, alpha) {
   const a0 = alpha || 1;
   addFx(m, life || 1100, p => { m.scale.setScalar(0.3 + EASE.in2(p) * (size || 60)); m.material.uniforms.a.value = a0 * (1 - p * 0.85); });
 }
-const DOMAIN_NAME = { void: ['鐵砧獄', '「모루 지옥」'], shrine: ['塵芥場', '「쓰레기장」'], swords: ['小人國', '「소인국」'], garden: ['徹夜', '「밤샘 피시방」'], volcano: ['筋肉道場', '「헬스장」'], court: ['籠球場', '「농구 코트」'],
+const DOMAIN_NAME = { void: ['鐵砧獄', '「모루 지옥」'], swords: ['小人國', '「소인국」'], garden: ['徹夜', '「밤샘 피시방」'],
   toilet: ['放尿', '「오줌받아라」'], hell: ['顴骨地獄', '「광대지옥」'] , social: ['社會主義', '「사회주의」'] };
 // (V65) the burst: a shell of the owner's colour tears out of his chest, a dark lens of bent space right behind it, rings run
 // out along the floor, a column of light, rubble thrown off — and the world turns into the domain
@@ -117,7 +61,6 @@ function openDomainWorld(A, kind) {
   debris(A.pos, 14, 1.3); dust(A.pos, 30, 2.2);
   lightPulse(at, col, 3.2, 900);
   impact({ at, blur: 0.6, chroma: 0.04, inv: kind === 'void' ? 0.8 : 0, vig: 0.9, ms: 1000 });
-  if (kind === 'shrine') placeShrine(A, nearestFoe(A.id));
   setEnv(kind, 900);
 }
 // the light drains out of the world while the owner gathers himself (setEnv takes the light on from wherever it is)
@@ -170,7 +113,6 @@ async function doDomain(e) {
 }
 // 한길, 하율, 주환 and 익배 open their domains with more weight: anvils slam down round him / the smell comes off him / he flexes / "오늘 밤샘"
 const SG_DOMAIN = {
-  hochang: courtOpen, // moves/hochang.js
   // (V66) 야동: a curtsy in the dress, a giggle — and the smell of a public restroom; 제웅: the cheekbones swell to points
   async nanami(A) {
     A.to(P.kissBlow, 200); sayBubble(() => A.headPos(), '오줌받아라~', 0.46, 1200); snd('tick');
@@ -190,25 +132,12 @@ const SG_DOMAIN = {
     impact({ at: A.chestPos(), blur: 0.4, chroma: 0.02, ms: 600 }); camShake(0.7); snd('boom');
     await wait(300);
   },
-  async jogo(A) {
-    A.to(P.flex, 200); sweat(A.headPos(), 30, 1.4);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, db = dumbbellMesh(1.4); const p0 = A.pos.clone().add(new V3(Math.cos(a) * 2.4, 0.3, Math.sin(a) * 2.4)); db.position.copy(p0); db.rotation.y = -a; addFx(db, 1000, p => { db.position.y = 0.3 + Math.sin(p * Math.PI) * 1.4; db.rotation.x += 0.1; }); }
-    ring(new V3(A.pos.x, 0.05, A.pos.z), 0xff6a1f, 0.4, 5, 800);
-    impact({ at: A.chestPos(), blur: 0.4, vig: 0.7, chroma: 0.03, ms: 700 }); camShake(0.7); snd('heavy'); snd('boom');
-    await wait(260);
-  },
   async megumi(A) {
     A.setProp('phone'); A.to(P.phone, 200);
     sayBubble(() => A.headPos(), '오늘 밤샘 ㄱㄱ', 0.5, 1300); snd('tick');
     ring(new V3(A.pos.x, 0.05, A.pos.z), 0x9be8ee, 0.4, 5, 800);
     await wait(700);
     A.setProp(null); A.to(P.summon, 200);
-  },
-  async sukuna(A) {
-    stink(A.chestPos(), 60, 2, 0.6); flies(A.headPos().add(new V3(0, 0.3, 0)), 12, 2000);
-    ring(new V3(A.pos.x, 0.05, A.pos.z), 0x8fa31e, 0.4, 5, 800);
-    impact({ at: A.chestPos(), vig: 0.8, chroma: 0.03, ms: 700 }); camShake(0.7); snd('boom');
-    await wait(260);
   }
 };
 // (V66) 광대지옥: a giant pointy cheekbone juts out of the floor and sinks back
@@ -335,41 +264,19 @@ async function doVoid(e) {
   await splashFx(e);
   camFree(); hud(e);
 }
-// 쓰레기장 · 소인국 · 밤샘 피시방 · 헬스장: a flurry on every enemy
+// 소인국 · 밤샘 피시방 · 오줌받아라 · 광대지옥 · 사회주의: a flurry on every enemy
 async function doDomainHits(e) {
   const A = F[e.a], kind = e.t;
   if (envName !== kind) setEnv(kind, 400); // (V66) the second blow of a clash plays in its own world
   ignoredTags(e);
   for (const h of e.hits || []) {
     const D = hitBody(h); if (!D) continue;
-    domainShot(D, A, kind === 'shrine' ? -0.5 : 0.4);
+    domainShot(D, A, 0.4);
     const held = D.hold; D.hold = true; D.noWalk = true;
     const list = h.hits || [h.dmg];
     for (const x of list) {
       const at = D.chestPos();
-      if (kind === 'shrine') {
-        // 쓰레기장: garbage rains on them — bags, cans, boxes — and the smell comes with it
-        const junk = Math.random() < 0.4 ? blockMesh('wood', 0.35) : outlined(SPH, gagMat(Math.random() < 0.5 ? 0x1c1c22 : 0x3a5a2a), 1.08);
-        if (!junk.isGroup) junk.scale.set(0.3, 0.26, 0.3);
-        const top = at.clone().add(new V3(rnd(-0.6, 0.6), 5, rnd(-0.6, 0.6)));
-        await throwMesh(junk, top, at.clone().add(new V3(rnd(-0.2, 0.2), 0, 0)), 200, 0, 12);
-        junk.visible = false;
-        stink(at, 10, 0.9, 0.3); emit(DUST, { at, n: 8, speed: [1, 3], color: [0x3a3a30, 0x6a6a50, 0x8a7a50], size: [0.08, 0.16], life: [0.3, 0.6], grav: 6, kind: 1 });
-        impact({ at, blur: 0.2, chroma: 0.016, ms: 220 });
-        snd('heavy'); D.flash(0xc8d860, 0.8);
-      } else if (kind === 'volcano') {
-        // 헬스장: dumbbells and plates fly in from every side
-        const db = Math.random() < 0.5 ? dumbbellMesh(1.3) : barbellMesh(0.18);
-        const from = D.pos.clone().add(new V3(rnd(-4, 4), rnd(1.5, 3.5), rnd(-4, 4)));
-        await throwMesh(db, from, at.clone(), 200, 0.4, 14);
-        db.visible = false;
-        shock(at, 0xffc06a, 0.9, 240); sparks(at, 0xffffff, 10, 0.8);
-        snd('heavy'); D.flash(0xffa060, 0.8);
-        impact({ at, blur: 0.25, chroma: 0.016, ms: 220 });
-      } else if (kind === 'court') {
-        // 농구 코트: balls fly in from the hoops all round the court
-        await courtBall(D, at);
-      } else if (kind === 'toilet') {
+      if (kind === 'toilet') {
         // (V66) 오줌받아라: a flood of it comes down on them from above
         for (let i = 0; i < 14; i++) go(wait(i * 14).then(() => { const m = new THREE.Mesh(SPH, addMat(0xf2d43a, 0.85)); m.scale.setScalar(0.09); const a0 = at.clone().add(new V3(rnd(-0.5, 0.5), 4, rnd(-0.5, 0.5))); addFx(m, 260, p => { m.position.lerpVectors(a0, at, p); }); }));
         await wait(260);
@@ -521,9 +428,7 @@ async function doEnd(e, mine) {
   for (const L of Lo) if (!L.down) layDown(L);
   for (const f of W) if (!f.down && f.koDue) layDown(f); // (one felled on the winning side whose fall never came)
   const standing = W.filter(f => !f.down);
-  { const b = duoBenchBody(); if (b && b.on && !b.down && ST.L[e.w].includes('jaegyu')) standing.push(b); } // (V77) 재규: both halves celebrate, each his own way
-  for (const f of standing) { f.hold = true; f.to(P[SPEC[f.id].win], 600).then(() => startCheer(f)); if (f.id === 'sukuna' || f.id === 'nobara') f.expr('shout', 2500); }
-  { const b = duoBenchBody(); if (b && b.on && !b.down && ST.L[1 - e.w].includes('jaegyu')) layDown(b); }
+  for (const f of standing) { f.hold = true; f.to(P[SPEC[f.id].win], 600).then(() => startCheer(f)); if (f.id === 'nobara') f.expr('shout', 2500); }
   const lead = standing[0] || W[0];
   const foe = Lo[0];
   const d = foe ? dirFrom(lead, foe) : lead.forward();
@@ -681,12 +586,6 @@ async function doAmberEnd(e) {
   hud(e);
   await wait(500);
 }
-async function doShrug(e) {
-  const A = F[e.a];
-  acneBurst(A, 4); snd('zap');
-  tag(A, '호르몬 폭주 · 묶임을 털어 냈다', '#ffaaa8', 26);
-  hud(e); await wait(380);
-}
 // 사춘기 대폭발's second action in the same turn: a few spots pop and a flash step, then the next move plays
 async function doAgain(e) {
   const A = F[e.a];
@@ -733,32 +632,8 @@ async function doCoreBack(e) {
   hud(e);
   await wait(500);
 }
-async function doSpare(e) {
-  const A = F[e.a];
-  A.hold = true; A.setForm('panda');
-  A.to(P.kneel, 200); await wait(300);
-  // the broken core cracks out of his chest, the spare one lights up
-  const c = A.chestPos();
-  shards(c, 0xffb3d1, 18); snd('cut'); screenFlash('w');
-  await wait(260);
-  callout('夜食', '야식 부활', '#ff5fa2');
-  const o = orb(c, 0xff5fa2, 0.14, 900); go(tween(600, p => { o.scale = 1 + p * 2.2; }));
-  A.to(P.roar, 220); A.expr('shout', 900); snd('heavy');
-  healFx(A, 0xff9ccf); ring(new V3(A.pos.x, 0.05, A.pos.z), 0xff5fa2, 0.3, 2.8, 650);
-  num(c, 'HP ' + e.hp, 'heal'); tag(A, '야식 냄새에 벌떡 일어선다', '#ffb3d1', 30);
-  hud(e);
-  await wait(650); A.hold = false; go(A.stance(300));
-}
 
 /* ---------- the small things ---------- */
-async function doLucky(e) {
-  const A = F[e.a];
-  callout('顴骨', '광대 리바운드 · 한 번 더', '#ffb98a', true);
-  emit(ADD, { at: A.headPos(), n: 30, speed: [0.5, 2], color: [0xffe27a, 0xffffff, 0xffb98a], size: [0.05, 0.12], life: [0.4, 0.8], drag: 2 });
-  tag(A, '리바운드! ' + e.p + '%', '#ffe27a', 26); snd('tick');
-  hud(e);
-  await wait(420);
-}
 async function doGuts(e) {
   const A = F[e.a];
   A.hold = true; A.to(P.kneel, 200); await wait(260);
@@ -766,16 +641,9 @@ async function doGuts(e) {
   A.to(P.roar, 220); A.expr('shout', 900); snd('heavy');
   ring(new V3(A.pos.x, 0.05, A.pos.z), 0xff7a2f, 0.3, 2.6, 600); A.flash(0xff7a2f, 1);
   emit(ADD, { at: A.pos.clone().add(new V3(0, 0.5, 0)), n: 60, speed: [1, 4], dir: new V3(0, 1, 0), cone: 0.8, color: [0xff7a2f, 0xffb98a], size: [0.08, 0.2], life: [0.5, 0.9], grav: -1, kind: 2 });
-  tag(A, '광대로 버틴다 · 체력 1 · 주력 +' + e.ce, '#ffb98a', 26);
+  tag(A, '광대로 버틴다 · 체력 ' + TUNE.gutsHp + ' · 주력 +' + e.ce, '#ffb98a', 26);
   hud(e);
   await wait(600); A.hold = false; go(A.stance(300));
-}
-async function doCombo(e) {
-  const A = F[e.a];
-  callout('連撃', '도둑 체질 · 연타', '#a4efbf', true);
-  ghost(A, 0xa4efbf, 300); tag(A, '연타!', '#a4efbf', 26);
-  hud(e);
-  await wait(250);
 }
 // 예성이 리즈시절: his prime comes back for a turn — a flurry of punches on the target before the real blow (which hits ×2)
 async function doLiz(e) {
@@ -805,13 +673,6 @@ async function doPcroom(e) {
   tag(A, 'PC방 · 받는 피해 −' + Math.round(TUNE.pcroomCut * 100) + '% · ' + e.turns + '턴', '#8fd3ff', 26);
   hud(e); await wait(420);
 }
-async function doTired(e) {
-  const A = F[e.a];
-  tag(A, '체력 바닥 · 매 턴 체력 −' + TUNE.tiredDmg, '#9fa8c0', 20);
-  emit(ADD, { at: A.headPos(), n: 12, speed: [0.3, 1], dir: new V3(0, -1, 0), cone: 0.6, color: [0xcfe9ff, 0xffffff], size: [0.03, 0.06], life: [0.4, 0.7], grav: 3 });
-  hud(e);
-  await wait(450);
-}
 // 화상: the fire still burning on someone
 async function doScald(e) {
   const A = F[e.a];
@@ -821,15 +682,7 @@ async function doScald(e) {
   snd('fire'); hud(e);
   await wait(380);
 }
-async function doBleed(e) {
-  const A = F[e.a];
-  emit(DUST, { at: A.chestPos(), n: 12, speed: [0.5, 1.5], color: [0x8a0010, 0xb0102a], size: [0.06, 0.12], life: [0.5, 0.9], grav: 6, drag: 1 });
-  A.flash(0xff3048, 0.5); num(A.chestPos(), '−' + e.dmg, 'self');
-  tag(A, '체력 바닥', '#ff6070', 20);
-  hud(e);
-  await wait(380);
-}
-// (야동's 풀메이크업 변신, doOvertime, is in moves/nanami.js; 형진's doStudy, 홍찬's doMirror and doMirrorEnd in their own files)
+// (앤드류's doStudy, 홍찬's doMirror and doMirrorEnd in their own files)
 async function perform(e, mine) {
   if (e.n) { const t = $('turn'), v = e.n + '턴'; if (t.textContent !== v) { t.textContent = v; t.classList.remove('tick'); void t.offsetWidth; t.classList.add('tick'); } }
   capEvent(e);
@@ -839,12 +692,11 @@ async function perform(e, mine) {
     case 'aoe': await doAoe(e); break;
     case 'rct': await doRct(e); break;
     case 'stun': await doStun(e); break;
-    case 'evolve': await doEvolve(e); break;
     case 'domain': await doDomain(e); break;
     case 'clash': await doClash(e); break;
     case 'simple': await doSimple(e); break;
     case 'void': await doVoid(e); break;
-    case 'shrine': case 'swords': case 'garden': case 'volcano': case 'court': case 'toilet': case 'hell': case 'social': await doDomainHits(e); break;
+    case 'swords': case 'garden': case 'toilet': case 'hell': case 'social': await doDomainHits(e); break;
     case 'clashWin': await doClashWin(e); break;
     case 'dress': await doDress(e); break;
     case 'pee': await doPee(e); break;
@@ -866,32 +718,22 @@ async function perform(e, mine) {
     case 'wake': await doWake(e); break;
     case 'rika': await doRikaOn(e); break;
     case 'rikaEnd': await doRikaEnd(e); break;
-    case 'lucky': await doLucky(e); break;
     case 'guts': await doGuts(e); break;
-    case 'combo': await doCombo(e); break;
-    case 'tired': await doTired(e); break;
     case 'liz': await doLiz(e); break;
     case 'pcroom': await doPcroom(e); break;
-    case 'bleed': await doBleed(e); break;
-    case 'overtime': await doOvertime(e); break;
     case 'core': await doCore(e); break;
     case 'amber': await doAmber(e); break;
     case 'amberEnd': await doAmberEnd(e); break;
-    case 'shrug': await doShrug(e); break;
     case 'again': await doAgain(e); break;
     case 'spirit': await doSpirit(e); break;
     case 'coreBack': await doCoreBack(e); break;
-    case 'spare': await doSpare(e); break;
     case 'brain': await doBrain(e); break; // (V77) moves/koyun.js
-    case 'poison': await doPoisonTick(e); break;
     case 'aura': await doAura(e); break; // (V77) moves/jaegyu.js
     case 'auraInf': await doAuraInf(e); break;
     case 'hype': await doHype(e); break;
     case 'goal': await doGoal(e); break; // (V6.4) 재원's 세리머니
     case 'goalEnd': hud(e); break;
     case 'sing': await doSing(e); break; // (V6.4) 자홈's 중독성
-    case 'swap': await doSwap(e); break;
-    case 'duoDown': await doDuoDown(e); break;
     default: hud(e); await wait(80);
   }
   if (e.t !== 'end') syncWorld(e.s);

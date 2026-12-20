@@ -48,7 +48,7 @@ function makeTeams(teamsEl, gridEl, labels, init, onChange) {
       if (!ti) { const v = el('span', 'vs', 'VS'); teamsEl.append(v); }
     });
     gridEl.textContent = '';
-    for (const id of PLAY()) {
+    for (const id of strongOrder()) {
       const at = st.T[0].includes(id) ? 0 : st.T[1].includes(id) ? 1 : -1;
       const b = el('button', 'pick rp' + (at >= 0 ? ' t' + at : '')); b.type = 'button';
       b.style.setProperty('--fc', FX[id].col);

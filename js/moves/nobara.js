@@ -6,26 +6,8 @@ function cheekHit(A, D, k) {
   shock(c, 0xffb98a, 0.5 * (k || 1), 240); sparks(c, 0xffffff, 8, 0.5); ring(at, 0xffb98a, 0.1, 1.1 * (k || 1), 260, dirFrom(D, A));
   emit(ADD, { at, n: Math.round(14 * (k || 1)), speed: [1, 4], color: [0xffb98a, 0xffffff], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 });
 }
-// 광대 연타: the head whipped left, right, left — three cheekbone blows, each one leaving a mark
-async function doNail(A, D, e) {
-  callout('顴骨連打', '광대 연타', '#ffb98a', true);
-  meleeCam(A, D);
-  A.hold = true; A.face = D.pos;
-  await approach(A, D, e.blocked ? 1.35 : 0.95, 200);
-  for (let i = 0; i < 3; i++) {
-    const L = i % 2 === 1;
-    A.to(L ? P.cheekWindL : P.cheekWind, 90); await wait(90);
-    if (A.cheekPop) A.cheekPop(260, 1.3);
-    A.to(L ? P.cheekHitL : P.cheekHit, 60); snd('heavy'); await wait(55);
-    if (!e.blocked && !e.evaded) { cheekHit(A, D, 0.8); D.jit = 0.3; camShake(0.25); }
-    if (i < 2) await wait(40);
-  }
-  await landHit(A, D, e, { color: 0xffb98a, kd: 0.6 });
-  await wait(200); camFree(4.5);
-  await hopBack(A, D, 4.6, 340);
-}
 // 광대 승천: a huge grin swells the cheekbones up, and he launches cheekbone-first into the target, sending it skyward
-async function doResonance(A, D, e) {
+async function doRise(A, D, e) {
   A.hold = true; A.face = D.pos;
   A.to(P.headUp, 240); A.expr('shout', 1600);
   if (A.cheekPop) A.cheekPop(1500, 2.2);
@@ -46,13 +28,12 @@ async function doResonance(A, D, e) {
   pillar(D.pos, 0xffb98a, 8, 0.8, 700);
   D.flash(0xffb98a, 1);
   emit(ADD, { at, n: 50, speed: [1, 5], dir: UPV, cone: 0.7, color: [0xffb98a, 0xffffff], size: [0.05, 0.14], life: [0.3, 0.7], drag: 2 });
-  if (e.used) tag(D, '광대 자국 ' + e.used + '개', '#ffb98a', 52);
   await landHit(A, D, e, { at, color: 0xffb98a, kd: 0.6, lift: 1.6 });
   await wait(300); camFree(4.5);
   await hopBack(A, D, 4.6, 340);
 }
 
-/* ---------- (V66) 제웅: the pointy cheekbones (no more 광대 자국) ---------- */
+/* ---------- (V66) 제웅: the pointy cheekbones  ---------- */
 // 뾰족 광대 찌르기: the cheekbones swell to a point and she drives one straight in — past the target's own guard
 async function doPoke(A, D, e) {
   callout('尖顴', '뾰족 광대 찌르기', '#ffb98a', true);
@@ -85,8 +66,6 @@ async function doDrill(A, D, e) {
   await wait(200); camFree(4.5);
   await hopBack(A, D, 4.6, 340);
 }
-// 광대 승천 (V66: no marks to set off): the grin swells the cheekbones up and she launches, sending the target skyward
-async function doRise(A, D, e) { return doResonance(A, D, e); }
 // 광대 미사일: both cheekbones fire off her face like missiles, trailing smoke, and burst on the target
 async function doMissile(A, D, e) {
   A.hold = true; A.face = D.pos;

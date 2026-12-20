@@ -31,7 +31,6 @@ function runSim() {
     if (i < N) { $('verdict').textContent = '돌리는 중… ' + i + '판'; $('splitA').style.width = (i / N * 100) + '%'; setTimeout(slice, 0); return; }
     SIM_BUSY = false;
     showSim(L, N, w0, turns, dom, bf, fin);
-    store.set('featSim', store.get('featSim', 0) + 1); featToast(checkCounters()); // 업적: 통계 덕후
   };
   slice();
 }

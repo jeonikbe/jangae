@@ -81,7 +81,9 @@ function coneDir(out, dir, cone) {
 // o: { at, n, speed:[a,b], dir, cone, spread, color (hex or [hex]), size:[a,b], life:[a,b], grav, drag, kind, attract:{x,y,z,k} }
 function emit(pool, o) {
   const cols = Array.isArray(o.color) ? o.color : [o.color === undefined ? 0xffffff : o.color];
-  const n = LITE ? Math.max(1, Math.round((o.n || 10) * 0.35)) : o.n || 10; // 최적화 모드: about a third of the particles
+  // 최적화 모드: about a third of the particles. (V7) The fraction left over is drawn by chance: rounding it up to 1 left every trickle
+  // of one or two a frame (auras, the AURA storm, trails) at full strength, the very ones that never stop
+  const want = o.n || 10, k = want * 0.35, n = LITE ? Math.floor(k) + (Math.random() < k % 1 ? 1 : 0) : want;
   for (let i = 0; i < n; i++) {
     const d = o.dir ? coneDir(dirTmp, o.dir, o.cone === undefined ? 0.5 : o.cone) : randDir(dirTmp);
     const sp = rnd(o.speed ? o.speed[0] : 1, o.speed ? o.speed[1] : 3);
@@ -94,7 +96,6 @@ function emit(pool, o) {
 }
 const sparks = (at, color, n, power) => emit(ADD, { at, n: n || 26, speed: [3 * (power || 1), 9 * (power || 1)], color, size: [0.06, 0.16], life: [0.2, 0.5], drag: 4, grav: 4 });
 const dust = (at, n, power) => emit(DUST, { at: new V3(at.x, 0.12, at.z), n: n || 14, speed: [1, 3.5 * (power || 1)], dir: new V3(0, 0.25, 0), cone: 1.45, color: [0x6e6a78, 0x8a8494, 0x55505e], size: [0.35, 0.8], life: [0.6, 1.3], drag: 3, grav: 0.2, kind: 1 });
-const embers = (at, color, n) => emit(ADD, { at, n: n || 30, speed: [1, 4], dir: new V3(0, 1, 0), cone: 0.9, color, size: [0.06, 0.14], life: [0.6, 1.4], drag: 1.5, grav: -0.8, kind: 2, spread: 0.3 });
 
 /* ---------- mesh effects: each one ages with game time and removes itself ---------- */
 const FXL = [];
@@ -458,7 +459,7 @@ async function cutin(id, kanji, kr, colorId, right) {
   const pic = cutEl.querySelector('.cimg');
   pic.dataset.c = id;
   const big = !kanji || HAN_T.test(kanji) ? kr : kanji, cj = cutEl.querySelector('.cj');
-  const who = id === 'jaegyuJ' ? DUO_NAME.j : id === 'maho' ? SH_NAME.mahoraga.kr : id === 'jaegyu' ? DUO_NAME.g : names[id] || (FX[id] && FX[id].name) || '';
+  const who = id === 'maho' ? SH_NAME.mahoraga.kr : names[id] || (FX[id] && FX[id].name) || '';
   cj.textContent = big; cj.style.setProperty('--n', Math.max(3, [...String(big)].length));
   cutEl.querySelector('.ckr').textContent = big === kr ? who : kr;
   cutEl.style.setProperty('--cc', CSSC[colorId || id] || '#fff');

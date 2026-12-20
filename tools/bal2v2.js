@@ -1,5 +1,5 @@
 const E = require(require('path').resolve(process.argv[2]) + '/js/engine.js');
-const N = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '재규' };
+const N = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우' };
 const R = Object.keys(N), K = 600;
 // first-move: mirror + all pairs, share of wins for the side that moves first
 let fw = 0, ft = 0; const mir = [];

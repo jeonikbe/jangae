@@ -86,7 +86,10 @@ $('adm').addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAdmin
 // (V63) Turning it on also lets go of what it no longer draws: the glow pass and its buffers, and every arena built so far with
 // its floor picture (on a slow phone that played a while, the memory they held could close the page). Each part is done on its
 // own, so one that fails cannot leave the switch half done.
-const perf = { ema: 1 / 60, t: 0, step: 0 }; // (the automatic step-down below, for slow devices that never asked)
+const perf = { ema: 1 / 60, slow: 0, step: 0, lite: 0 }; // (the automatic step-down below, for slow devices that never asked)
+// (V7) 최적화 모드 steps down too, when one pixel per CSS pixel is still too much for the device
+const LITE_PR = [1, 0.8, 0.65];
+const pixelRatio = () => (LITE ? LITE_PR[perf.lite] : perf.step >= 2 ? 1 : PR);
 function setLite(on) {
   on = !!on;
   LITE = on; REDUCE = REDUCE_OS || on;
@@ -97,12 +100,13 @@ function setLite(on) {
   part(endOneShots); // (V64) the wipe left over from 나가기 would otherwise stay over the whole screen
   if (GL_OK) {
     part(() => { if (on) dropBloom(); else if (!composer && perf.step < 1) setupBloom(); });
-    part(() => { renderer.setPixelRatio(on || perf.step >= 2 ? 1 : PR); resize(); });
+    part(() => { perf.lite = 0; renderer.setPixelRatio(pixelRatio()); resize(); });
   }
   if (curView !== 'battle') part(() => setTheme(themeWanted)); // the menu's stage follows at once (최적화 무대 or the arena it had)
+  if (GL_OK && curView === 'home') part(() => { hideCast(); measureInsets(); applyView(); rosterScene(); }); // (V7) four or eight on it
   if (on && GL_OK) part(dropArenas);
   document.body.classList.toggle('lite', on); // (style.css: no backdrop blur, short animations; the arena cards' note)
-  perf.t = 0; perf.ema = 1 / 60; // measured afresh
+  perf.slow = 0; perf.ema = 1 / 60; // measured afresh
   part(renderToggles); part(renderSimLabels);
 }
 $('liteHome').addEventListener('click', () => setLite(!LITE));
@@ -122,7 +126,7 @@ function boot() {
   showScreen('home');
   camCut(new V3(0, 6, 18), new V3(0, 1.2, 0));
   let last = performance.now();
-  // quality steps down on a slow device: first the glow pass, then the pixel density (perf, above)
+  // quality steps down on a slow device: first the glow pass, then the pixel density; in 최적화 모드 the pixel density twice (perf, above)
   const rimBodies = [];
   const loop = now => {
     requestAnimationFrame(loop);
@@ -131,12 +135,16 @@ function boot() {
     const rdt = Math.min(0.05, raw); last = now;
     if (typeof SIM_BUSY !== 'undefined' && SIM_BUSY) return; // 1000판 is running under its sheet: nothing behind it moves (app/sim.js)
     // (V82) frames of half a second or more count too (capped), or the slowest devices never stepped down; only a real pause
-    // (a hidden tab, over 2 s) is skipped. (in 최적화 모드 there is nothing left to step down)
-    if (!LITE && raw < 2 && !document.hidden) { const c = Math.min(raw, 0.25); perf.ema = perf.ema * 0.95 + c * 0.05; perf.t += c; }
-    if (!LITE && perf.t > 3 && perf.step < 2 && perf.ema > 1 / 38) {
-      perf.step++; perf.t = 0; perf.ema = 1 / 60;
+    // (a hidden tab, over 2 s) is skipped
+    if (raw < 2 && !document.hidden) { const c = Math.min(raw, 0.25); perf.ema = perf.ema * 0.95 + c * 0.05; perf.slow = perf.ema > 1 / (LITE ? 30 : 38) ? perf.slow + c : 0; }
+    // (V7) slow for a second and a half on end, not one hitch (a fight being set up): the quality never came back after it
+    if (!LITE && perf.slow > 1.5 && perf.step < 2) {
+      perf.step++; perf.slow = 0; perf.ema = 1 / 60;
       if (perf.step === 1) dropBloom();
-      else { renderer.setPixelRatio(1); resize(); }
+      else { renderer.setPixelRatio(pixelRatio()); resize(); }
+    } else if (LITE && perf.slow > 1.5 && perf.lite < LITE_PR.length - 1) {
+      perf.lite++; perf.slow = 0; perf.ema = 1 / 60;
+      renderer.setPixelRatio(pixelRatio()); resize();
     }
     const gdt = stepTime(rdt);
     const fight = curView === 'battle';
@@ -144,7 +152,6 @@ function boot() {
     if (fight) formation(gdt); else menuTick(rdt);
     for (const id of CAST) F[id].update(dt, clock.real);
     RIKA.update(dt, clock.real);
-    { const b = duoBenchBody(); if (b) b.update(dt, clock.real); } // (V77) 재규's other half
     for (const k in BODY_CACHE) BODY_CACHE[k].update(dt, clock.real);
     updateFx(dt); ADD.update(dt); DUST.update(dt); updateWorld(dt, clock.real); updateCurses(clock.real); updateAmber(dt); updateImpact(dt);
     // coloured light only on whoever is powering up

@@ -57,7 +57,6 @@ async function startBattle(L, opts, seed, picks) {
   $('bTitle').textContent = mode.title + (mode.tags && mode.tags.length ? ' · ' + mode.tags.join(' · ') : '');
   requestAnimationFrame(resize);
   hudSet(battle.ev[0].s, 0);
-  { const s0 = battle.ev[0].s; if (s0 && s0.sukuna && F.sukuna && F.sukuna.on) F.sukuna.setFour(s0.sukuna.evo >= FOUR_AT, true); } // 극단적인 능력 starts him changed
   setCap(null, '결전 준비', battle.L.map(t => t.map(x => names[x]).join(' · ')).join('  VS  '));
   ST.live = true;
   try {
@@ -89,32 +88,30 @@ async function startBattle(L, opts, seed, picks) {
 /* ---------- the player's turn: a hand of talismans ---------- */
 // one brush glyph per technique, written on its talisman
 // (V79) the big letter on a talisman: the first letter of its Korean name (no kanji)
-const SK_K = { simple: '간', ignore: '무', domain: '영' }; // (V87) the answer to an enemy domain; (V5.3) 영역전개's own letter
-const skK = mv => { if (SK_K[mv]) return SK_K[mv]; const n = META[mv] ? String(META[mv].ko || META[mv].kr).replace(/[^가-힣A-Za-z0-9]/g, '') : ''; return n ? n[0] : '부'; };
-const BASIC_MV = new Set(['strike', 'claw', 'slash', 'blunt', 'hammer', 'fist', 'mstrike', 'paw', 'rod', 'gfist', 'jfist', 'pen', 'dribble', 'stick', 'tap', 'bag', 'butt', 'jab', 'liftG', 'liftJ']);
-const UTIL_MV = new Set(['rct', 'rest', 'amp', 'ampOff']);
+const SK_K = { rest: '자', simple: '간', ignore: '무', domain: '영' }; // (V87) the answer to an enemy domain; (V5.3) 영역전개's own letter
+const skK = (mv, me) => { if (SK_K[mv]) return SK_K[mv]; const n = String(META[mv] ? META[mv].ko || META[mv].kr : mv === 'rct' ? rctName(me) : '').replace(/[^가-힣A-Za-z0-9]/g, ''); return n ? n[0] : '부'; };
+const BASIC_MV = new Set(Object.values(BASIC)); // (V7) the engine's own list: 자홈·은우's strikes were missing and looked like techniques
+const UTIL_MV = new Set(['rct', 'rest']);
 // a shorter name where the full one won't fit on a talisman (the full name stays in its label)
-const CARD_NAME = { blue: '용암', red: '피스톤', world: '한 달 몸', selfPurple: '폭탄 블록', claw: '겨드랑이', fuga: '양말 투척', slash: '정강이', speech: '고함', rika: '어퍼컷', ratio: '여장', collapse: '러시아 형', blunt: '립스틱',
-  pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', hammer: '광대뼈', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', amber: '대폭발',
-  bag: '핸드백', heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일' };
-const MV_HINT = { strike: '기본 공격', claw: '기본 공격', slash: '기본 공격', blunt: '기본 공격', hammer: '자국 1개', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
-  blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', dismantle: '싸고 빠름', cleave: '강한 냄새', fuga: '불붙은 양말', world: '방어 무시',
-  speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', ratio: '급소 노리기', collapse: '전체 공격', nail: '자국 3개', hairpin: '자국 전부 폭발',
-  resonance: '방어 무시', cloud: '방패·경감 무시', soul: '피해 경감 무시', spear: '기술 봉인', domain: '필중 영역', rct: '체력 회복', rest: '다음 턴 회복', amp: '방어 무시 타격', ampOff: '전연 풀기', paw: '기본 공격', belly: '정지 ' + Math.round(TUNE.bellyStun * 100) + '%', drum: '방어 관통', gorilla: '변신 + 던지기' , jfist: '기본 공격', insects: '근육통 남김', erupt: '근육통 · 띄우기', meteor: '큰 한 방 · 근육통',
+const CARD_NAME = { blue: '용암', red: '피스톤', selfPurple: '폭탄 블록', slash: '정강이', speech: '고함', rika: '어퍼컷', blunt: '립스틱',
+  pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', 
+  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일' };
+const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기본 공격', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
+  blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', 
+  speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', 
+  cloud: '방패·경감 무시', soul: '피해 경감 무시', spear: '기술 봉인', domain: '필중 영역', rct: '체력 회복', rest: '다음 턴 회복', paw: '기본 공격', belly: '정지 ' + Math.round(TUNE.bellyStun * 100) + '%', drum: '방어 관통', gorilla: '변신 + 던지기' , jfist: '기본 공격', insects: '근육통 남김', erupt: '근육통 · 띄우기', meteor: '큰 한 방 · 근육통',
   pen: '기본 공격', quiz: '허둥대게', book: '묵직한 한 방', exam: '큰 한 방', dribble: '기본 공격', cross: '정지 ' + Math.round(TUNE.crossStun * 100) + '%', three: '클린슛 ×' + TUNE.threeMult, dunk: '큰 한 방',
   stick: '기본 공격', flash: '정지 ' + Math.round(TUNE.flashStun * 100) + '%', mirror: '공격 반사', shot: '큰 한 방', tap: '기본 공격', copycat: '따라 하기', first: '허둥대게', prodigy: '큰 한 방',
-  bag: '기본 공격', heel: '정지 ' + Math.round(TUNE.heelStun * 100) + '%', kiss: '흡수 ' + Math.round(TUNE.kissDrain * 100) + '%', twirl: '전체 · 정지 ' + Math.round(TUNE.twirlStun * 100) + '%', monster: '피해 감소 무시',
+  heel: '정지 ' + Math.round(TUNE.heelStun * 100) + '%', kiss: '흡수 ' + Math.round(TUNE.kissDrain * 100) + '%', twirl: '전체 · 정지 ' + Math.round(TUNE.twirlStun * 100) + '%', monster: '피해 감소 무시',
   butt: '기본 공격', poke: '방어 무시', drill: '방어력 −' + Math.round(TUNE.drillCut * 100) + '%', rise: '정지 ' + Math.round(TUNE.riseStun * 100) + '%', missile: '큰 한 방',
   megaphone: '기본 공격', anticom: '주먹 한 방', march: '기본 공격만 ' + Math.round(TUNE.marchBurn * 100) + '%', martial: '정지 ' + Math.round(TUNE.martialStun * 100) + '%', // (V6.1)
   gPunch: '기본 공격', jmJab: '기본 공격' };
-const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'fuga', 'world', 'beam', 'resonance', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'hairpin', 'collapse', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise']);
-const DOMAIN_KR = { void: '모루 지옥', shrine: '쓰레기장', swords: '소인국', garden: '밤샘 피시방', volcano: '헬스장', court: '농구 코트', toilet: '오줌받아라', hell: '광대지옥', social: '사회주의' };
+const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'beam', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise']);
+const DOMAIN_KR = {}; for (const id of Object.keys(DOM)) DOMAIN_KR[DOM[id].mood] = DOM[id].short;
 function mvLabel(o, me) {
   if (o.mv === 'domain') return '영역전개';
   if (o.mv === 'rct') return rctName(me);
   if (o.mv === 'rest') return '자연회복';
-  if (o.mv === 'amp') return '영역전연';
-  if (o.mv === 'ampOff') return '전연 해제';
   if (o.mv === 'copy') return '따라 하기';
   if (o.mv === 'simple') return '간이영역'; // (V87) the answer to an enemy domain
   if (o.mv === 'ignore') return '무시';
@@ -126,18 +123,16 @@ function mvNote(o, me) {
   if (o.mv === 'domain') return o.p == null ? DOMAIN_KR[CHAR[me].domain] : (o.vs ? '대결 승률 ' : '승률 ') + o.p + '%'; // (V89) answering a domain: the odds of 즉시 판정; (V5.3) opening mine: the odds if the enemy answers
   if (o.mv === 'simple') return '피해 −' + Math.round((1 - TUNE.simpleDmg) * 100) + '%';
   if (o.mv === 'ignore') return '그냥 받기';
-  if (o.mv === 'claw') return '고정 ' + M.min; // (V66) 하율
   if (M && M.max > 0) return M.min + '–' + M.max;
   return MV_HINT[o.mv] || '';
 }
 const skUt = $('skUt');
 let lastFace = null, pickedT = 0, lastCount = 6; // lastCount: cards in the last real hand (the face-down hand copies it)
 // which paper a technique is written on
-function paperOf(o, amped) {
+function paperOf(o) {
   if (o.mv === 'domain' || o.mv === 'gaslight') return 'ult';
   if (o.mv === 'ignore') return 'basic';
   if (BASIC_MV.has(o.mv)) return 'basic';
-  if (o.mv === 'amp' && amped) return 'big';
   if (BIG_MV.has(o.mv)) return 'big';
   return '';
 }
@@ -172,19 +167,19 @@ function renderSkills(p) {
   }
   lastFace = me;
   skillsEl.classList.remove('myturn'); void skillsEl.offsetWidth; skillsEl.classList.add('myturn'); // the hand opens: its header lights up for a beat
-  const snap = battle.ev[battle.ev.length - 1].s, s = snap[me], amped = p.opts.some(o => o.mv === 'ampOff');
-  // only the basic strike left: why (V66: 하율 never has more; 고함 and 오줌 lock it too)
-  const forced = p.opts.length !== 1 || me === 'sukuna' ? '' : s.bind > 0 ? '고함에 눌려 이번엔 기본 공격만 쓸 수 있어요' : s.burnout > 0 ? (s.pee === 'basic' ? '오줌을 맞아서 이번엔 기본 공격만 쓸 수 있어요' : '허둥대서 이번엔 기본 공격만 쓸 수 있어요') : '이번엔 기본 공격만 쓸 수 있어요';
+  const snap = battle.ev[battle.ev.length - 1].s, s = snap[me];
+  // only the basic strike left: why (고함 locks it too)
+  const forced = p.opts.length !== 1 ? '' : s.bind > 0 ? '고함에 눌려 이번엔 기본 공격만 쓸 수 있어요' : s.burnout > 0 ? '허둥대서 이번엔 기본 공격만 쓸 수 있어요' : '이번엔 기본 공격만 쓸 수 있어요';
   $('skFace').dataset.c = me;
   const pv = battle.pvp ? (teamOfFighter(me) ? '2P · ' : '1P · ') : ''; // (V6.3) 2인: whose hand it is
   $('skWho').textContent = pv + (p.reply ? '상대 ' + shortOf(p.reply) + '의 영역전개!' : shortOf(me) + '의 차례'); // (V87) an enemy domain: how does this fighter answer?
-  $('skSub').textContent = p.reply ? (p.opts.length > 2 ? '영역전개 · 간이영역 · 무시 중에 골라요' : '간이영역 · 무시 중에 골라요') : forced || (amped ? '영역전연 중이에요. 계속 두르거나 풀 수 있어요' : 'HP ' + Math.max(0, Math.round(s.hp)) + (CHAR[me].ceMax ? ' · 주력 ' + Math.round(s.ce) : '')); // (short, so a phone keeps the 주력 in view)
+  $('skSub').textContent = p.reply ? (p.opts.length > 2 ? '영역전개 · 간이영역 · 무시 중에 골라요' : '간이영역 · 무시 중에 골라요') : forced || 'HP ' + Math.max(0, Math.round(s.hp)) + (CHAR[me].ceMax ? ' · 주력 ' + Math.round(s.ce) : ''); // (short, so a phone keeps the 주력 in view)
   skillsEl.style.setProperty('--c', CSSC[me]);
   // who to aim at (not picked by hand): drawn once for this hand, weighted by how much of its HP each enemy has left (aimFoe); its ring shows it
   pickFoe = aimFoe(p.foes, battle.ev[battle.ev.length - 1].s);
-  // techniques as talismans; healing, resting and the amplification as small tags beside them
+  // techniques as talismans; healing and resting as small tags beside them
   const cards = [], tags = [];
-  for (const o of p.opts) ((UTIL_MV.has(o.mv) && !(o.mv === 'amp' && amped)) ? tags : cards).push(o);
+  for (const o of p.opts) (UTIL_MV.has(o.mv) ? tags : cards).push(o);
   { // V48: 평타, 능력1 … 능력4 in that order, then whatever isn't in a slot (the domain)
     const at = o => { const i = handSlot(me, o.mv === 'summon' ? 'gaslight' : o.mv); return i < 0 ? 9 : i; }; // (V77: 재원's hand too)
     cards.sort((a, b) => at(a) - at(b));
@@ -192,9 +187,9 @@ function renderSkills(p) {
   lastCount = Math.max(3, cards.length);
   let n = 0;
   for (const o of cards) {
-    const b = el('button', 'sk pk ' + paperOf(o, amped));
+    const b = el('button', 'sk pk ' + paperOf(o));
     b.type = 'button'; b.style.setProperty('--n', n); b.style.setProperty('--c', CSSC[me]);
-    const k = el('span', 'k', skK(o.mv));
+    const k = el('span', 'k', skK(o.mv, me));
     const nm = CARD_NAME[o.mv] || mvLabel(o, me);
     b.append(k, el('span', 'n' + (nm.replace(/\s/g, '').length >= 5 ? ' long' : ''), nm), el('span', 'c', o.on ? mvNote(o, me) : (o.why || '불가')));
     if (o.cost > 0) b.append(el('span', 'cost', String(o.cost)));
@@ -211,7 +206,7 @@ function renderSkills(p) {
   for (const o of tags) {
     const b = el('button', 'ut pk' + (o.mv === 'rct' || o.mv === 'rest' ? ' heal' : ''));
     b.type = 'button'; b.style.setProperty('--n', n); b.style.setProperty('--c', CSSC[me]);
-    const k = el('span', 'k', skK(o.mv));
+    const k = el('span', 'k', skK(o.mv, me));
     const tx = el('span', 'n', mvLabel(o, me));
     tx.append(el('small', '', o.on ? mvNote(o, me) : (o.why || '불가')));
     b.append(k, tx);
@@ -236,7 +231,7 @@ function codexEntry(me, o) {
   if (si >= 0) { const tag = si === 0 ? '평타' : '능력' + si, hit = own.find(li => meta(li).startsWith(tag)); if (hit) return hit; }
   if (o.mv === 'domain') return own.find(li => name(li).startsWith('영역전개')) || null;
   if (o.mv === 'rct') return own.find(li => meta(li).startsWith('반전술식')) || own.find(li => name(li).startsWith(rctName(me))) || null;
-  const label = o.mv === 'ampOff' ? '영역전연' : mvLabel(o, me);
+  const label = mvLabel(o, me);
   return own.find(li => name(li).startsWith(label)) || common.find(li => name(li).startsWith(label)) || null;
 }
 function showTip(b) {
@@ -321,7 +316,7 @@ function choose(o, p, btn) {
   clearTimeout(pickedT);
   watchE = null;
   pickedT = setTimeout(() => { if (!pickResolve) { renderSkills(null); deckWatch(watchE); } }, REDUCE ? 60 : 420);
-  for (const id of ST.on) F[id].ringOn = teamOfFighter(id) === 0 ? 1 : 0;
+  for (const id of ST.on) F[id].ringOn = battle.pvp || teamOfFighter(id) === 0 ? 1 : 0; // (V7) 2인: both sides keep their rings between picks
   r({ mv: o.mv, k: o.k, op: pickFoe || p.foes[0] });
 }
 document.addEventListener('keydown', ev => {

@@ -136,11 +136,6 @@ Object.assign(Fighter.prototype, {
       for (const sx of [1, -1]) { const c = part(new THREE.BoxGeometry(0.09, 0.05, 0.012), edge, chest, sx * 0.07, 0.36, 0.085 * (cz / 0.62), 0.006); c.rotation.set(-0.75, sx * 0.5, sx * 0.62); }
       part(new THREE.TorusGeometry(0.075, 0.014, 6, 20), inner, chest, 0, 0.375, 0.01, 0).rotation.x = Math.PI / 2;
     }
-    if (s.stains) {
-      // what he spilled and never washed out
-      const st = this.mat(s.stain);
-      for (const [w, x, y, r] of s.stains) for (const [dx, dy, k] of [[0, 0, 1], [r * 0.7, -r * 0.4, 0.6], [-r * 0.5, r * 0.5, 0.5], [r * 0.2, -r * 1.1, 0.35]]) onBody(ell(r * k, r * k * 0.8, 0.005), st, w === 's' ? spine : chest, x + dx, y + dy, 0.002);
-    }
     if (s.nameTag) onBody(new THREE.PlaneGeometry(0.1, 0.0375), this.mat(0xffffff, { map: nameTagTex(s.nameTag, s.coat) }), chest, 0.08, 0.245, 0.004);
     if (s.pendant) {
       // a spiral medallion on a cord (for hypnotising people)
@@ -313,8 +308,6 @@ Object.assign(Fighter.prototype, {
       return shj;
     };
     for (const side of ['l', 'r']) arm(side, '', 0.222 * sh, 0.31, 0);
-    // 슥하율's second pair (진화 4단계): lower on the ribs, hidden until he changes (Fighter.setFour)
-    if (s.arms4) { this.arms2 = ['l', 'r'].map(side => arm(side, '2', 0.2 * sh, 0.14, -0.015)); for (const g of this.arms2) g.visible = false; }
     // ---- legs
     const baggy = !!s.baggy;
     for (const side of ['l', 'r']) {
@@ -385,13 +378,10 @@ Object.assign(Fighter.prototype, {
       // (V66) the 여장괴물's horns (stage 6)
       const horns = sep(hc);
       for (const sx of [1, -1]) { const h = part(new THREE.ConeGeometry(0.035, 0.16, 10), this.mat(0x5a1030), horns, sx * 0.09, R * 1.02, 0.02, 0.008); h.rotation.z = -sx * 0.45; }
-      this.makeover = [wig, bow, blush, top, skirtG, horns]; this.makeoverOn = false; this.dressLvl = 0;
+      this.makeover = [wig, bow, blush, top, skirtG, horns]; this.dressLvl = 0;
     }
     this.props = buildProps(this);
   },
-  // 야동's 풀메이크업 변신 on or off (the wig, the dress, the ribbon and the blush; his own hair hides under the wig)
-  // (V66) = 여장 stage 3, or none: through setDress, so the size and the eyes go back with it
-  setMakeover(on) { this.setDress(on ? 3 : 0, true); },
   // (V66) 야동's 여장, stage by stage: 1 blush and lipstick, 2 the wig and the ribbon, 3 the dress; 4–6 the 여장괴물 grows bigger,
   // its eyes start to glow, and at 6 the horns come through (the change itself plays in doDress)
   setDress(lvl, instant) {
@@ -401,7 +391,6 @@ Object.assign(Fighter.prototype, {
     this.dressLvl = lvl;
     const [wig, bow, blush, top, skirtG, horns] = this.makeover;
     blush.visible = lvl >= 1; wig.visible = bow.visible = lvl >= 2; top.visible = skirtG.visible = lvl >= 3; horns.visible = lvl >= 6;
-    this.makeoverOn = lvl >= 3;
     this.sizeTo = [1, 1, 1, 1, 1.08, 1.16, 1.28][lvl];
     if (instant) this.applySize(this.sizeTo);
     this.eyeBase = lvl >= 5 ? (lvl - 4) * 0.45 : 0;

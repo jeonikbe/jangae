@@ -6,13 +6,15 @@
 - 이 저장소는 공개 저장소다. 사용자의 이메일 등 개인 정보는 넣지 않는다.
 
 ## 구조
+- 개발은 사용자의 컴퓨터(윈도우, 로컬)에서 한다 (V7).
 - 게임 파일은 저장소 루트에 있다: `index.html`, `css/`, `js/`, `img/`. 코드 지도와 버전별 기록은 `README.md`.
 - 검사 도구는 `tools/`, 테스트용 three.js는 `lib/`. 사이트 폴더로 `.`을 넘긴다.
+  - 화면 도구는 `tools/browser.js`가 컴퓨터에 깔린 크롬·엣지를 찾아 쓴다.
   - 단일 HTML: `node tools/bundle.js . dist/장애대전.html` → `node tools/dist_check.js dist/장애대전.html out.png`
   - 엔진: `node tools/golden.js .`, `node tools/manual_hash.js .`, `node tools/fuzz58.js . 1500`
   - 승률표(PRE): `bash tools/pre50run.sh . 10000` (몇 분 걸림)
   - 화면: `node tools/ui_screens.js . out 390x844`, `node tools/ui_fight.js . 0 out.png`, `node tools/ui_updates.js . out`
-- 업데이트마다: 아티팩트 「장애대전 3D」에 배포, 단일 HTML을 만들어 사용자에게 보내고, 위 규칙대로 커밋·푸시.
+- 업데이트마다: 아티팩트 「장애대전 3D」에 배포(바뀐 파일만), 단일 HTML을 만들어 사용자에게 보내고, 위 규칙대로 커밋·푸시.
 
 ## 사용자 규칙 요약
 - 답은 한국어 해요체로 짧게. 보고만 하라는 요청에는 값을 바꾸지 않는다.

@@ -36,7 +36,6 @@ function tourResult(e) {
   const m = mode.match; if (!m || m.w) return;
   m.w = battle.L[e.w][0]; m.res = { seed: battle.seed, turns: e.turns, fin: e.fin, by: e.by, o: battle.opts };
   settleTour();
-  if (tour.rounds[2][0].w) store.set('featChamp', store.get('featChamp', 0) + 1); // 업적: the final, watched to the end
 }
 function renderTour() {
   if (!tourOk(tour)) newTour();

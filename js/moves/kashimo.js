@@ -10,7 +10,6 @@ function acneBurst(f, n) {
     emit(ADD, { at: a, n: 2, speed: [0.1, 0.4], color: [KC], size: [0.08, 0.14], life: [0.15, 0.3] });
   }
 }
-const crackle = acneBurst;
 // 기름 손 펀치: an oily slap that leaves a spot behind
 async function doRod(A, D, e) {
   await doMeleeNoHop(A, D, e);
@@ -130,7 +129,7 @@ function amberLook(f, on) {
 }
 // every frame while it lasts: the tongues flicker, flame rises off every joint, arcs crackle now and then
 function updateAmber(dt) {
-  const f = F.kashimo;
+  const f = CAST.includes('kashimo') ? F.kashimo : null;
   const on = !!(f && f.on && f.amberOn && !f.down);
   if (!on) { if (AMBER.list) for (const sp of AMBER.list) sp.visible = false; return; }
   AMBER.t += dt;

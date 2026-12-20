@@ -1,7 +1,7 @@
 // node tune.js <site> '<json TUNE overrides>' : domain users' 1:1 avg, 특급 triangle, everyone's 1:1 avg, 2:2 domain gain
 const E = require(require('path').resolve(process.argv[2]) + '/js/engine.js'); const ov = JSON.parse(process.argv[3] || '{}'); Object.assign(E.TUNE, ov);
-const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '재규', megumi: '익배' };
-const R = E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x) && x !== 'sukuna');
+const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', megumi: '익배' };
+const R = E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x));
 const wr = (x, f, n, o) => { let w = 0; for (let k = 0; k < n; k++) { const side = k & 1, L = side ? [[f], [x]] : [[x], [f]]; const r = E.simulate((k * 7919 + f.length * 131 + x.length * 17) >>> 0, true, L, Object.assign({ first: (k >> 1) & 1 }, o)); if (r.winner === side) w++; } return 100 * w / n; };
 const line = [];
 for (const x of R.concat('megumi')) { const foes = R.filter(f => f !== x); line.push(NM[x] + ' ' + (foes.reduce((s, f) => s + wr(x, f, 160), 0) / foes.length).toFixed(1)); }

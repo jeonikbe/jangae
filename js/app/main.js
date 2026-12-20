@@ -1,7 +1,7 @@
 'use strict';
 /* ======================= the app: screens, menus and modes ======================= */
 // portraits: img/<id>.jpg (the cut-in, the VS screen, every round avatar)
-const IMG = {}; for (const id of ['gojo', 'sukuna', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'koyun', 'jaegyu', 'jaegyuJ', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin']) IMG[id] = 'img/' + id + '.jpg';
+const IMG = {}; for (const id of ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'koyun', 'jaegyu', 'jaegyuJ', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin']) IMG[id] = 'img/' + id + '.jpg';
 IMG.maho = IMG.yuta; // (V77) 홍씨 가문의 최홍림 wears 홍림's face
 // one stylesheet rule per face: every avatar shares one picture
 (() => {
@@ -129,9 +129,13 @@ window.addEventListener('resize', () => { if (curView !== 'battle') requestAnima
 /* ---------- the 3D stage behind the menus ---------- */
 let menuFit = null, flourishT = 3, turntable = null;
 function hideCast() {
-  amberLook(F.kashimo, false); if (F.sukuna) F.sukuna.setFour(false, true); // (V67: 하율 is gone from the roster) F.nanami.setMakeover(false); mirrorStand(null, false);
+  // (V7) these were cut off by a comment since V67: 야동 kept her dress and 홍찬's mirror kept standing on the menus.
+  // Only bodies already built are touched (F[id] builds one the first time it is asked for)
+  if (CAST.includes('kashimo')) amberLook(F.kashimo, false);
+  if (CAST.includes('nanami')) F.nanami.setDress(0, true);
+  if (CAST.includes('yuta')) F.yuta.setGiant(false, true);
+  mirrorStand(null, false);
   setCurses(0);
-  duoReset();
   for (const id of CAST) F[id].hide();
   RIKA.hide(); RIKA.busy = false; RIKA.want = undefined; clearShiki();
   clearFx(); clearDecals(); dropSimple(); letterbox(false);
@@ -160,9 +164,9 @@ const bodyBox = f => ({ x: f.pos.x, z: f.pos.z, h: f.height || 2, w: 0.5 });
 // against 500 and 250k), enough to stall a phone: eight of them stand there, drawn again each time it is turned on
 let rosterPick = null;
 function rosterIds() {
-  const R = PLAY();
-  if (R.length <= 8) { rosterPick = null; return R; }
-  if (!rosterPick || rosterPick.some(id => !R.includes(id))) { const pick = new Set(shuffled(R).slice(0, 8)); rosterPick = R.filter(id => pick.has(id)); }
+  const R = PLAY(), most = LITE ? 4 : 8; // (V7) 최적화 모드: four (the home stage was the heaviest picture there: four times a fight's)
+  if (R.length <= most) { rosterPick = null; return R; }
+  if (!rosterPick || rosterPick.length !== most || rosterPick.some(id => !R.includes(id))) { const pick = new Set(shuffled(R).slice(0, most)); rosterPick = R.filter(id => pick.has(id)); }
   return rosterPick;
 }
 function rosterScene() {
@@ -220,11 +224,11 @@ function menuScene(name, fresh) {
   else if (name === 'tour') { const m = tour && nextMatch(); const ch = tour && tour.rounds[2][0].w; if (ch) { pairScene(ch, null); F[ch].to(P[WIN_POSE[ch]], 500); } else if (m) pairScene(m.a, m.b); else rosterScene(); }
   if (fresh) { cam.k = 30; }
 }
-const WIN_POSE = { gojo: 'winG', sukuna: 'winS', yuta: 'winY', nanami: 'winN', nobara: 'winB', toji: 'winT', megumi: 'winM', panda: 'winP', kashimo: 'winK', geto: 'winGe' , jogo: 'winJ',
+const WIN_POSE = { gojo: 'winG', yuta: 'winY', nanami: 'winN', nobara: 'winB', toji: 'winT', megumi: 'winM', panda: 'winP', kashimo: 'winK', geto: 'winGe' , jogo: 'winJ',
   hyungjin: 'winHj', hochang: 'winHc', hongchan: 'winHn', chaeho: 'winC', koyun: 'winKy', jaegyu: 'auraFeel', jaegyuJ: 'coldCeleb', jahom: 'zeroTwoL', eunwoo: 'winKy', gwanhyun: 'winHc', jungmin: 'winHj' };
-const SHOW_POSE = { gojo: 'swordUp', sukuna: 'bendOver', yuta: 'stompUp', nanami: 'kissBlow', nobara: 'headButt', toji: 'dash', megumi: 'summon', panda: 'beatL', kashimo: 'pinch', geto: 'vomit', jogo: 'flex',
+const SHOW_POSE = { gojo: 'swordUp', yuta: 'stompUp', nanami: 'kissBlow', nobara: 'headButt', toji: 'dash', megumi: 'summon', panda: 'beatL', kashimo: 'pinch', geto: 'vomit', jogo: 'flex',
   hyungjin: 'bookUp', hochang: 'dunkUp', hongchan: 'selfie', chaeho: 'yawn', koyun: 'jabL', jaegyu: 'juggle', jaegyuJ: 'kickR', jahom: 'singFist', eunwoo: 'jabL', gwanhyun: 'jabL', jungmin: 'jabL' };
-const AURA_COL = { gojo: [0x8fe3ff, 0x4d8bff], sukuna: [0x8fa31e, 0xc8d860], yuta: [0xc49bff, 0xa66cff], nanami: [0xf5c518, 0xffe27a], nobara: [0xffb98a, 0xff7a2f], toji: [0xa4efbf, 0x35c46a], megumi: [0x19b8c4, 0x9be8ee], panda: [0xff5fa2, 0xffb3d1], kashimo: [0xff6b7a, 0xfff1b0], geto: [0xc27a32, 0xb9c46a], jogo: [0xff6a1f, 0xffc06a],
+const AURA_COL = { gojo: [0x8fe3ff, 0x4d8bff], yuta: [0xc49bff, 0xa66cff], nanami: [0xf5c518, 0xffe27a], nobara: [0xffb98a, 0xff7a2f], toji: [0xa4efbf, 0x35c46a], megumi: [0x19b8c4, 0x9be8ee], panda: [0xff5fa2, 0xffb3d1], kashimo: [0xff6b7a, 0xfff1b0], geto: [0xc27a32, 0xb9c46a], jogo: [0xff6a1f, 0xffc06a],
   hyungjin: [0x4f9dde, 0xb4d8f5], hochang: [0x7ac943, 0xff9d3a], hongchan: [0xe05ad8, 0xffffff], chaeho: [0x1fbf9f, 0xffe27a], koyun: [0xc2185b, 0x9b4dff], jaegyu: [0x2457d6, 0xa8c0ff], jaegyuJ: [0x2457d6, 0xa8c0ff], jahom: [0xb8742a, 0xecc890], eunwoo: [0x1f3c88, 0xd32f2f], gwanhyun: [0x3f7d5a, 0xa6dcbc], jungmin: [0x7b5aa6, 0xd3bdf2] };
 // on the menus someone strikes a pose now and then
 function flourish(f) {

@@ -57,8 +57,8 @@ function drawFace(s, expr) {
     g.strokeStyle = hexCss(s.hair); g.lineWidth = s.female ? 7 : 9;
     for (const sx of [-1, 1]) {
       const cx = faceX(sx * 21) * W;
-      const tilt = expr === 'hurt' ? 10 : expr === 'shout' ? -6 : s.brows === 'stern' ? 7 : s.marks === 'sukuna' ? -4 : 3;
-      g.beginPath(); g.moveTo(cx - sx * 40, browY + (s.marks === 'sukuna' ? 4 : 0) + tilt); g.quadraticCurveTo(cx, browY - 8, cx + sx * 42, browY + 6); g.stroke();
+      const tilt = expr === 'hurt' ? 10 : expr === 'shout' ? -6 : s.brows === 'stern' ? 7 : 3;
+      g.beginPath(); g.moveTo(cx - sx * 40, browY + tilt); g.quadraticCurveTo(cx, browY - 8, cx + sx * 42, browY + 6); g.stroke();
     }
     g.strokeStyle = 'rgba(120,70,60,.55)'; g.lineWidth = 4;
     g.beginPath(); g.moveTo(faceX(1) * W, faceY(98) * H); g.lineTo(faceX(-1.5) * W, faceY(106) * H); g.stroke();
@@ -84,22 +84,9 @@ function drawFace(s, expr) {
     } else {
       g.beginPath(); g.moveTo(mx - 26, mouthY + 4); g.quadraticCurveTo(mx + 4, mouthY + 12, mx + 30, mouthY - 4); g.stroke();
     }
-    if (s.marks === 'sukuna') {
-      g.fillStyle = ink; g.strokeStyle = ink; g.lineWidth = 7;
-      const fy = faceY(66) * H, fx = faceX(0) * W;
-      g.beginPath(); g.moveTo(fx - 26, fy + 10); g.lineTo(fx, fy - 12); g.lineTo(fx + 26, fy + 10); g.lineTo(fx, fy - 1); g.closePath(); g.fill();
-      for (const sx of [-1, 1]) {
-        const cx = faceX(sx * 30) * W, cy = faceY(100) * H;
-        g.beginPath(); g.moveTo(cx - sx * 14, cy - 8); g.quadraticCurveTo(cx + sx * 6, cy + 18, cx - sx * 4, cy + 46); g.stroke();
-        g.beginPath(); g.moveTo(cx + sx * 4, cy + 10); g.lineTo(cx + sx * 20, cy + 6); g.stroke();
-      }
-    } else if (s.marks === 'kiss') {
+    if (s.marks === 'kiss') {
       lipsMark(g, faceX(-30) * W, faceY(103) * H, 1.15, -0.3); lipsMark(g, faceX(-17) * W, faceY(112) * H, 0.9, 0.2);
       lipsMark(g, faceX(28) * W, faceY(101) * H, 1.1, 0.35); lipsMark(g, faceX(34) * W, faceY(114) * H, 0.85, -0.15); lipsMark(g, faceX(-36) * W, faceY(84) * H, 0.75, 0.5);
-    } else if (s.marks === 'dirt') {
-      // 하율: grime on the cheeks and the forehead
-      g.fillStyle = 'rgba(112,96,40,.32)';
-      for (const [dx, dy, r, a] of [[-30, 104, 17, 0.4], [27, 110, 12, -0.3], [9, 70, 11, 0.2], [-14, 124, 8, 0], [34, 94, 7, 0.6]]) { g.beginPath(); g.ellipse(faceX(dx) * W, faceY(dy) * H, r * 1.4, r, a, 0, TAU); g.fill(); }
     } else if (s.marks === 'acne') {
       // 예성: spots
       g.fillStyle = 'rgba(204,62,72,.8)';

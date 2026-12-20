@@ -130,6 +130,22 @@ function backFx(A, back, s, by) {
   A.flash(0xff8a7a, 0.8); A.jit = 0.25; sparks(A.chestPos(), 0xff8a7a, 8, 0.5);
   num(A.chestPos(), '−' + back, 'self'); tag(A, why + ' 반사 −' + back, '#ff8a7a', 78);
 }
+// what the one being hit did about it: 블록슛, 재능, the mirror, a 덩어리 in the way, 제웅's cheekbones (t: puts up a tag)
+function replyFx(A, D, e, at, d, t) {
+  if (e.swat) { t('블록슛 · 피해 −' + Math.round(TUNE.swatCut * 100) + '%', CSSC.hochang); emit(ADD, { at: at.clone().addScaledVector(d, -0.5), n: 16, speed: [1, 3], color: [0xffb070, 0xffffff], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 }); }
+  if (e.natural) t('대충 막음 · 피해 −' + Math.round(TUNE.talentDefCut * 100) + '%', CSSC.chaeho);
+  if (e.back) backFx(A, e.back, e.s, e.sub ? null : e.d);
+  if (e.mirror) { // 거울 셀카: part of the blow flies back at whoever threw it
+    const back = e.mirrorSub ? shikiBody(e.mirrorSub) || A : A;
+    beam(at, back.chestPos(), 0xf5b3f0, 0.08, 320); camFlash(at, 0.8);
+    back.flash(0xf5b3f0, 1); back.jit = 0.35; num(back.chestPos(), '−' + e.mirror, 'self');
+    t((e.mirrorBy ? shortOf(e.mirrorBy) + '의 거울' : '거울') + ' · 피해 −' + Math.round(TUNE.mirrorCut * (e.mirrorK || 1) * 100) + '%', CSSC.hongchan); tag(back, '거울에 반사됨 −' + e.mirror, '#f5b3f0', 26);
+    // V50.5: a teammate's mirror — a line of light from 홍찬 to whoever it stood in for
+    if (e.mirrorBy && F[e.mirrorBy] && F[e.mirrorBy].on) { const M = F[e.mirrorBy]; beam(M.chestPos(), at, 0xf5b3f0, 0.05, 260); M.flash(0xf5b3f0, 0.7); }
+    mirrorStand(null, false);
+  }
+  if (e.shield !== undefined) { emit(ADD, { at: at.clone().addScaledVector(d, -0.4), n: 26, speed: [0.5, 2], color: [0x8a3ad0, 0xc89cff], size: [0.15, 0.3], life: [0.4, 0.7], drag: 2 }); t('뱃속 덩어리가 대신 막았다 · 남은 ' + e.shield, '#ecb886'); }
+}
 async function landHit(A, D, e, o) {
   o = o || {};
   const at = o.at || D.chestPos();
@@ -137,20 +153,14 @@ async function landHit(A, D, e, o) {
   if (e.blocked) {
     barrier(D, A.chestPos()); snd('block'); camShake(0.15); hitstop(60);
     { const bp = D.chestPos().addScaledVector(d, -0.85), back = d.clone().negate(); streaks(bp, 0xaac1ff, 9, 0.9, back); flare(bp, 0xcfe0ff, 1.5, 220); if (A.hitReact) A.hitReact(back, 0.45); }
-    num(at, '盾 무효', 'blk'); tag(D, '방패가 막았다', CSSC.gojo, 26);
+    num(at, '무효', 'blk'); tag(D, '방패가 막았다', CSSC.gojo, 26);
     if (o.melee) go(moveTo(A, A.pos.clone().addScaledVector(d, -0.7), 220));
-    if (e.ampOff) tag(A, '전연 해제', '#8fe3ff', 52);
     hud(e); return;
   }
   if (e.evaded) { if (e.goalSave) goalBlock(D); else evade(D, A); hud(e); return; }
   const dmg = e.dmg || 0, power = clamp(dmg / 110, 0.35, 3.2);
   if (e.crit) await blackFlash(A, D, at);
-  if (e.dodged) {
-    const s = sideOf(d).multiplyScalar(Math.random() < 0.5 ? 0.8 : -0.8);
-    go(moveTo(D, D.pos.clone().add(s), 170, { ghosts: true, ghostColor: 0x8fe3ff }));
-    sparks(at, 0x8fe3ff, 12, 0.6); snd('whoosh'); D.flash(0x8fe3ff, 0.5);
-    num(at, '−' + dmg, 'dim'); tag(D, '◇ 크리에이티브로 미리 봄', CSSC.gojo, 26);
-  } else {
+  {
     D.flash(o.flash || 0xffffff, 1); D.jit = 0.4; D.expr('hurt', 700);
     D.hitReact(d, power);
     streaks(at, o.color || 0xffffff, Math.round(5 + power * 5), 0.7 + power * 0.3, d);
@@ -178,12 +188,9 @@ async function landHit(A, D, e, o) {
   const t = (txt, c) => { tag(D, txt, c, dy); dy += 26; };
   if (e.burn) t(e.mv === 'spear' ? '이어폰을 도둑맞음 · 다음 행동은 기본 공격만' : e.mv === 'nocare' ? '김빠짐 · 다음 행동은 기본 공격만' : '허둥지둥 · 다음 행동은 기본 공격만', '#ffd36b');
   if (e.stunned) { t(e.mv === 'pcbang' ? 'PC방에 붙잡힘 · 행동 불가 1턴' : '행동 불가 1턴', '#ffe27a'); if (e.mv !== 'pcbang') { D.dazed = true; setTimeout(() => { D.dazed = false; }, 700); } }
-  if (e.grazed) t('스침 · 절반만', '#c49bff');
   if (e.sure && A.id !== 'gojo') t('필중', '#ffffff'); // (한길's 최강 makes every blow sure: no tag for it)
-  if (e.weak) t('급소 적중', '#ffe27a');
-  if (e.fixed) t('고정 ' + e.dmg + ' · 막을 수 없음', '#e8c25a'); // (V66) 하율
-  else if (e.gap) t('미세한 틈새 · 모든 방어 무시', CSSC.yuta);
-  else if (e.pierceAll && e.mv !== 'world') t('모든 방어 무시', '#ffffff');
+  if (e.gap) t('미세한 틈새 · 모든 방어 무시', CSSC.yuta);
+  else if (e.pierceAll) t('모든 방어 무시', '#ffffff');
   if (e.pierceDef) t('피해 경감 무시', '#a4efbf');
   { // how much bigger or smaller every boost and defence made it (the log names each one)
     const up = (e.up || []).reduce((m, [, v]) => m * (1 + v), 1), dn = (e.dn || []).reduce((m, [, v]) => m * (1 - v), 1);
@@ -191,30 +198,15 @@ async function landHit(A, D, e, o) {
     if (a || b) t([a ? '공격력 ' + (a > 0 ? '+' : '−') + Math.abs(a) + '%' : '', b ? '방어력 +' + b + '%' : ''].filter(Boolean).join(' · '), a > 0 ? '#ffd36b' : '#cfe9ff');
   }
   if (e.swish) t('클린슛 ×' + TUNE.threeMult, '#c4eb9f');
-  if (e.swat) { t('블록슛 · 피해 −' + Math.round(TUNE.swatCut * 100) + '%', CSSC.hochang); emit(ADD, { at: at.clone().addScaledVector(d, -0.5), n: 16, speed: [1, 3], color: [0xffb070, 0xffffff], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 }); }
-  if (e.natural) t('대충 막음 · 피해 −' + Math.round(TUNE.talentDefCut * 100) + '%', CSSC.chaeho);
-  if (e.talent) { tag(A, '才 재능 발휘 ×' + TUNE.talentMult, '#ffe27a', 52); const s = starMesh(0.35); s.position.copy(A.headPos()).add(new V3(0, 0.5, 0)); addFx(s, 700, p => { s.position.y += 0.01; s.rotation.y += 0.2; s.scale.setScalar(0.35 * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) * 0.8)); }); }
-  if (e.study) tag(A, '工夫 공부 +' + e.study, '#b4d8f5', 52);
+  if (e.talent) { tag(A, '재능 발휘 ×' + TUNE.talentMult, '#ffe27a', 52); const s = starMesh(0.35); s.position.copy(A.headPos()).add(new V3(0, 0.5, 0)); addFx(s, 700, p => { s.position.y += 0.01; s.rotation.y += 0.2; s.scale.setScalar(0.35 * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) * 0.8)); }); }
+  if (e.study) tag(A, '공부 +' + e.study, '#b4d8f5', 52);
   if (e.drain) { num(A.chestPos(), '+' + e.drain, 'heal'); tag(A, (e.mv === 'kiss' ? '뽀뽀 흡수 +' : A.id === 'panda' ? '먹방 +' : '훔친 간식 +') + e.drain, e.mv === 'kiss' ? '#ff9ac8' : CSSC[A.id] || CSSC.toji, 52); }
   if (e.wound) t('광대 드릴 상처 · ' + e.wound + '턴 동안 받는 피해 +' + Math.round(TUNE.drillCut * 100) + '%', '#ff8a7a');
-  if (e.back) backFx(A, e.back, e.s, e.sub ? null : e.d);
   if (e.ceGain) tag(A, '속공 · 주력 +' + e.ceGain, CSSC.hochang, 52);
-  if (e.mirror) { // 거울 셀카: part of the blow flies back at whoever threw it
-    const back = e.mirrorSub ? shikiBody(e.mirrorSub) || A : A;
-    beam(at, back.chestPos(), 0xf5b3f0, 0.08, 320); camFlash(at, 0.8);
-    back.flash(0xf5b3f0, 1); back.jit = 0.35; num(back.chestPos(), '−' + e.mirror, 'self');
-    t((e.mirrorBy ? shortOf(e.mirrorBy) + '의 거울' : '거울') + ' · 피해 −' + Math.round(TUNE.mirrorCut * (e.mirrorK || 1) * 100) + '%', CSSC.hongchan); tag(back, '거울에 반사됨 −' + e.mirror, '#f5b3f0', 26);
-    // V50.5: a teammate's mirror — a line of light from 홍찬 to whoever it stood in for
-    if (e.mirrorBy && F[e.mirrorBy] && F[e.mirrorBy].on) { const M = F[e.mirrorBy]; beam(M.chestPos(), at, 0xf5b3f0, 0.05, 260); M.flash(0xf5b3f0, 0.7); }
-    mirrorStand(null, false);
-  }
+  replyFx(A, D, e, at, d, t);
   if (e.unInf === 'spear') t('방패까지 훔쳤다', '#a4efbf');
   else if (e.unInf === 'weapon') t('도구가 방패를 뚫었다', '#a4efbf');
   else if (e.unInf === 'breach') t('방패가 없어진 틈', '#a4efbf');
-  if (e.ampBroken) t('영역전연이 찢겼다', '#8fe3ff');
-  if (e.nailAdd) { t('광대 자국 +' + e.nailAdd + ' · 자국 ' + e.nailed, '#ffb98a'); D.setNails(e.nailed); }
-  if (e.shield !== undefined) { emit(ADD, { at: at.clone().addScaledVector(d, -0.4), n: 26, speed: [0.5, 2], color: [0x8a3ad0, 0xc89cff], size: [0.15, 0.3], life: [0.4, 0.7], drag: 2 }); t('뱃속 덩어리가 대신 막았다 · 남은 ' + e.shield, '#ecb886'); }
-  if (e.ampOff) tag(A, '전연 해제', '#8fe3ff', 52);
   if (e.broke) tag(A, META[e.mv].ko + (A.id === 'toji' ? ' 들통' : ' 고장'), '#ffd36b', 52);
   if (e.rikaCe) tag(A, '우유 기운 · 주력 +' + e.rikaCe, '#d8c4ff', 52);
   if (e.selfDmg) { A.flash(0xd8c4ff, 1); num(A.chestPos(), '−' + e.selfDmg, 'self'); tag(A, e.mv === 'speech' ? '목이 상했다' : '폭탄에 휘말림', '#c49bff', 26); if (e.mv === 'selfPurple') go(knock(A, d.clone().negate(), 1.4, 0.4, 420)); }
@@ -235,11 +227,6 @@ async function blackFlash(A, D, at) {
   camShake(0.9); camKick(0.5);
   await wait(60);
 }
-function amped(A, e) {
-  if (!e.amp) return;
-  A.aura = { color: [0x8fe3ff, 0xd9f6ff], rate: 70 }; A.actAura = true;
-  if (e.ampOn) { callout('領域展延', '영역전연', '#8fe3ff', true); tag(A, '영역전연 · 방어 무시', '#8fe3ff', 52); }
-}
 function unAmp(A) { if (A.actAura) { A.aura = null; A.actAura = false; } }
 // 특급의 기세: cursed energy pours off a special grade while a technique runs (doAct clears it when the move ends)
 function sgAura(A, colors, rate) { A.aura = { color: colors, rate: rate || 70 }; A.actAura = true; }
@@ -252,7 +239,7 @@ function pressure(A, color, k) {
   dust(p, Math.round(10 * k), 1.4); camShake(0.15 * k);
 }
 const gojoBlock = (D, A, e) => (e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : D.chestPos());
-// 한길 swings a pickaxe and knocks blocks loose; 하율's swings come with a cloud of stink
+// 한길 swings a pickaxe and knocks blocks loose
 const SG_MELEE = {
   gojo: {
     start(A) { A.setProp('pickaxe'); },
@@ -263,15 +250,6 @@ const SG_MELEE = {
       shock(at, 0x9fa1a8, 1.4, 320); impact({ at, blur: 0.4, chroma: 0.015, ms: 320 }); camKick(0.3);
     },
     end(A) { A.setProp(null); }
-  },
-  sukuna: {
-    start(A) { stink(A.chestPos(), 10, 0.6); },
-    tap(A, D) { const at = D.chestPos(); stink(at, 8, 0.8); stinkLines(D.headPos().add(new V3(0, 0.2, 0))); },
-    hit(A, D) {
-      const at = D.chestPos();
-      stink(at, 26, 1.4, 0.3); flies(D.headPos().add(new V3(0, 0.3, 0)), 6, 1300); stinkLines(D.headPos().add(new V3(0, 0.25, 0)), 0x9aae3a, 1.3);
-      D.expr('hurt', 900); impact({ at, blur: 0.3, chroma: 0.015, ms: 320 }); camKick(0.25);
-    }
   }
 };
 
@@ -279,17 +257,15 @@ const SG_MELEE = {
 // [pose, ms, what happens at the end of the step: 'tap' | 'hit' | sound]
 const MELEE = {
   strike: { seq: [['swordUp', 110], ['swordDown', 70, 'tap', 'heavy'], ['swordSide', 95], ['swordSweep', 70, 'hit', 'heavy']], color: 0xcfd2da },
-  claw: { seq: [['clawUp', 105], ['clawDown', 70, 'tap'], ['clawUpL', 95], ['clawDownL', 70, 'hit']], color: 0xc8d860 },
   slash: { seq: [['windR', 90], ['lowKick', 65, 'tap'], ['windL', 80], ['lowKickL', 65, 'tap'], ['windR', 80], ['lowKick', 70, 'hit']], color: 0xd8c4ff, low: true },
   blunt: { seq: [['lipstick', 170], ['windR', 90], ['palm', 70, 'hit']], color: 0xff7aa8, lips: true }, // 야동: lipstick on, then a slap
-  hammer: { seq: [['cheekWind', 150], ['cheekHit', 75, 'hit', 'heavy']], color: 0xffb98a, cheek: true },
   fist: { seq: [['jabR', 45, 'tap'], ['jabL', 45, 'tap'], ['roundR', 75, 'hit']], color: 0xa4efbf, fast: true },
   mstrike: { seq: [['jabR', 55, 'tap'], ['windR', 90], ['palm', 70, 'hit']], color: 0x9be8ee }, // 아으: a jab, then a slap
   paw: { seq: [['jabR', 65, 'tap'], ['jabL', 65, 'tap'], ['windR', 90], ['jabR', 70, 'hit']], color: 0xffb3d1 },
   rod: { seq: [['jabR', 60, 'tap'], ['jabL', 60, 'tap'], ['windR', 85], ['palm', 70, 'hit']], color: 0xfff1b0, oily: true },
   gfist: { seq: [['jabR', 55, 'tap'], ['jabL', 55, 'tap'], ['roundR', 75, 'hit']], color: 0xecb886 },
   jfist: { seq: [['flex', 140], ['jabR', 60, 'tap'], ['jabL', 60, 'tap'], ['windR', 80], ['jabR', 75, 'hit', 'heavy']], color: 0xffc06a, muscle: true },
-  pen: { seq: [['jabR', 50, 'tap'], ['windR', 70], ['jabR', 50, 'tap'], ['thrust', 70, 'hit']], color: 0xb4d8f5 },         // 형진: jabs with the pencil
+  pen: { seq: [['jabR', 50, 'tap'], ['windR', 70], ['jabR', 50, 'tap'], ['thrust', 70, 'hit']], color: 0xb4d8f5 },         // 앤드류: jabs with the pencil
   dribble: { seq: [['dribbleLow', 110, 'tap'], ['jabL', 60, 'tap'], ['roundR', 75, 'hit', 'heavy']], color: 0xffb070, ball: true }, // 호창
   stick: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['twoUp', 110], ['twoDown', 75, 'hit']], color: 0xf5b3f0 }, // 홍찬: the selfie stick
   tap: { seq: [['yawn', 180], ['palm', 70, 'hit']], color: 0xa0ecdc, lazy: true },                                  // 채호: a yawn, then a lazy slap
@@ -297,7 +273,8 @@ const MELEE = {
   jab: { seq: [['jabL', 55, 'tap'], ['stanceN', 60], ['jabL', 55, 'tap'], ['jabL', 70, 'hit']], color: 0xf48fb1 },
   counter: { seq: [['windL', 60], ['jabL', 60, 'hit', 'heavy']], color: 0xff7ab0, fast: true, ghost: 0xff7ab0 },
   // (V77) 재규: the ball kept up on the knee, then kicked at the target (규언 drops it after a couple; 재원 never does)
-  liftG: { seq: [['juggle', 150, 'tap'], ['stanceHc', 120], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 },
+  liftG: { seq: [['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
+    seq0: [['juggle', 150], ['stanceHc', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
   liftJ: { seq: [['juggle', 80, 'tap'], ['stanceHc', 70], ['juggle', 80, 'tap'], ['stanceHc', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 }
 };
 async function doMelee(A, D, e) {
@@ -307,19 +284,18 @@ async function doMelee(A, D, e) {
   await hopBack(A, D, 4.6, 360);
 }
 // the exchange itself, without stepping back (for moves that add something after);
-// o.mv / o.sg: someone else's basic and flourishes (대하율 strikes with 하율's 겨드랑이 펀치)
+// o.mv: someone else's basic (최홍림 strikes with 홍림's)
 async function doMeleeNoHop(A, D, e, o) {
   const M = MELEE[(o && o.mv) || e.mv] || MELEE.strike;
-  // 한길's and 하율's own basics get their own flourishes (SG_MELEE)
-  const X = o && o.sg ? SG_MELEE[o.sg] : (A.id === 'gojo' && e.mv === 'strike') || (A.id === 'sukuna' && e.mv === 'claw') ? SG_MELEE[A.id] : null;
-  amped(A, e);
+  // 한길's own basic gets its own flourishes (SG_MELEE)
+  const X = A.id === 'gojo' && e.mv === 'strike' ? SG_MELEE.gojo : null;
   if (A.id === 'toji') A.setProp(null);
   if (X) X.start(A, D, e);
   await approach(A, D, e.blocked ? 1.35 : 1.0, M.fast ? 150 : 220, { ghost: M.fast ? M.ghost || 0xa4efbf : undefined });
-  for (const [pose, ms, what, sound] of M.seq) {
+  if (e.lift === 0) sayBubble(() => A.headPos(), '앗', 0.36, 700);
+  for (const [pose, ms, what, sound] of e.lift === 0 ? M.seq0 : M.seq) {
     // V50.1: a wind-up coils in slow-fast-slow, a blow snaps out, the last one carries a little past and settles back
     A.to(P[pose], ms, what === 'hit' ? EASE.back : what ? EASE.out : EASE.inOut);
-    if (M.cheek && what === 'hit' && A.cheekPop) A.cheekPop(ms + 320, 1.4); // 제웅: the cheekbone swells as it swings in
     if (sound) snd(sound); else if (what) snd('whoosh');
     await wait(ms * 0.85);
     if (X && X[what] && !e.blocked && !e.evaded) X[what](A, D, e);
@@ -335,20 +311,12 @@ async function doMeleeNoHop(A, D, e, o) {
     }
     if (what === 'tap') {
       tap(A, D, e, M.color);
-      if (M.marks && !e.blocked) clawMarks(D, M.marks);
-      if (M.slash && !e.blocked) slash(D.chestPos(), M.slash, 0.75, 300, rnd(-1, 1));
     }
     if (what === 'hit') {
-      if (M.marks && !e.blocked) clawMarks(D, M.marks);
-      if (M.slash && !e.blocked && !e.evaded) slash(D.chestPos(), M.slash, 0.9, 340, rnd(-0.6, 0.6));
-      if (M.cheek && !e.blocked && !e.evaded) { const c = A.cheekPos ? A.cheekPos(D) : A.headPos(); shock(c, 0xffb98a, 0.55, 240); sparks(c, 0xffffff, 10, 0.5); ring(D.chestPos(), 0xffb98a, 0.1, 1.1, 260, dirFrom(D, A)); }
       await landHit(A, D, e, { melee: true, color: M.color });
     }
   }
+  if (e.lift !== undefined) tag(A, '리프팅 ' + e.lift + '개' + (e.liftAura ? ' · AURA ' + (e.lift ? '+' : '−') + Math.abs(e.liftAura) : ''), e.lift ? '#a8c0ff' : '#9fa8c0', 52); // (V7) 규언
   if (X && X.end) X.end(A);
   unAmp(A);
-}
-function clawMarks(D, color) {
-  const at = D.chestPos(), r = rnd(-0.5, 0.5) - 0.9;
-  for (let i = 0; i < 3; i++) slash(at.clone().add(new V3(0, (i - 1) * 0.16, 0)), color || 0xff3048, 0.5, 320, r);
 }

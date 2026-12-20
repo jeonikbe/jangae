@@ -87,7 +87,6 @@ const motes = (() => {
 const MOTE = Object.assign({
   base: { up: 0.25, size: 0.06, op: 0.55, add: true, sway: 0.08 },
   swords: { up: -0.18, size: 0.06, op: 0.55, add: true, sway: 0.08 },
-  volcano: { up: 0.15, size: 0.05, op: 0.4, add: true, sway: 0.12 }
 }, ARENA_MOTE);
 let moteNow = MOTE.base;
 function moteStyle(id) {
@@ -109,25 +108,6 @@ const rain = (() => {
 
 /* ---------- domains: the world itself changes ---------- */
 const domMesh = (geo, mat, parent, x, y, z, ry, o) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; parent.add(m); if (o !== false) { const ol = new THREE.Mesh(geo, OUTL); ol.scale.setScalar(1.03); m.add(ol); } return m; };
-// 쓰레기장 (하율): a heap of rubbish rises behind its owner — bags, bins, boxes, a skip
-const shrine = new THREE.Group(); shrine.visible = false; scene.add(shrine);
-(() => {
-  const bag = toon(0x1c1e22), bag2 = toon(0x2a4a24), bin = toon(0x4a6a3a), lid = toon(0x3a5a2e), box = toon(0x9a7448), skip = toon(0x2f6a3e), rust = toon(0x6a4a2a);
-  const sph = new THREE.SphereGeometry(1, 12, 10);
-  // the skip in the middle, overflowing
-  domMesh(new THREE.BoxGeometry(7, 3, 4), skip, shrine, 0, 1.5, 0);
-  domMesh(new THREE.BoxGeometry(7.4, 0.3, 4.4), rust, shrine, 0, 3.05, 0);
-  for (let i = 0; i < 26; i++) {
-    const a = rnd(0, TAU), r = rnd(0, 6.5), x = Math.cos(a) * r, z = Math.sin(a) * r * 0.7;
-    const h = Math.max(0, 3.4 - r * 0.45);
-    const m = domMesh(sph, i % 3 ? bag : bag2, shrine, x, h + rnd(0.4, 1), z, rnd(0, TAU)); m.scale.set(rnd(0.7, 1.2), rnd(0.6, 0.9), rnd(0.7, 1.1));
-  }
-  for (let i = 0; i < 10; i++) { const a = rnd(0, TAU), r = rnd(3, 7); domMesh(new THREE.BoxGeometry(rnd(0.8, 1.5), rnd(0.6, 1.2), rnd(0.8, 1.4)), box, shrine, Math.cos(a) * r, rnd(0.4, 2.4), Math.sin(a) * r * 0.7, rnd(0, TAU)); }
-  for (const [x, z] of [[-5.2, 2.6], [5.4, 2.2], [-3, 3.2], [4, -2.6]]) { domMesh(new THREE.CylinderGeometry(0.7, 0.6, 1.8, 12), bin, shrine, x, 0.9, z); domMesh(new THREE.CylinderGeometry(0.78, 0.78, 0.2, 12), lid, shrine, x + 0.2, 1.95, z, 0.3).rotation.z = 0.25; }
-  // a haze of smell over it
-  const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.smoke || TEX.glow, color: 0x9aae3a, transparent: true, opacity: 0.5, depthWrite: false }));
-  eye.scale.set(16, 9, 1); eye.position.set(0, 5, 0); shrine.add(eye); shrine.userData.eye = eye;
-})();
 // 모루 지옥 (한길): anvils stand all round the fight and more hang over it on chains
 const voidRings = (() => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
@@ -227,32 +207,6 @@ const garden = (() => {
   G.add(lamp);
   return G;
 })();
-// 헬스장 (주환): a gym rises round the fight — racks of dumbbells, squat racks, mirrors on the walls
-const ironMount = (() => {
-  const G = new THREE.Group(); G.visible = false; scene.add(G);
-  const steel = toon(0xb8bcc6), black = toon(0x1c1c22), red = toon(0xc8322a), mirror = toon(0x9fb4c8), wallM = toon(0x3a3a44);
-  for (let i = 0; i < 16; i++) {
-    const a = i / 16 * TAU, r = 16.5, x = Math.cos(a) * r, z = Math.sin(a) * r, ry = -a + Math.PI / 2;
-    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g);
-    domMesh(new THREE.BoxGeometry(4, 6, 0.4), wallM, g, 0, 3, -0.6);
-    domMesh(new THREE.BoxGeometry(3.4, 3.2, 0.08), mirror, g, 0, 3.2, -0.38, 0, false);
-    if (i % 2) {
-      // a squat rack with a loaded bar
-      for (const sx of [-1.1, 1.1]) domMesh(new THREE.BoxGeometry(0.16, 3.2, 0.16), steel, g, sx, 1.6, 0.6);
-      domMesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 8), steel, g, 0, 2.2, 0.6).rotation.z = Math.PI / 2;
-      for (const sx of [-1.35, 1.35]) domMesh(new THREE.CylinderGeometry(0.55, 0.55, 0.12, 16), i % 4 === 1 ? red : black, g, sx, 2.2, 0.6).rotation.z = Math.PI / 2;
-    } else {
-      // a dumbbell rack
-      domMesh(new THREE.BoxGeometry(3, 0.8, 0.8), black, g, 0, 0.4, 0.4);
-      for (let k = 0; k < 5; k++) { const db = new THREE.Group(); db.position.set(-1.2 + k * 0.6, 0.95, 0.4); g.add(db); domMesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), steel, db, 0, 0, 0).rotation.x = Math.PI / 2; for (const sz of [-0.22, 0.22]) domMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.12, 6), black, db, 0, 0, sz).rotation.x = Math.PI / 2; }
-    }
-  }
-  // a ring of yellow floor tape round the lifting area
-  const lava = new THREE.Mesh(new THREE.RingGeometry(12.6, 13.0, 64), new THREE.MeshBasicMaterial({ color: 0xf2c230, transparent: true, opacity: 0, depthWrite: false }));
-  lava.rotation.x = -Math.PI / 2; lava.position.y = 0.04; G.add(lava); G.userData.lava = lava;
-  return G;
-})();
-
 // (V66) 「오줌받아라」 (야동): a public restroom rises round the fight — tiled walls, a ring of urinals between stall walls, puddles on the floor
 const toiletRoom = (() => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
@@ -328,21 +282,17 @@ const hellPit = (() => {
 /* ---------- palettes: the arenas' (arenas.js) and the domains' ---------- */
 const ENV = Object.assign({}, ARENA_ENV, {
   void: { top: 0x23262e, mid: 0x4a4f5a, bot: 0x8a909c, fog: 0x5e646f, ground: 0x6a6d75, outer: 0x45484f, hs: 0xe6ecff, hg: 0x3a3d45, hi: 0.82, key: 0.85, stars: 0, near: 34, far: 170, moon: 0, mote: 0xffe0a0 },
-  shrine: { top: 0x15160c, mid: 0x34361a, bot: 0x5e622a, fog: 0x34361c, ground: 0x5a5a3a, outer: 0x24241a, hs: 0xd4e27a, hg: 0x1a1a10, hi: 0.68, key: 0.45, stars: 0, near: 20, far: 95, moon: 0, mote: 0xa8b45a },
   swords: { top: 0x5a9cff, mid: 0xa8d0ff, bot: 0xffe6f2, fog: 0xd8e8ff, ground: 0x86cc66, outer: 0x5aa848, hs: 0xffffff, hg: 0x4a6a3a, hi: 0.82, key: 0.75, stars: 0, near: 30, far: 150, moon: 0, mote: 0xffd8ec },
   garden: { top: 0x07080f, mid: 0x11131f, bot: 0x1c1e2e, fog: 0x10121c, ground: 0x4a4660, outer: 0x14141a, hs: 0xb4c0f0, hg: 0x1a1a24, hi: 0.84, key: 0.56, stars: 0, near: 22, far: 90, moon: 0, mote: 0x9fc8ff }, // 밤샘 피시방: a dark room lit by the monitors
-  volcano: { top: 0x16161a, mid: 0x26262c, bot: 0x3a3a44, fog: 0x222228, ground: 0x34343a, outer: 0x18181c, hs: 0xfff4e0, hg: 0x101014, hi: 0.82, key: 0.75, stars: 0, near: 22, far: 100, moon: 0, mote: 0xffffff },
-  // 농구 코트 (호창): an indoor gym under bright lights, a wooden floor (the court itself is built in moves/hochang.js)
-  court: { top: 0x1c2030, mid: 0x3a4258, bot: 0x6a6e80, fog: 0x2a2e3c, ground: 0xc8904a, outer: 0x8a6a3a, hs: 0xfff6e8, hg: 0x5a4020, hi: 0.86, key: 0.8, stars: 0, near: 26, far: 110, moon: 0, mote: 0xfff2d0 },
   // (V66) 오줌받아라: a yellowish tiled restroom under flat light; 광대지옥: a red sky over a dark floor
   toilet: { top: 0xf6eab8, mid: 0xe8d890, bot: 0xd8c870, fog: 0xe0d290, ground: 0xd6cc9c, outer: 0xb8a868, hs: 0xfffbe8, hg: 0x8a7a30, hi: 0.86, key: 0.72, stars: 0, near: 24, far: 110, moon: 0, mote: 0xfff1a0 },
   hell: { top: 0x1a0406, mid: 0x4a0a0c, bot: 0x8a1a14, fog: 0x3a0808, ground: 0x2e1010, outer: 0x1a0606, hs: 0xffb0a0, hg: 0x200404, hi: 0.8, key: 0.6, stars: 0, near: 20, far: 95, moon: 0, mote: 0xff6a3a },
   // (V5.7) 사회주의: a grey square under a dull red sky
   social: { top: 0x4a1418, mid: 0x7a3434, bot: 0xb89088, fog: 0x6a4644, ground: 0x6a6468, outer: 0x4a4448, hs: 0xffe4dc, hg: 0x3a2c2c, hi: 0.82, key: 0.7, stars: 0, near: 24, far: 110, moon: 0, mote: 0xffd0b0 }
 });
-const DOMAIN_ENVS = ['void', 'shrine', 'swords', 'garden', 'volcano', 'court', 'toilet', 'hell', 'social'];
+const DOMAIN_ENVS = ['void', 'swords', 'garden', 'toilet', 'hell', 'social'];
 let envBase = 'school', envName = 'school';
-const envW = { void: 0, shrine: 0, swords: 0, garden: 0, volcano: 0, court: 0, toilet: 0, hell: 0, social: 0 };
+const envW = { void: 0, swords: 0, garden: 0, toilet: 0, hell: 0, social: 0 };
 const cA = new THREE.Color(), cB = new THREE.Color();
 const KEY_C = 0xfff1e0, MOON_C = 0xdfe4ff;
 function applyEnv(from, to, p) {
@@ -373,7 +323,7 @@ function setTheme(id) {
   moteStyle(id);
   rain.visible = id === 'rooftop';
   for (const k of DOMAIN_ENVS) envW[k] = 0;
-  shrine.visible = false; voidRings.visible = false; swordField.visible = false; garden.visible = false; ironMount.visible = false; court.visible = false; toiletRoom.visible = false; hellPit.visible = false; socialSquare.visible = false;
+  voidRings.visible = false; swordField.visible = false; garden.visible = false; toiletRoom.visible = false; hellPit.visible = false; socialSquare.visible = false;
   applyEnv(ENV[id], ENV[id], 1);
 }
 // (V63) 최적화 모드 lets go of every arena built so far and of its floor picture (they are made again when next needed):
@@ -407,13 +357,6 @@ function keepArena(id) {
   arenaUse.push(id);
   while (arenaUse.length > ARENA_KEEP) { const old = arenaUse.shift(); if (old !== envBase) { try { dropArena(old); } catch (err) { console.error(err); } } }
 }
-// the shrine stands behind its owner, its gate facing the fight
-function placeShrine(owner, foe) {
-  const d = owner.pos.clone().sub(foe ? foe.pos : new V3()); d.y = 0; if (d.lengthSq() < 0.01) d.set(1, 0, 0); d.normalize();
-  const p = d.multiplyScalar(22);
-  shrine.position.x = p.x; shrine.position.z = p.z; shrine.scale.setScalar(1.5);
-  shrine.rotation.y = Math.atan2(-p.x, -p.z);
-}
 // a domain opening or closing: the world's palette slides over
 function setEnv(name, ms) {
   if (name === 'normal') name = envBase;
@@ -427,12 +370,9 @@ function setEnv(name, ms) {
   from.kc = key.color.getHex(); from.mc = moon.material.color.getHex();
   const to = ENV[name] || ENV[envBase];
   const prev = envName; envName = name;
-  if (name === 'shrine') shrine.visible = true;
   if (name === 'void') voidRings.visible = true;
   if (name === 'swords') swordField.visible = true;
   if (name === 'garden') garden.visible = true;
-  if (name === 'volcano') ironMount.visible = true;
-  if (name === 'court') court.visible = true;
   if (name === 'toilet') toiletRoom.visible = true;
   if (name === 'hell') hellPit.visible = true;
   if (name === 'social') socialSquare.visible = true;
@@ -445,12 +385,9 @@ function setEnv(name, ms) {
     const g = themeObj[envBase];
     if (g) { const dv = lerp(dressed0, dressed1, p); g.visible = dv > 0.02; g.position.y = -(1 - dv) * 40; }
   }, EASE.inOut).then(() => {
-    if (envName !== 'shrine') shrine.visible = false;
     if (envName !== 'void') voidRings.visible = false;
     if (envName !== 'swords') swordField.visible = false;
     if (envName !== 'garden') garden.visible = false;
-    if (envName !== 'volcano') ironMount.visible = false;
-    if (envName !== 'court') court.visible = false;
     if (envName !== 'toilet') toiletRoom.visible = false;
     if (envName !== 'hell') hellPit.visible = false;
     if (envName !== 'social') socialSquare.visible = false;
@@ -486,15 +423,9 @@ function updateWorld(dt, rt) {
   }
   const rt0 = themeObj.rooftop;
   if (rt0 && rt0.visible) rt0.userData.blink.material.opacity = Math.sin(rt * 3) > 0.2 ? 1 : 0.15;
-  if (shrine.visible) {
-    shrine.position.y = -24 * (1 - EASE.out(envW.shrine));
-    shrine.userData.eye.material.opacity = (0.35 + Math.sin(rt * 1.5) * 0.12) * envW.shrine;
-  }
   if (voidRings.visible) voidRings.position.y = -7 * (1 - EASE.out(envW.void));
   if (swordField.visible) placeSwords(EASE.out(envW.swords));
-  if (ironMount.visible) { ironMount.position.y = -18 * (1 - EASE.out(envW.volcano)); ironMount.userData.lava.material.opacity = envW.volcano * 0.9; }
   if (garden.visible) garden.position.y = -16 * (1 - EASE.out(envW.garden)); // the PC방 rises out of the floor
-  if (court.visible) court.position.y = -14 * (1 - EASE.out(envW.court)); // the court's hoops and stands rise out of the floor
   if (toiletRoom.visible) toiletRoom.position.y = -12 * (1 - EASE.out(envW.toilet)); // (V66) the restroom rises out of the floor
   if (hellPit.visible) hellPit.position.y = -16 * (1 - EASE.out(envW.hell));      // (V66) the cheekbones jut up out of hell
   if (socialSquare.visible) socialSquare.position.y = -16 * (1 - EASE.out(envW.social)); // (V5.7) the square rises out of the floor

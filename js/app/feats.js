@@ -1,14 +1,12 @@
 'use strict';
 /* ---------- V50.3 업적: small goals across fights, kept in this browser (store 'feats': id → when it was earned).
-   Checked when a fight ends (battle.js finishBattle), when a highlight is saved (records.js), when 1000판 finishes (sim.js)
-   and when a watched tournament gets its champion (tour.js). A replay never counts. ---------- */
-// (V66) 67급 하율 stands above 특급
-const gradeRank = id => (GRADE_67.has(id) ? -1 : GRADE_N[id]);
+   Checked when a 대전 1인 fight ends (battle.js finishBattle). ---------- */
+const gradeRank = id => GRADE_N[id];
 // (V81) only the 8 hard ones are left (the user's list): 한길잡기 is new; the rest were cut, their saved marks are simply no longer shown
 const FEATS = [
-  // played by you (직접 대전): your side is the first team
-  { id: 'hangil', k: '길', name: '한길잡기', how: '1급 이하 캐릭터로 1:1에서 한길 이기기', test: c => c.won && c.foes.length === 1 && c.foes[0] === 'gojo' && c.mine.length === 1 && gradeRank(c.mine[0]) > 0 }, // (V5.6) 1:1 only
-  { id: 'streak10', k: '패', name: '10연승', how: '직접 대전에서 10번 연속 이기기', test: c => c.won && c.streak >= 10 },
+  // played by you (대전 1인): your side is the first team
+  { id: 'hangil', k: '길', name: '한길잡기', how: '1급 이하 캐릭터 1~3명으로 한길 한 명 이기기', test: c => c.won && c.foes.length === 1 && c.foes[0] === 'gojo' && c.mine.every(id => gradeRank(id) > 0) }, // (V7) up to three of them (V5.6: 1:1 only)
+  { id: 'streak10', k: '패', name: '10연승', how: '대전 1인에서 10번 연속 이기기', test: c => c.won && c.streak >= 10 },
   { id: 'comeback', k: '역', name: '역전승', how: '체력이 크게 밀리다가 이기기', test: c => c.won && c.behind <= -0.4 },
   { id: 'perfect', k: '완', name: '완벽한 승리', how: '모두 체력 80% 이상 남기고 이기기', test: c => c.won && c.mine.every(id => c.frac(id) >= 0.8) },
   { id: 'clutch', k: '위', name: '기사회생', how: '남은 체력 10% 이하로 이기기', test: c => c.won && c.up.length > 0 && c.up.every(id => c.frac(id) <= 0.1) },
@@ -18,12 +16,6 @@ const FEATS = [
 ];
 const hasFeat = id => !!store.get('feats', {})[id];
 function earnFeat(f) { const m = store.get('feats', {}); m[f.id] = Date.now(); store.set('feats', m); return f; }
-// the counted ones that have just reached their number
-function checkCounters() {
-  const got = [];
-  for (const f of FEATS) if (f.need && !hasFeat(f.id) && f.have() >= f.need()) got.push(earnFeat(f));
-  return got;
-}
 // what a finished fight tells: whose side won, who is still up and with how much, 크리티컬, 영역 대결, knock-outs
 function featCtx(end) {
   const side = battle.side, mine = battle.L[side], foes = battle.L[1 - side];
@@ -45,13 +37,12 @@ function checkFeats(end) {
   if (!battle || battle.featsDone || battle.skipped || mode.kind === 'replay' || !battle.ev || !battle.ev[0] || !battle.ev[0].s) return []; // (V6.1) not after 결과로
   battle.featsDone = true;
   const got = [];
-  if (battle.pvp) return checkCounters(); // (V6.3) 2인 대전: no 업적 for either side
-  if (battle.side !== null) {
+  // (V7, the user) 업적 are earned in 대전 1인 and nowhere else: not in 2인, AI 매칭, 토너먼트, 1000판 or a replay
+  if (mode.kind === 'play' && !battle.pvp && battle.side !== null) {
     const c = featCtx(end);
-    if (c.won) { const w = new Set(store.get('featWins', [])); for (const id of c.mine) w.add(id); store.set('featWins', [...w]); }
     for (const f of FEATS) if (f.test && !hasFeat(f.id) && f.test(c)) got.push(earnFeat(f));
-  } else store.set('featWatch', store.get('featWatch', 0) + 1); // watched to the end (AI 매칭, 토너먼트, 1000판 대진)
-  return got.concat(checkCounters());
+  }
+  return got;
 }
 // a card drops in at the top for each new one, one after another
 function featToast(list) {
@@ -78,7 +69,7 @@ function renderFeats() {
     const k = el('span', 'fk', f.k); k.setAttribute('aria-hidden', 'true');
     const tx = el('div', 'fx'); tx.append(el('b', '', f.name), el('small', '', f.how));
     d.append(k, tx);
-    const tail = on ? when(m[f.id]).split(' ')[0] : f.need ? Math.min(f.have(), f.need()) + '/' + f.need() : '';
+    const tail = on ? when(m[f.id]).split(' ')[0] : '';
     if (tail) d.append(el('span', 'fv', tail));
     d.setAttribute('aria-label', f.name + (on ? ' · 달성' : ' · 아직') + ' — ' + f.how);
     box.append(d);

@@ -1,22 +1,6 @@
 'use strict';
-/* ---------- (V77) 코윤 (좌파·왼손·재산몰수): (V5.9) 재산몰수, 좌파 드래프트, 탄핵, 두뇌 가속 (reading a technique, a left answering it);
-   독 바르기 stays for old replays ---------- */
+/* ---------- (V77) 코윤 (좌파·왼손·재산몰수): (V5.9) 재산몰수, 좌파 드래프트, 탄핵, 두뇌 가속 (reading a technique, a left answering it); ---------- */
 const KY = 0xc2185b, KYP = 0x9b4dff;
-function poisonPuff(D, n) {
-  emit(ADD, { at: D.chestPos(), n: n || 20, speed: [0.3, 1.4], dir: UPV, cone: 0.9, color: [0x9b4dff, 0x5a1a8a, 0xd8a8ff], size: [0.06, 0.16], life: [0.5, 1.0], drag: 1.2, grav: -0.6 });
-}
-// 독 바르기: the poisoned left hand rakes once
-async function doPoison(A, D, e) {
-  callout('毒', '독 바르기', CSSC.koyun, true);
-  await approach(A, D, e.blocked ? 1.35 : 1.0, 200);
-  A.to(P.clawUpL, 120, EASE.inOut); await wait(120);
-  A.to(P.clawDownL, 70, EASE.back); snd('whoosh'); await wait(60);
-  if (!e.blocked && !e.evaded) { clawMarks(D, KYP); poisonPuff(D, 26); D.flash(KYP, 0.7); }
-  await landHit(A, D, e, { melee: true, color: KYP, kd: 0.3 });
-  if (e.poison) tag(A, '독 ' + e.poison + '겹', '#d8a8ff', 52);
-  await wait(200); camFree(4.5);
-  await hopBack(A, D, 4.6, 340);
-}
 // 재산몰수: "재산몰수!" — a slap of the left hand, and gold runs from the target's pockets to his
 async function doSeize(A, D, e) {
   callout('没収', '재산몰수', CSSC.koyun, true);
@@ -72,15 +56,6 @@ async function doBrain(e) {
   if (D && D.on && !D.down) { D.jit = 0.3; D.expr('hurt', 700); tag(D, '「' + META[e.mv].ko + '」 읽힘 · 취소', '#ff9ac8', 26); sayBubble(() => D.headPos(), '어…?', 0.36, 800, null, 0.3); }
   hud(e);
   await wait(700);
-}
-// 독: at the start of a poisoned fighter's turn
-async function doPoisonTick(e) {
-  const A = F[e.a];
-  if (!A || !A.on) { hud(e); return wait(100); }
-  poisonPuff(A, 18); A.flash(KYP, 0.5); num(A.chestPos(), '−' + e.dmg, 'self');
-  tag(A, e.left ? '독 · 남은 ' + e.left + '겹' : '독이 빠졌다', '#d8a8ff', 20);
-  hud(e);
-  await wait(360);
 }
 // (V5.9) 탄핵: a huge gavel drops out of the sky on the target; for a while its increases count for nothing
 async function doImpeach(A, D, e) {

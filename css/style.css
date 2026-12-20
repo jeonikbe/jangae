@@ -466,7 +466,7 @@ details.more[open]>*:not(summary){margin-top:10px}
 .plate.ko .face::after{content:"KO";position:absolute;inset:-2px;display:grid;place-items:center;border-radius:50%;background:rgba(8,7,18,.45);font-family:var(--f-disp);font-size:26px;line-height:1;color:var(--hanji);text-shadow:0 2px 0 #000;transform:rotate(-10deg);animation:koStamp .45s var(--snap) both}
 .hud.duo .plate.ko .face::after{font-size:20px}.hud.trio .plate.ko .face::after{font-size:16px}
 @keyframes koStamp{0%{opacity:0;transform:rotate(-10deg) scale(2.6)}60%{opacity:1;transform:rotate(-10deg) scale(.9)}100%{transform:rotate(-10deg) scale(1)}}
-.pinfo{grid-area:info;min-width:0;display:grid;gap:4px;align-content:start}
+.pinfo{grid-area:info;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:start} /* (V7) never wider than its room: a long HP line (HP 1250 · 주력 120) pushed the bars and the name under the face on a phone */
 .plate.r .pinfo{text-align:right}
 .pname{font-family:var(--f-disp);font-weight:400;font-size:16px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 rgba(0,0,0,.75)}
 .pname .short{display:none}
@@ -510,6 +510,7 @@ details.more[open]>*:not(summary){margin-top:10px}
 .pnum{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--moon-2);font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 0 #000}
 .pnum b{font-family:var(--f-disp);font-weight:400;font-size:13px;color:var(--moon)}
 .plate.r .pnum{flex-direction:row-reverse}
+@media (max-width:520px){.pnum{flex-wrap:wrap;gap:0 4px;font-size:9.5px;letter-spacing:-.02em}.pnum b{font-size:11.5px}.hud.duo .pnum{font-size:9px}.hud.duo .pnum b{font-size:10.5px}}
 .chips{grid-area:chips;position:relative;display:block;line-height:0;max-height:44px;overflow:hidden}
 .plate.r .chips{text-align:right}
 /* (V6.2) 공격력 and 방어력: one line each, in a block of their own at the front (stage.js fillChips). The block floats, so the other
@@ -1070,7 +1071,6 @@ body.lite .view.enter .upd,body.lite .upd-tl.re .upd{animation-duration:.01s!imp
   #rsTitle,
   #rsTitle::after,
   .rs-btns .btn,
-  .plate.on .face,
   .plate.hit .face,
   .plate.hit .bar.hp .fill,
   .plate.hit .vhp,
@@ -1088,6 +1088,7 @@ body.lite .view.enter .upd,body.lite .upd-tl.re .upd{animation-duration:.01s!imp
   .skills.myturn .sk-face{animation-duration:.01s!important;animation-delay:0s!important}
   /* pop-ups that end hidden (move names, damage numbers, tags, the cut-in band, the VS): shown in place for their usual time, no movement */
   .num,.num.tag,#callout.on,#cutin .band,.vs-side,.vs-k,.vs-where{animation-name:holdFade!important;animation-timing-function:linear!important}
+  .plate.on .face,.plate .bar.hp.low .fill{animation:none}
   #game.danger::before{animation:none;opacity:.6}
   .rs-btns .btn.main::after,#wipe.on,.view.home .hole::before,.home-t .brush .seal,.mm.main>.mm-k::after,.view.enter .home-t h1::after,.plate.ko .face::after{animation:none}
   #lines.on{animation:none}
@@ -1099,8 +1100,11 @@ body.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 /* (V63) a note on the arena cards: 최적화 모드 always fights on its own stage */
 .lite-only{display:none}
 body.lite .lite-only{display:block}
-body.lite #cutin .cimg,body.lite #cutin .ctext,body.lite .chip,body.lite .sk,body.lite .ut,body.lite .rs-in,body.lite .rs-seal,body.lite .cap.in .cbody,body.lite .sk.chosen .stamp,body.lite .ut.chosen .stamp,body.lite .turn.tick,body.lite .cap.in .who,body.lite .rs-tile,body.lite .rs-board,body.lite .rb-bar i,body.lite .ft,body.lite .ft.out,body.lite .sk-tip,body.lite .chip-pop,body.lite #rsTitle,body.lite #rsTitle::after,body.lite .rs-btns .btn,body.lite .plate.on .face,body.lite .plate.hit .face,body.lite .plate.hit .bar.hp .fill,body.lite .plate.hit .vhp,body.lite .plate.heal .vhp,body.lite .plate.heal .face,body.lite .plate.heal .bar.hp::before,body.lite .view.enter .panel,body.lite .view.enter .mm,body.lite .view.enter .home-t>*,body.lite .view.enter .abar,body.lite .view.enter .scroll>*,body.lite .view.enter .tabs,body.lite .view.enter .actions,body.lite .skills.myturn .sk-who b,body.lite .skills.myturn .sk-face{animation-duration:.01s!important;animation-delay:0s!important}
+body.lite #cutin .cimg,body.lite #cutin .ctext,body.lite .chip,body.lite .sk,body.lite .ut,body.lite .rs-in,body.lite .rs-seal,body.lite .cap.in .cbody,body.lite .sk.chosen .stamp,body.lite .ut.chosen .stamp,body.lite .turn.tick,body.lite .cap.in .who,body.lite .rs-tile,body.lite .rs-board,body.lite .rb-bar i,body.lite .ft,body.lite .ft.out,body.lite .sk-tip,body.lite .chip-pop,body.lite #rsTitle,body.lite #rsTitle::after,body.lite .rs-btns .btn,body.lite .plate.hit .face,body.lite .plate.hit .bar.hp .fill,body.lite .plate.hit .vhp,body.lite .plate.heal .vhp,body.lite .plate.heal .face,body.lite .plate.heal .bar.hp::before,body.lite .view.enter .panel,body.lite .view.enter .mm,body.lite .view.enter .home-t>*,body.lite .view.enter .abar,body.lite .view.enter .scroll>*,body.lite .view.enter .tabs,body.lite .view.enter .actions,body.lite .skills.myturn .sk-who b,body.lite .skills.myturn .sk-face{animation-duration:.01s!important;animation-delay:0s!important}
 body.lite .num,body.lite .num.tag,body.lite #callout.on,body.lite #cutin .band,body.lite .vs-side,body.lite .vs-k,body.lite .vs-where{animation-name:holdFade!important;animation-timing-function:linear!important}
+/* (V7) an endless animation must be switched off, not made .01s long: the ring round the face of whoever's turn it is (and the
+   last of an HP bar) ran a hundred times a second, flickering and repainting without a stop */
+body.lite .plate.on .face,body.lite .plate .bar.hp.low .fill{animation:none}
 body.lite #game.danger::before{animation:none;opacity:.6}
 body.lite .rs-btns .btn.main::after,body.lite #wipe.on,body.lite .view.home .hole::before,body.lite .home-t .brush .seal,body.lite .mm.main>.mm-k::after,body.lite .view.enter .home-t h1::after,body.lite .plate.ko .face::after{animation:none}
 body.lite #lines.on{animation:none}
