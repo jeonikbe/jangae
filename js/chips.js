@@ -23,7 +23,7 @@ function chipsFor(id, f, s) {
   if (f.pcroom > 0) own += TUNE.pcroomCut;
   if (f.peeD > 0) more *= 1 + TUNE.peeDef * f.peeD;
   if (f.wound > 0) more *= 1 + TUNE.drillCut;
-  if (id === 'gojo' && !f.burnout && !f.amp) cut += (1 - TUNE.infinityGuard) + (f.sixEyes ? TUNE.sixEyesCut : 0);
+  if (id === 'gojo' && !f.amp) cut += (1 - TUNE.infinityGuard) + (f.sixEyes && !f.burnout ? TUNE.sixEyesCut : 0); // (V6.4) the 방패 stays on under 기본 공격만
   const A = Math.round((atk - 1) * 100), D = Math.round(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more) * 100); // whole percents
   // (V6) both totals are shown (V6.2: unless 0%)
   // (V6.2) two chips, one under the other (stage.js fillChips puts them in their own two-line block)
@@ -37,9 +37,9 @@ function chipsFor(id, f, s) {
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
   if (simpleOn(f, s)) out.push(['간이영역', 'hot']);
   if (f.amp) out.push(['영역전연', 'hot']);
+  if (f.goal > 0) out.push(['세리머니 · 무적', 'hot']); // (V6.4)
   if (f.zone > 0) out.push(['크리티컬 존', 'hot']);
-  if (id === 'gojo' && f.burnout > 0) out.push(['방패 멈춤', 'warn']);
-  else if (id === 'yuta') { if (f.rika > 0) out.push(['우유 원샷 · ' + f.rika + '턴', 'hot']); if (f.gap) out.push(['미세한 틈새 ' + pctOf(TUNE.gapP[f.gap - 1]) + '%', 'hot']); }
+  if (id === 'yuta') { if (f.rika > 0) out.push(['우유 원샷 · ' + f.rika + '턴', 'hot']); if (f.gap) out.push(['미세한 틈새 ' + pctOf(TUNE.gapP[f.gap - 1]) + '%', 'hot']); }
   else if (id === 'nanami') { const lv = f.dress || 0; if (lv) out.push([lv >= TUNE.dressMax ? '완전한 여장괴물' : '여장 ' + lv + '/' + TUNE.dressMax, lv >= TUNE.monsterAt ? 'hot' : 'on']); }
   else if (id === 'toji' && f.tired) out.push(['체력 바닥', 'warn']);
   else if (id === 'panda') { if (f.gorilla > 0) out.push(['폭식 · ' + f.gorilla + '턴', 'hot']); if (allies.length && f.hp > f.maxHp * TUNE.tankAt) out.push(['탱커', 'on']); }
@@ -58,7 +58,7 @@ function chipsFor(id, f, s) {
   // ---- 3. what is being done to this fighter ----
   if (f.stun > 0) out.push(['행동 불가', 'warn']);
   else if (f.bind > 0) out.push(['기본 공격만 · 고함', 'warn']);
-  else if (f.burnout > 0 && id !== 'gojo') out.push(['기본 공격만', 'warn']);
+  else if (f.burnout > 0) out.push(['기본 공격만', 'warn']);
   if (f.poison > 0) out.push(['독 ' + f.poison + '겹', 'warn']);
   if (f.peeA > 0 || f.peeD > 0) out.push(['젖음 · 회복 불가', 'warn']);
   if (f.wound > 0) out.push(['상처 ' + f.wound + '턴', 'warn']);

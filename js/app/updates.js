@@ -18,6 +18,11 @@ const UPD_KINDS = {
 // small updates close to each other are gathered into one (old). V43 and before come from the user's notes and an earlier
 // summary; the fighter removed in V67 is left out by name.
 const UPDATES = [
+  { v: 'V6.4', d: '2026.12.20', c: {
+    bal: ['특급 피해 크게 증가.', '1급 이하 공격력·방어력 증가 감소(규언 빼고).', '2급 이하 정지·기본 공격만 확률 감소, 그 기술 피해 증가.', '주력이 남던 캐릭터 주력 사용량 증가.', '한길: 기본 공격만이어도 방패 유지.', '은우 우익 방어력 +65%.', '재원 완벽한 패스: 규언 AURA +50.', '1급 이하 등급·캐릭터 밸런스.'],
+    con: ['예성: 여드름 폭탄 추가, 피지 폭풍은 변신 전에도.', '재원 패시브 세리머니(무적).', '자홈 패시브 중독성.'],
+    sys: ['도감 설명을 짧고 쉽게.'],
+    art: ['규언 AURA +무한: 블랙홀 배경, 회오리, 빛.', '홍림 조금 작게.', '재원·호창·제웅·예성 옷을 바꿔 구분되게.'] } },
   { v: 'V6.3', d: '2026.12.19', c: {
     bal: ['익배 가스라이팅 6턴.', '밸런스는 공개 캐릭터끼리만.'],
     con: ['대전에 1인(AI와)·2인(친구와) 추가.'],

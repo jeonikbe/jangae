@@ -38,6 +38,29 @@ async function doBolt(A, D, e) {
   await landHit(A, D, e, { at: to, color: KW, flash: 0xffd0c0, kd: 0.6 });
   await wait(240); go(A.stance(260));
 }
+// (V6.4) 여드름 폭탄: he gathers the spots on his own face into one swollen ball and lobs it; it bursts and spots break out all over the target
+async function doPimple(A, D, e) {
+  callout('痘', '여드름 폭탄', '#ffaaa8');
+  A.hold = true; A.face = D.pos;
+  rangedCam(A, D);
+  A.to(P.pinch, 180); acneBurst(A, 4); snd('charge', 0.2); await wait(240);
+  const from = A.headPos().add(new V3(0, 0.25, 0)), to = gojoBlock(D, A, e), n = REDUCE ? 3 : 8;
+  snd('whoosh');
+  for (let i = 1; i <= n; i++) { // the ball's arc, drawn as a trail of glowing blobs
+    const t = i / n, p = from.clone().lerp(to, t); p.y += Math.sin(t * Math.PI) * 1.1;
+    orb(p, KC, 0.16 + 0.06 * t, 160);
+    if (!LITE) emit(DUST, { at: p, n: 2, speed: [0.2, 0.6], color: [KW, 0xffd0c0], size: [0.06, 0.12], life: [0.2, 0.4], grav: 4, kind: 1 });
+    await wait(34);
+  }
+  if (!e.blocked && !e.evaded) {
+    shock(to, KC, 1.6, 360); snd('boom');
+    emit(DUST, { at: to, n: LITE ? 16 : 36, speed: [1.5, 5], color: [KW, 0xffe27a, 0xffd0c0], size: [0.08, 0.2], life: [0.4, 0.8], grav: 7, kind: 1 });
+    acneBurst(D, 6);
+    if (e.charge) tag(D, '여드름 ' + e.charge, '#ffaaa8', 52);
+  }
+  await landHit(A, D, e, { at: to, color: KW, flash: 0xffd0c0, kd: 1.1 });
+  await wait(260); go(A.stance(260));
+}
 // 고름 레이저 (사춘기 대폭발): a jet of it, as fast as light — he is already past the target
 async function doThunder(A, D, e) {
   const d = dirFrom(A, D);

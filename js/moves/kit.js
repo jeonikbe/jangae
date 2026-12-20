@@ -110,6 +110,12 @@ function tap(A, D, e, color) {
   sparks(at, color || 0xffffff, 10, 0.6); snd('hit'); hitstop(35); camShake(0.08);
 }
 // 토우지 slips the blow: a blur to the side
+// (V6.4) 세리머니: the blow reaches 재원 and does nothing — a blue flash where it struck
+function goalBlock(D) {
+  D.flash(0x5a8cff, 0.8); snd('block');
+  ring(D.chestPos(), 0x5a8cff, 0.3, 1.4, 360); if (!LITE) emit(ADD, { at: D.chestPos(), n: 14, speed: [0.6, 2], color: [0x5a8cff, 0xa8c0ff, 0xffffff], size: [0.06, 0.14], life: [0.3, 0.6], drag: 2 });
+  num(D.chestPos(), '무적', 'blk'); tag(D, '세리머니 · 무적', '#7fb8ff', 26);
+}
 function evade(D, A) {
   const s = sideOf(dirFrom(A, D)).multiplyScalar(Math.random() < 0.5 ? 1.3 : -1.3);
   go(moveTo(D, D.pos.clone().add(s), 150, { ghosts: true, ghostColor: 0xa4efbf }));
@@ -136,7 +142,7 @@ async function landHit(A, D, e, o) {
     if (e.ampOff) tag(A, '전연 해제', '#8fe3ff', 52);
     hud(e); return;
   }
-  if (e.evaded) { evade(D, A); hud(e); return; }
+  if (e.evaded) { if (e.goalSave) goalBlock(D); else evade(D, A); hud(e); return; }
   const dmg = e.dmg || 0, power = clamp(dmg / 110, 0.35, 3.2);
   if (e.crit) await blackFlash(A, D, at);
   if (e.dodged) {

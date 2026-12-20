@@ -14,7 +14,7 @@ const SPEC = {
   yuta: { stance: 'stanceY', win: 'winY', skin: 0xf1d2bc, hair: 0x17141e, hairStyle: 'messy', glasses: 'round', frame: 0x3a3640,
     eye: 0xc49bff, iris: '#8a66e0', irisDark: '#2b1d55', lids: 0.22, mouth: 'smile',
     top: 'polo', coat: 0xf4f4f2, coat2: 0x1e2440, trim: 0xdedee8, pants: 0x18181e, shoe: 0x0e0e12, pack: 0x1b1b20, milk: true,
-    build: { h: 0.86 } }, // 홍림 is the small one (우유 원샷 makes him a giant for a while)
+    build: { h: 0.82 } }, // (V6.4, the user: a little smaller; was 0.86) 홍림 is the small one (우유 원샷 makes him a giant for a while)
   // 야동 (화장): an open white jacket over a black tee, round glasses, one strand of hair sticking up, a lipstick in hand;
   // 풀메이크업 변신 adds a long wig, a dress and blush (makeover: built hidden, Fighter.setMakeover)
   nanami: { stance: 'stanceN', win: 'winN', skin: 0xecc7a8, hair: 0x141418, hairStyle: 'neat', ahoge: true, glasses: 'round', frame: 0xb8a070,
@@ -24,7 +24,7 @@ const SPEC = {
   // 제웅 (광대뼈): a black tee, and cheekbones that stick out
   nobara: { stance: 'stanceB', win: 'winB', skin: 0xf3d4c0, hair: 0x141416, hairStyle: 'messy', glasses: null,
     eye: 0x9fe8ff, iris: '#7a4a26', irisDark: '#2a160a', lids: 0.26, mouth: 'smile', marks: 'cheek', cheekbones: true,
-    top: 'tshirt', coat: 0x1e1e23, coat2: 0x141418, trim: 0x2a2a30, pants: 0x34343c, shoe: 0x1a1a1e,
+    top: 'tshirt', coat: 0x8c1d2b, coat2: 0x6a1420, trim: 0x2a2a30, pants: 0x34343c, shoe: 0x1a1a1e, // (V6.4) a deep red tee, the clown (was black)
     build: { h: 0.96 } },
   // 대도 (대장도둑): a black zip-up jacket as in his photo, light trousers, a loot sack over his shoulder
   toji: { stance: 'stanceT', win: 'winT', skin: 0xe4bb9a, hair: 0x101013, hairStyle: 'crop', glasses: null,
@@ -43,7 +43,7 @@ const SPEC = {
   // 예성 (여드름, 사춘기; V77 photo): big wavy brown-black hair, thin round metal glasses, a gaming headset, the white school polo
   kashimo: { stance: 'stanceK', win: 'winK', skin: 0xf2cfc0, hair: 0x2e1f1c, hairStyle: 'gojo', glasses: 'round', frame: 0xb0a898, headset: true,
     eye: 0x7fe8ff, iris: '#3c3a40', irisDark: '#141418', lids: 0.42, mouth: 'flat', brows: 'stern', marks: 'acne',
-    top: 'polo', coat: 0xf2f2f0, coat2: 0x23263a, trim: 0xdedee8, pants: 0x2c3448, shoe: 0xe6e6ea },
+    top: 'polo', coat: 0xf2f2f0, coat2: 0xe05a6c, trim: 0xf0c8cc, pants: 0x6f86a8, shoe: 0xe6e6ea }, // (V6.4) a pink collar and light jeans (told apart from 홍림·규언)
   // 동연 (조바오 상위 호환): the school polo, a backpack, a mushroom cut, a round belly, and a little crown
   geto: { stance: 'stanceGe', win: 'winGe', skin: 0xe0af96, hair: 0x141216, hairStyle: 'bowl', glasses: null,
     eye: 0xffa65a, iris: '#3a2a20', irisDark: '#120c08', lids: 0.36, mouth: 'flat',
@@ -62,7 +62,7 @@ const SPEC = {
   // 호창 (농구): a black sleeveless top as in his photo (no logo), basketball shorts and high-tops, a ball in hand
   hochang: { stance: 'stanceHc', win: 'winHc', skin: 0xe2b896, hair: 0x101013, hairStyle: 'messy', glasses: null,
     eye: 0x7ac943, iris: '#3a2a20', irisDark: '#120c08', lids: 0.32, mouth: 'smirk',
-    top: 'tshirt', sleeveless: true, coat: 0x17171b, coat2: 0x101013, trim: 0x17171b, pants: 0x1e2230, shoe: 0xf2f2f2, shorts: true, prop: 'ball',
+    top: 'tshirt', sleeveless: true, coat: 0xe8ac1c, coat2: 0xc48e12, trim: 0x4b2a7a, pants: 0x4b2a7a, shoe: 0xf2f2f2, shorts: true, prop: 'ball', // (V6.4) a gold basketball jersey (was black)
     build: { h: 1.08, sh: 1.08, arm: 1.05, leg: 1.12 } },
   // 홍찬 (거울 셀카): an open black short-sleeved shirt over a white tee, light jeans, a mushroom cut over his eyes, a selfie stick
   hongchan: { stance: 'stanceHn', win: 'winHn', skin: 0xeccab0, hair: 0x0e0e12, hairStyle: 'bowl', hairLen: 1, glasses: null,
@@ -101,4 +101,5 @@ const SPEC = {
 // (V77) 홍씨 가문의 최홍림 (익배's 가스라이팅; engine id mahoraga, was 대하율): 홍림 at half his size, 홍림's face
 SPEC.maho = Object.assign({}, SPEC.yuta, { faceId: 'yuta', milk: false, build: { h: SPEC.yuta.build.h * 0.5 } });
 // (V77) 재원, 재규's other half: no glasses, a messier fringe, the same polo
-SPEC.jaegyuJ = Object.assign({}, SPEC.jaegyu, { hairStyle: 'messy', glasses: null, win: 'coldCeleb', mouth: 'grin', eye: 0x6f9bff });
+SPEC.jaegyuJ = Object.assign({}, SPEC.jaegyu, { hairStyle: 'messy', glasses: null, win: 'coldCeleb', mouth: 'grin', eye: 0x6f9bff,
+  top: 'tshirt', coat: 0x1e4fbf, coat2: 0x173d96, trim: 0xf4f4f2, pants: 0x1e4fbf, shorts: true, shoe: 0xf4f4f2 }); // (V6.4) told apart from 규언: a blue football kit

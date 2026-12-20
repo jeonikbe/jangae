@@ -81,7 +81,7 @@ async function doAoe(e) {
     const at = D.chestPos();
     if (e.mv === 'hairpin') { for (let k = 0; k < (h.n || 1); k++) { const p = at.clone().add(new V3(rnd(-0.18, 0.18), rnd(-0.25, 0.3), rnd(-0.1, 0.1))); shock(p, 0xffb98a, 0.6, 260); sparks(p, 0xff8a5a, 8, 0.6); } snd('heavy'); if (D.setNails) D.setNails(0); }
     if (h.blocked) { barrier(D, A.chestPos()); num(at, '盾 무효', 'blk'); continue; }
-    if (h.evaded) { evade(D, A); continue; }
+    if (h.evaded) { if (h.goalSave) goalBlock(D); else evade(D, A); continue; }
     D.flash(0xffffff, 0.9); D.jit = 0.4; D.expr('hurt', 600);
     num(at, '−' + h.dmg, h.dmg >= 150 ? 'big' : '');
     if (h.back) backFx(A, h.back, e.s, null); // (V66) 광대지옥

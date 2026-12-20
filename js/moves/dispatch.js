@@ -9,7 +9,7 @@ const ACT_FX = {
   nail: doNail, resonance: doResonance,
   cloud: doWeapon, soul: doWeapon, spear: doWeapon,
   paw: doPaw, belly: doBelly, drum: doDrum,
-  rod: doRod, bolt: doBolt, thunder: doThunder,
+  rod: doRod, bolt: doBolt, thunder: doThunder, pimple: doPimple,
   gfist: doMelee, curse: doCurse, bite: doBite, uzumaki: doUzumaki,
   jfist: doMelee, insects: doInsects, erupt: doErupt, meteor: doMeteor,
   pen: doMelee, quiz: doQuiz, book: doBook, exam: doExam,
@@ -28,7 +28,7 @@ const ACT_FX = {
   megaphone: doMelee, anticom: doAnticom, march: doMarch, martial: doMartial,
   gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee, jmJab: doMelee, jmLow: doMelee, jmHead: doMelee, jmSpin: doMelee
 };
-const BIG_SIDE = new Set(['martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'fuga', 'world', 'beam', 'resonance', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
+const BIG_SIDE = new Set(['pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'fuga', 'world', 'beam', 'resonance', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
 async function doAct(e) {
   const A = e.shk ? shikiBody(e.shk) || F[e.a] : F[e.a];
   const D = e.sub ? shikiBody(e.sub) || F[e.d] : F[e.d]; // a blow meant for 익배 lands on 대하율

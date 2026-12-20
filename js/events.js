@@ -887,6 +887,9 @@ async function perform(e, mine) {
     case 'aura': await doAura(e); break; // (V77) moves/jaegyu.js
     case 'auraInf': await doAuraInf(e); break;
     case 'hype': await doHype(e); break;
+    case 'goal': await doGoal(e); break; // (V6.4) 재원's 세리머니
+    case 'goalEnd': hud(e); break;
+    case 'sing': await doSing(e); break; // (V6.4) 자홈's 중독성
     case 'swap': await doSwap(e); break;
     case 'duoDown': await doDuoDown(e); break;
     default: hud(e); await wait(80);

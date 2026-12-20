@@ -166,6 +166,20 @@ async function doHype(e) {
   hud(e);
   await wait(500);
 }
+// (V6.4) 세리머니: GOAL! the 콜파머 celebration (arms crossed, shivering), then the blue glow of 무적 until his next turn (stage.js)
+async function doGoal(e) {
+  const A = F[e.a];
+  if (!A || !A.on || A.down) { hud(e); return wait(100); }
+  callout('', '골!', '#7fb8ff');
+  A.hold = true; A.to(P.coldCeleb, 260); snd('win');
+  sayBubble(() => A.headPos(), '골~!', 0.45, 1000);
+  ring(new V3(A.pos.x, 0.05, A.pos.z), 0x5a8cff, 0.3, 2.6, 700);
+  lightPulse(A.chestPos(), 0x5a8cff, 3, 600);
+  if (!LITE) emit(ADD, { at: A.chestPos(), n: 40, speed: [0.8, 2.6], color: [0x5a8cff, 0xa8c0ff, 0xffffff], size: [0.06, 0.14], life: [0.5, 0.9], drag: 1.5 });
+  tag(A, '세리머니 · 다음 턴까지 무적', '#7fb8ff', 52);
+  hud(e);
+  await wait(900); A.hold = false; go(A.stance(300));
+}
 // (V77–V5.6) the other half stepped in; the engine no longer sends 'swap' or 'duoDown' (kept for old replays)
 async function doSwap(e) {
   const nb = DUO[e.body];

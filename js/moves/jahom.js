@@ -55,3 +55,14 @@ async function doZerotwo(A, D, e) {
   await wait(220); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
 }
+
+// (V6.4) 중독성: the enemy can't get 람자홈자홈자홈 out of its head — it hums along, and this turn it only throws a basic strike
+async function doSing(e) {
+  const A = F[e.a];
+  if (!A || !A.on || A.down) { hud(e); return wait(100); }
+  sayBubble(() => A.headPos(), '람자홈자홈자홈 ♪', 0.4, 1100);
+  if (!LITE) emit(ADD, { at: A.headPos(), n: 10, speed: [0.3, 0.9], color: [0xffd46b, 0xffffff], size: [0.05, 0.1], life: [0.5, 0.9], drag: 2, grav: -0.6 });
+  tag(A, '중독성 · 이번엔 기본 공격만', CSSC.jahom || '#ffd46b', 52);
+  hud(e);
+  await wait(700);
+}

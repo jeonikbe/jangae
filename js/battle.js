@@ -97,7 +97,7 @@ const UTIL_MV = new Set(['rct', 'rest', 'amp', 'ampOff']);
 const CARD_NAME = { blue: '용암', red: '피스톤', world: '한 달 몸', selfPurple: '폭탄 블록', claw: '겨드랑이', fuga: '양말 투척', slash: '정강이', speech: '고함', rika: '어퍼컷', ratio: '여장', collapse: '러시아 형', blunt: '립스틱',
   pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', hammer: '광대뼈', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', amber: '대폭발',
   bag: '핸드백', heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일' };
-const MV_HINT = { strike: '기본 공격', claw: '기본 공격', slash: '기본 공격', blunt: '기본 공격', hammer: '자국 1개', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타',
+const MV_HINT = { strike: '기본 공격', claw: '기본 공격', slash: '기본 공격', blunt: '기본 공격', hammer: '자국 1개', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
   blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', dismantle: '싸고 빠름', cleave: '강한 냄새', fuga: '불붙은 양말', world: '방어 무시',
   speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', ratio: '급소 노리기', collapse: '전체 공격', nail: '자국 3개', hairpin: '자국 전부 폭발',
   resonance: '방어 무시', cloud: '방패·경감 무시', soul: '피해 경감 무시', spear: '기술 봉인', domain: '필중 영역', rct: '체력 회복', rest: '다음 턴 회복', amp: '방어 무시 타격', ampOff: '전연 풀기', paw: '기본 공격', belly: '정지 ' + Math.round(TUNE.bellyStun * 100) + '%', drum: '방어 관통', gorilla: '변신 + 던지기' , jfist: '기본 공격', insects: '근육통 남김', erupt: '근육통 · 띄우기', meteor: '큰 한 방 · 근육통',
@@ -107,7 +107,7 @@ const MV_HINT = { strike: '기본 공격', claw: '기본 공격', slash: '기본
   butt: '기본 공격', poke: '방어 무시', drill: '방어력 −' + Math.round(TUNE.drillCut * 100) + '%', rise: '정지 ' + Math.round(TUNE.riseStun * 100) + '%', missile: '큰 한 방',
   megaphone: '기본 공격', anticom: '주먹 한 방', march: '기본 공격만 ' + Math.round(TUNE.marchBurn * 100) + '%', martial: '정지 ' + Math.round(TUNE.martialStun * 100) + '%', // (V6.1)
   gPunch: '기본 공격', jmJab: '기본 공격' };
-const BIG_MV = new Set(['purple', 'selfPurple', 'fuga', 'world', 'beam', 'resonance', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'hairpin', 'collapse', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise']);
+const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'fuga', 'world', 'beam', 'resonance', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'hairpin', 'collapse', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise']);
 const DOMAIN_KR = { void: '모루 지옥', shrine: '쓰레기장', swords: '소인국', garden: '밤샘 피시방', volcano: '헬스장', court: '농구 코트', toilet: '오줌받아라', hell: '광대지옥', social: '사회주의' };
 function mvLabel(o, me) {
   if (o.mv === 'domain') return '영역전개';
@@ -145,6 +145,7 @@ function paperOf(o, amped) {
 // three: the lowest 50%, the middle 30%, the highest 20%. The pick carries the target, so a replay hits the same one.
 const AIM_W = { 2: [0.6, 0.4], 3: [0.5, 0.3, 0.2] };
 function aimFoe(foes, snap, u) {
+  { const open = foes.filter(id => !(snap && snap[id] && snap[id].goal > 0)); if (open.length && open.length < foes.length) foes = open; } // (V6.4) not 재원 under 세리머니
   if (foes.length < 2) return foes[0];
   const frac = id => (snap && snap[id] ? snap[id].hp / snap[id].maxHp : 1);
   const ranked = foes.slice().sort((a, b) => frac(a) - frac(b)), w = AIM_W[ranked.length] || ranked.map(() => 1 / ranked.length);

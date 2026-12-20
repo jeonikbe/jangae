@@ -8,7 +8,7 @@ Scripts load in the order listed in `index.html`. They are plain scripts sharing
 a file may use anything from a file listed before it at load time, and anything at all inside
 functions that run later.
 
-## V50 to V6.3: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
+## V50 to V6.4: published straight to this artifact (the repository was out of reach; from V88 (5.0) the GitHub repository, branch `jangae`, holds the same files)
 
 **Version numbers (V5.2, the user's rule):** a big update adds 1, a small one 0.1; before the game took its present shape it is 베타 0.x.
 The entries below keep the old V-numbers; this is how they map (`UPDATES[].old` in `js/app/updates.js`, `verName()` turns an old
@@ -27,6 +27,38 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+
+V6.4 (the user's list, 2026.12.20):
+- 한길: 기본 공격만 no longer turns the 방패 off (`infinityUp`; the 방패 멈춤 chip is gone, he shows 기본 공격만 like anyone). 크리에이티브 모드's own cut still pauses under it (as before; the user asked about the 방패 only).
+- 은우: 우익 rightDef 0.73 → 0.65; damage +5 on every move, then (the user's pick when the two clashed) his damage follows the 은우 vs 코윤 matchup (극단주의자 doubles damage, so any buff swings it): final kD 0.943 — 애국 행진·계엄령 end +10 above V6.3, 확성기·멸공 back at V6.3. Matchup 52.7%.
+- 재원 완벽한 패스: 규언 AURA passAura 30 → 50.
+- 특급 damage ×1.25 (moves and the domain hits of 소인국·오줌받아라).
+- 1급 이하 attack/defence increases ×0.75, 규언 left out and the user's own numbers kept (우익 65%, 극단주의자): 재원 신남 hypeAtk 0.4 → 0.3, hypeDef 0.35 → 0.25; 코윤 좌익 0.2 → 0.15 / 0.15; 자홈 흥 grooveAtk 0.22 → 0.15.
+- 2급 이하 (released) stop / 기본 공격만 chances ×0.6 and those moves +~15% damage first: riseStun 0.35 → 0.2, sauceBurn 0.5 → 0.3, ramjaStun 0.4 → 0.25, bellyStun 0.35 → 0.2, crossStun 0.5 → 0.3, dribGBurn 0.5 → 0.3, marchBurn 0.5 → 0.3, martialStun 0.5 → 0.3; 익배's sure ones become chances (new `pcbangP` 0.6, `nocareP` 0.6). Unreleased fighters untouched.
+- 주력 overflow (share of max at the moment of acting · how often full): 규언 94% · 51% → 69% · 9%, 은우 82% · 24% → 72% · 13%, 호창 76% · 27% → 59% · 10%. Costs: passG 0 → 10, dribG 5 → 15, shootG 15 → 30, anticom 10 → 15, march 20 → 25, martial 30 → 35, cross 15 → 20, three 20 → 25, dunk 10 → 20, nocare 10 → 15, poke 0 → 10 (tool: scratchpad t5/ceuse.js).
+- 예성: new 능력4 「여드름 폭탄」 (`pimple`, 30, pimpleCharge 2 여드름, pimpleCd 2; moves/kashimo.js doPimple), 피지 폭풍 (`wave`) usable before 사춘기 대폭발 (the user).
+- 재원 패시브 「세리머니」: after an attack, goalP 0.05 → `goal` = invincible until his next turn (land(): e.goalSave + e.evaded so nothing the blow carries lands; domain hits 0; hurt() no-op). Blue glow (stage.js aura), 무적 chip, AI and the hand's auto-aim skip him while others stand. Events `goal` / `goalEnd`.
+- 자홈 패시브 「중독성」: on every enemy's turn, ramjaSing 0.1 → it hums 람자홈자홈자홈 and that turn is 기본 공격만 (`sing` event).
+- Balance (released only, domains off, 1000 a pair; targets 1급 55 · 2급 41 · 3급 37 · 4급 33, 특급 untouched): 예성 55.8 · 대도 54.3 · 제웅 40.8 · 조바오 37.0 · 호창 37.0 · 자홈 35.8 · 코윤 34.3 · 규언 33.6 · 재원 33.1 · 익배 33.0 · 은우 31.3; 특급 야동 88.7 · 홍림 93.1 · 한길 92.2.
+- Every value that moved (V6.3 → V6.4):
+  - 한길: strike 45–60 → 55–75, blue 70–95 → 90–120, red 90–115 → 115–145, purple 155–190 → 195–240, selfPurple 190–220 → 240–275
+  - 홍림: angying 25–40 → 30–50, slash 45–65 → 55–80, speech 65–80 → 80–100, rika 105–135 → 130–170, beam 120–155 → 150–195
+  - 야동: blunt 45–60 → 55–75, heel 70–85 → 90–105, kiss 85–105 → 105–130, twirl 80–100 → 100–125, monster 150–170 → 190–215
+  - 제웅: poke 주력 0→10 85–100 → 80–95, drill 105–120 → 100–115, rise 135–150 → 150–165, missile 180–195 → 175–190
+  - 대도: fist 60–85 → 55–80, cloud 125–155 → 115–145, soul 90–110 → 85–100, spear 110–125 → 100–115
+  - 익배: mstrike 50–70 → 55–75, nocare 주력 10→15 75–90 → 85–100, pcbang 95–115 → 115–130
+  - 익배(최홍림): mahoraga 115–150 → 130–170
+  - 조바오: belly 55–70 → 65–80, drum 95–110 → 100–115
+  - 예성: rod 50–75 → 40–55, bolt 50–85 → 40–65, thunder 140–170 → 105–130, wave 120–135 → 85–100, pimple 새로 30/115–145
+  - 호창: cross 주력 15→20 80–95 → 95–110, three 주력 20→25 100–115 → 100–120, dunk 주력 10→20 135–150 → 140–155
+  - 재원: liftJ 30–45 → 30–50, passJ 65–80 → 70–85, dribJ 80–95 → 85–100
+  - 규언: passG 주력 0→10 65–80 → 65–80, dribG 주력 5→15 85–100 → 100–115, shootG 주력 15→30 115–130 → 115–130
+  - 자홈: sauce 60–75 → 70–85, ramja 85–100 → 100–115
+  - 은우: anticom 주력 10→15 75–90 → 75–90, march 주력 20→25 100–115 → 110–125, martial 주력 30→35 135–150 → 145–160
+  - TUNE: toiletDmg [135,160]→[170,200], swordDmg [50,65]→[65,80], riseStun 0.35→0.2, bellyStun 0.35→0.2, crossStun 0.5→0.3, leftAtk 0.2→0.15, leftDef 0.2→0.15, sauceBurn 0.5→0.3, ramjaStun 0.4→0.25, grooveAtk 0.22→0.15, marchBurn 0.5→0.3, martialStun 0.5→0.3, pimpleCd undefined→2, pimpleCharge undefined→2, goalP undefined→0.05, ramjaSing undefined→0.1, pcbangP undefined→0.6, nocareP undefined→0.6, rightDef 0.73→0.65, hypeAtk 0.4→0.3, hypeDef 0.35→0.25, passAura 30→50, dribGBurn 0.5→0.3
+- Looks: 홍림 build.h 0.86 → 0.82; told apart (not by height): 재원 a blue football kit with shorts, 호창 a gold/purple basketball jersey, 제웅 a deep red tee, 예성 a pink collar and light jeans.
+- 규언 AURA +무한 (stage.js infAura): the black hole hangs huge in the sky behind him (opposite the camera), a three-cone whirlwind turns round him with spiralling particles, and light rays and glows pour off him (kept low so he himself stays clear; still under 움직임 줄이기, fewer particles under 최적화 모드).
+- 도감: every card rewritten short and easy in one pattern — the grey line holds every number (slot · 주력 · 피해 · effect · wait), the sentence under it says what it does in one or two lines; the 공통 규칙 shortened the same way (56.7 KB → 53.6 KB with the new entries).
 
 V6.3 (the user's list, 2026.12.19):
 - 익배 가스라이팅: `gaslightTurns` 7 → 6. Released-only win rate (domains off, 1000 a pair) 34.2 → 31.9 (4급 target 33; the 4급 sit at 31.0–33.2, so nothing else moved).

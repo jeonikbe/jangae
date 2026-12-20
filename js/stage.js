@@ -204,42 +204,54 @@ function hypeHop(f, st, up, dt) {
 // a black hole of energy turning over his head and drinking the light round it. Effects only (the model never glows);
 // 움직임 줄이기 keeps it still, 최적화 모드 thins the particles (emit).
 const BH_DISK = new THREE.RingGeometry(0.34, 1, 72); BH_DISK.userData.keep = true;
+// (V6.4, the user) AURA +무한: the black hole hangs huge in the sky behind him (always on the far side from the camera), a great
+// whirlwind turns round him, and light pours off him (rays and a big glow). 움직임 줄이기: all of it still; 최적화 모드: fewer particles.
+const TWISTER_G = new THREE.CylinderGeometry(1, 0.32, 1, 36, 1, true); TWISTER_G.translate(0, 0.5, 0); TWISTER_G.userData.keep = true;
+const RAY_G = new THREE.PlaneGeometry(1, 1); RAY_G.translate(0, 0.5, 0); RAY_G.userData.keep = true;
 function infAura(f, st, dt, rt) {
   const on = !!(st && st.auraInf) && f.on && !f.down;
   if (on && !f.infFx) {
     f.hover = 0.85;
     const g = new THREE.Group();
-    const halo = glowSprite(0x2457d6, 5.2, 0.8), halo2 = glowSprite(0x7fa6ff, 2.6, 0.75);
-    const colG = new THREE.CylinderGeometry(1, 0.6, 1, 28, 1, true); colG.translate(0, 0.5, 0);
-    const flame = new THREE.Mesh(colG, addMat(0x2f63ff, 0.22)), flame2 = new THREE.Mesh(colG, addMat(0xa8c0ff, 0.16)); // a column of blue aura round him
+    // light pouring off him
+    const halo = glowSprite(0x2457d6, 7, 0.28), halo2 = glowSprite(0x7fa6ff, 3.6, 0.18), core2 = glowSprite(0xcfe0ff, 1.2, 0.12); // (kept low: 규언 himself must stay clear, only the light round him shines)
+    const rays = new THREE.Group();
+    for (let i = 0; i < 10; i++) { const r = new THREE.Mesh(RAY_G, addMat(i % 2 ? 0xa8c0ff : 0x3d6dff, 0.09)); r.rotation.y = i / 10 * Math.PI; r.userData.k = 0.7 + (i % 3) * 0.25; rays.add(r); }
+    // the whirlwind: three cones turning at their own speeds, wider at the top
+    const tw = [[0x2f63ff, 0.11, 1], [0x5a8cff, 0.08, 1.45], [0xa8c0ff, 0.06, 1.9]].map(([c, o, w]) => { const m = new THREE.Mesh(TWISTER_G, addMat(c, o)); m.userData.w = w; return m; });
+    // the black hole, far behind him
     const bh = new THREE.Group();
-    const core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
     const rim = new THREE.Mesh(SPH, new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x5a8cff) } }, vertexShader: RIM_VS,
       fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.5); gl_FragColor = vec4(c * 2. * f, f); }',
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    const disk = new THREE.Mesh(BH_DISK, addMat(0x3d6dff, 0.55)), disk2 = new THREE.Mesh(BH_DISK, addMat(0xcfe0ff, 0.5)), glow = glowSprite(0x5a8cff, 2.4, 0.8);
-    core.scale.setScalar(0.27); rim.scale.setScalar(0.36); disk.scale.setScalar(1.05); disk2.scale.setScalar(0.62);
-    bh.add(glow, disk, disk2, rim, core);
-    g.add(flame, flame2, halo, halo2, bh);
+    const disk = new THREE.Mesh(BH_DISK, addMat(0x3d6dff, 0.5)), disk2 = new THREE.Mesh(BH_DISK, addMat(0xcfe0ff, 0.45)), glow = glowSprite(0x3d6dff, 16, 0.35);
+    for (const m of [disk, disk2, glow]) m.material.fog = false; // far away, it still shows through the fog
+    core.scale.setScalar(2.2); rim.scale.setScalar(2.9); disk.scale.setScalar(8); disk2.scale.setScalar(4.8);
+    const tilt = new THREE.Group(); tilt.rotation.x = 1.2; tilt.add(disk, disk2); bh.add(glow, tilt, rim, core);
+    g.add(bh, ...tw, rays, halo, halo2, core2);
+    const dir = new V3();
     f.infFx = addFx(g, 1e9, (p, d2, me) => {
       if (!f.infFx || me !== f.infFx) return false;
-      const t = me.t, still = REDUCE, pul = still ? 1 : 1 + Math.sin(t * 3.2) * 0.08;
-      const c = f.chestPos(), h = f.headPos(), fw = f.forward();
-      halo.position.copy(c); halo2.position.copy(c);
-      halo.scale.set(5.2 * pul, 6.2 * pul, 1); halo2.scale.set(2.6 * pul, 3.4 * pul, 1);
-      flame.position.set(f.pos.x, f.pos.y - 0.6, f.pos.z); flame.scale.set(0.95 * pul, 3.4, 0.95 * pul); flame.rotation.y = still ? 0 : t * 0.7;
-      flame2.position.copy(flame.position); flame2.scale.set(0.62 / pul, 3.9, 0.62 / pul);
-      bh.position.set(h.x - fw.x * 0.25, h.y + 0.95, h.z - fw.z * 0.25);
-      disk.rotation.set(1.18, 0, still ? 0 : t * 1.6); disk2.rotation.set(1.18, 0, still ? 0 : -t * 2.7);
-      glow.scale.setScalar(2.4 * pul);
+      const t = me.t, still = REDUCE, pul = still ? 1 : 1 + Math.sin(t * 3.2) * 0.1;
+      const c = f.chestPos();
+      halo.position.copy(c); halo2.position.copy(c); core2.position.copy(c);
+      halo.scale.set(7 * pul, 9 * pul, 1); halo2.scale.set(3.6 * pul, 4.6 * pul, 1); core2.scale.setScalar(1.2 * pul);
+      rays.position.copy(c); rays.rotation.y = still ? 0 : t * 0.5;
+      rays.children.forEach((r, i) => { const L = (still ? 1 : 0.8 + 0.35 * Math.sin(t * 2.4 + i * 1.7)) * 5.5 * r.userData.k; r.scale.set(0.22, L, 1); r.rotation.z = (i % 2 ? 1 : -1) * (0.5 + 0.12 * i); });
+      tw.forEach((m, i) => { m.position.set(f.pos.x, f.pos.y - 0.7, f.pos.z); const w = m.userData.w * pul; m.scale.set(w, 3.6 + i * 0.5, w); m.rotation.y = still ? 0 : t * (2.2 + i * 1.3) * (i % 2 ? -1 : 1); });
+      // the hole sits behind him, seen from the camera
+      dir.set(f.pos.x - camera.position.x, 0, f.pos.z - camera.position.z); if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1); dir.normalize();
+      bh.position.set(f.pos.x + dir.x * 16, 7, f.pos.z + dir.z * 16); bh.lookAt(camera.position);
+      disk.rotation.z = still ? 0 : t * 0.6; disk2.rotation.z = still ? 0 : -t * 1.1; glow.scale.setScalar(16 * pul);
       if (!still && d2 > 0) {
         me.pt = (me.pt || 0) + d2;
-        while (me.pt > 0.05) { // every 1/20 s: light pulled into the hole, and the blue rising off him
-          me.pt -= 0.05;
-          const a = rnd(0, TAU), r = rnd(1.1, 1.9);
-          colTmp.set(pick([0x5a8cff, 0xa8c0ff, 0xffffff]));
-          ADD.add(bh.position.x + Math.cos(a) * r, bh.position.y + rnd(-0.25, 0.25), bh.position.z + Math.sin(a) * r, -Math.sin(a) * 3, 0, Math.cos(a) * 3, colTmp, rnd(0.05, 0.12), rnd(0.5, 0.8), 0, 0.6, 0, { x: bh.position.x, y: bh.position.y, z: bh.position.z, k: 9 });
-          emit(ADD, { at: new V3(f.pos.x + rnd(-0.3, 0.3), f.pos.y + rnd(0, 0.4), f.pos.z + rnd(-0.3, 0.3)), n: 2, speed: [1.2, 3.2], dir: UPV, cone: 0.25, color: [0x2457d6, 0x5a8cff, 0xffffff], size: [0.1, 0.26], life: [0.5, 1.0], grav: -1.2, drag: 1 });
+        const step = LITE ? 0.09 : 0.035;
+        while (me.pt > step) { // the wind's dust spiralling up round him, and light pulled into the hole
+          me.pt -= step;
+          const a = rnd(0, TAU), r = rnd(0.7, 2.2), y = f.pos.y + rnd(-0.5, 3.4);
+          emit(ADD, { at: new V3(f.pos.x + Math.cos(a) * r, y, f.pos.z + Math.sin(a) * r), n: 1, speed: [3, 5.5], dir: new V3(-Math.sin(a), 0.55, Math.cos(a)), cone: 0.12, color: [0x2457d6, 0x3d6dff, 0x5a8cff, 0xa8c0ff], size: [0.06, 0.16], life: [0.5, 0.9], drag: 0.6 });
+          if (!LITE) { const b = rnd(0, TAU), q = rnd(9, 14); colTmp.set(pick([0x5a8cff, 0xa8c0ff, 0xffffff])); ADD.add(bh.position.x + Math.cos(b) * q, bh.position.y + rnd(-1, 1), bh.position.z + Math.sin(b) * q * 0.4, -Math.sin(b) * 6, 0, Math.cos(b) * 6, colTmp, rnd(0.2, 0.5), rnd(0.8, 1.2), 0, 0.6, 0, { x: bh.position.x, y: bh.position.y, z: bh.position.z, k: 6 }); }
         }
       }
     }, () => { if (f.infFx && f.infFx.obj === g) f.infFx = null; f.hover = 0; });
@@ -369,6 +381,7 @@ function syncWorld(s, instant) {
     }
     if (id === 'megumi' && x.hp > 0) { if (x.trance && !f.trance) enterTrance(f); else if (!x.trance && f.trance) leaveTrance(f); }
     if (x.hp > 0 && !f.actAura) f.aura = id === 'nanami' && x.dress >= 4 ? { color: [0xff5fa2, 0x7a1040, 0xffd0e0], rate: (x.dress - 3) * 5 + SP_AURA_RATE } : SP_AURA[id] && GRADE_N[id] === 0 ? { color: SP_AURA[id], rate: SP_AURA_RATE } : null; // (V66) the 여장괴물's aura; (V70) every 특급 wears one
+    if (id === 'jaegyuJ' && x.hp > 0 && x.goal > 0 && !f.actAura) f.aura = { color: [0x2457d6, 0x5a8cff, 0xa8c0ff], rate: 60 }; // (V6.4) 세리머니: glowing blue while he can't be hurt
     if (id === 'jaegyu' && x.hp > 0 && x.auraInf && !f.actAura) f.aura = { color: [0x2457d6, 0x5a8cff, 0xa8c0ff, 0xffffff], rate: 44 }; // (V77) AURA +무한 (particles round him; V6 a storm of them)
     if (id === 'yuta') f.setGiant(x.rika > 0 && x.hp > 0, instant); // 우유 원샷: 홍림 himself grows (the growing plays in doRikaOn)
     if (id === 'kashimo') amberLook(f, x.amber > 0 && x.hp > 0); // 사춘기 대폭발's look, face and portrait: moves/kashimo.js
