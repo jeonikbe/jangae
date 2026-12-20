@@ -26,6 +26,8 @@ html = html.replace(/<script src="(js\/[^"]+)"><\/script>/g, (_, f) => {
   return '<script>\n' + js(s) + '\n</script>';
 });
 if (/<script src=/.test(html) || /href="css\//.test(html)) throw new Error('something was left as a link');
+// index.html carries its own doctype, charset and viewport for GitHub Pages; the wrapper below supplies them once
+html = html.replace(/^<!DOCTYPE html>\n/i, '').replace('<meta charset="utf-8">\n', '').replace(/<meta name="viewport"[^>]*>\n/, '');
 const doc = '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n' + html + '\n</body></html>\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, doc);
