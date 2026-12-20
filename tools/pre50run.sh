@@ -2,8 +2,8 @@
 # usage: bash tools/pre50run.sh <siteDir> <N> [statN]  → writes <siteDir>/js/data/pre.js (the 1:1 win-rate table; N=10000 for a release)
 # 4 parts run at once (pre50.js), then they are joined here. Run it in the background: 10000 a pair takes several minutes.
 T=$(cd "$(dirname "$0")" && pwd)
-SITE=$(cd "$1" && pwd); N=$2; SN=${3:-200}
-W=$(mktemp -d)
+SITE=$(cd "$1" && (pwd -W 2>/dev/null || pwd)); N=$2; SN=${3:-200}
+W=$(cd "$(mktemp -d)" && (pwd -W 2>/dev/null || pwd)) # pwd -W: Git Bash on Windows, a path Node can read
 for p in 0 1 2 3; do node "$T/pre50.js" "$SITE" $N $p 4 $SN > "$W/pre_part$p.json" & done; wait
 node -e "
 const fs=require('fs'),E=require('$SITE/js/engine.js');const ids=E.CHAR_IDS;const m={},C={};for(const id of ids){m[id]={};C[id]={dmg:0,acts:0,heal:0,bf:0,turns:0,g:0};}

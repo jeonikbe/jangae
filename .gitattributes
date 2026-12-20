@@ -1,0 +1,2 @@
+# every text file is checked out with LF, on Windows too (tools/bundle.js matches line ends)
+* text=auto eol=lf

@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const blocked = []; await p.route(/^https?:/, r => { blocked.push(r.request().url().slice(0, 60)); r.abort(); });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + encodeURI(require('path').resolve(process.argv[2])), { waitUntil: 'load' }); await p.waitForTimeout(4000);
+  await p.goto(require('url').pathToFileURL(process.argv[2]).href, { waitUntil: 'load' }); await p.waitForTimeout(4000);
   const info = await p.evaluate(async () => {
     const av = getComputedStyle(document.querySelector('.av[data-c]') || document.body).backgroundImage.slice(0, 30);
     launch([['yuta'], ['kashimo']], null, { kind: 'ai', title: 't', back: 'home', env: 'random', tags: [] });
