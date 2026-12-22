@@ -367,19 +367,20 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
       </article>
       <article class="fighter-card" id="card-jungmin" aria-labelledby="codexName-jungmin">
-        <p class="eyebrow">준비 중</p>
+        <p class="eyebrow">축구 · 서포터</p>
         <h3 id="codexName-jungmin">중민</h3>
-        <p>컨셉을 준비 중이에요.</p>
+        <p>골보다 어시스트가 좋은 축구부 서포터예요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>임시 패시브</b><span class="ab-meta">공격력 +{{p('tempAtk')}}% · 방어력 +{{p('tempDef')}}%</span></div><p>컨셉이 정해질 때까지 쓰는 임시 패시브예요.</p></li>
+          <li><div class="ab-head"><b>팀워크</b><span class="ab-meta">동료가 있으면 · 우리 팀 모두 공격력 +{{p('crewAtk')}}% · 방어력 +{{p('crewDef')}}%</span></div><p>중민이 서 있는 동안 우리 팀이 함께 강해져요.</p></li>
+          <li><div class="ab-head"><b>1인 2역</b><span class="ab-meta">동료가 없으면 · 공격력 +{{p('soloAtk')}}% · 방어력 +{{p('soloDef')}}%</span></div><p>1대1이거나 혼자 남으면 두 사람 몫을 해요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>잽</b><span class="ab-meta">평타 · 피해 {{d('jmJab')}}</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>로우킥</b><span class="ab-meta">능력1 · 주력 {{c('jmLow')}} · 피해 {{d('jmLow')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>박치기</b><span class="ab-meta">능력2 · 주력 {{c('jmHead')}} · 피해 {{d('jmHead')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>돌려차기</b><span class="ab-meta">능력3 · 주력 {{c('jmSpin')}} · 피해 {{d('jmSpin')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>토킥</b><span class="ab-meta">평타 · 피해 {{d('jmToe')}}</span></div><p>발끝으로 공을 콕 찔러 차요.</p></li>
+          <li><div class="ab-head"><b>스루패스</b><span class="ab-meta">능력1 · 주력 {{c('jmPass')}} · 피해 {{d('jmPass')}} · 다음 차례 동료에게 어시스트 · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞고 흐른 공이 동료에게 가요. <b>어시스트</b>를 받으면 다음 공격 한 번이 공격력 +{{p('assistAtk')}}%. 규언은 AURA +{{t('assistAura')}}, 재원은 바로 신남이에요. 동료가 없으면 자기가 받아요.</p></li>
+          <li><div class="ab-head"><b>마법 스프레이</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>우리 팀에서 체력이 가장 적게 남은 한 명을 고쳐요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
+          <li><div class="ab-head"><b>택배 크로스</b><span class="ab-meta">능력3 · 주력 {{c('jmCross')}} · 피해 {{d('jmCross')}} · 우리 팀 모두 주력 +{{t('crossCe')}} · {{t('jmCrossCd')}}턴 쉼</span></div><p>상대 머리 위로 정확히 배달하는 크로스예요.</p></li>
         </ul>
       </article>
     <div class="common">

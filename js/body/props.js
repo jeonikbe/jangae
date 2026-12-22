@@ -147,6 +147,13 @@ function buildProps(f) {
   });
   // 호창's basketball, 재규's football: resting on the open hand
   for (const [name, r] of [['ball', 0.15], ['soccer', 0.14]]) mk(name, g => { const b = part(new THREE.SphereGeometry(r, 30, 20), f.mat(0xffffff, { map: ballSkin(name) }), g, 0, -0.03, r + 0.012, 0.008); b.rotation.set(0.5, 0.6, 0.3); });
+  // (V7.3) 중민's magic spray: a white can with a purple band, a red cross, the nozzle on top
+  mk('spray', g => {
+    part(turned([[0, -0.075], [0.03, -0.074], [0.0335, -0.068], [0.0335, 0.085], [0.029, 0.1], [0.017, 0.108], [0, 0.109]], 20), f.mat(0xf6f6f8), g, 0, 0, 0, 0.005);
+    part(turned([[0.0342, -0.045], [0.0346, -0.043], [0.0346, 0.0], [0.0342, 0.002]], 20), f.mat(0x6f45b8), g, 0, 0, 0, 0);
+    for (const sy of [1, -1]) { part(slab(0.004, 0.0015, 0.015, 4), red, g, 0, sy * 0.034, 0.045, 0); part(slab(0.013, 0.0015, 0.0045, 4), red, g, 0, sy * 0.034, 0.045, 0); }
+    part(turned([[0, 0.106], [0.0125, 0.107], [0.0125, 0.128], [0.009, 0.133], [0, 0.134]], 14), dark, g, 0, 0, 0, 0.004);
+  });
   // 앤드류's mechanical pencil
   mk('pencil', g => {
     const blue = f.mat(0x3a7ad8);

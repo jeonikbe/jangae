@@ -233,9 +233,10 @@ poseLR('bonk', LG.deep, { spine: [0.45, 0.12, 0], chest: [0.15, 0.5, 0], head: [
 // (the megaphone, eunwoo.js: held to his mouth, and brought down on them)
 pose('megaT', LG.mid, { hips: [0, 0, 0], spine: [-0.06, 0, 0], chest: [-0.12, 0.05, 0], head: [-0.05, 0, 0], rSh: [-0.62, 0.6, 0.33], rEl: [-2.05, 0, 0], rHa: [0.74, 0.16, -0.71], lSh: [0.25, 0, 0.7], lEl: [-1.7, -0.4, 0], hl: 'fist', hr: 'grip' });
 pose('megaD', LG.fwd, { hips: [0, 0.3, 0], spine: [0.3, 0.05, 0], chest: [0.08, 0.3, 0], head: [-0.3, -0.5, 0], rSh: [-2.12, 0.1, -0.3], rEl: [-0.7, 0, 0], rHa: [0.8, 0, -0.2], lSh: [0.45, 0, 0.5], lEl: [-1.2, 0, 0], hl: 'fist', hr: 'grip' });
-// 중민: a hold of the collar, the head drawn back, and in
-pose('collar', LG.mid, { spine: [0.02, 0, 0], chest: [-0.05, 0, 0], neck: [-0.2, 0, 0], head: [-0.5, 0, 0], lSh: [-1.4, -0.05, -0.2], lEl: [-0.12, 0, 0], rSh: [-1.38, 0, 0.1], rEl: [-0.12, 0, 0], hl: 'grip', hr: 'grip' });
-pose('nutF', LG.mid, { hips: [0, 0.1, 0], spine: [0.55, 0, 0], chest: [0.04, 0, 0], neck: [0.07, 0, 0], head: [-0.1, 0, 0], lSh: [-1.22, -0.12, -0.42], lEl: [-1.42, 0, 0], rSh: [-1.07, -0.16, 0.42], rEl: [-1.69, 0, 0], hl: 'grip', hr: 'grip' }); // forehead to face, the collar pulled in
+// 중민: after a pass he points to where it went; the spray held out over someone, and on his own knee
+pose('passF', { hips: [0, 0.55, 0], spine: [0.1, 0, 0], chest: [0.02, 0.1, 0], head: [-0.1, -0.55, 0], rHip: [-0.75, 0, 0.1], rKn: [0.4, 0, 0], rAn: [0.3, 0, 0], lHip: [0.12, 0, 0.06], lKn: [0.35, 0, 0], lSh: [-1.5, 0.05, 0.35], lEl: [-0.12, 0, 0], rSh: [0.55, 0, -0.75], rEl: [-0.5, 0, 0], hl: 'point', hr: 'open' });
+pose('sprayT', LG.mid, { spine: [0.2, 0.05, 0], chest: [0.08, 0.2, 0], head: [0, -0.25, 0], rSh: [-1.3, 0, 0.05], rEl: [-0.35, 0, 0], rHa: [0.1, 0, 0], lSh: [-0.7, -0.3, 0.3], lEl: [-1.5, 0, 0], hl: 'open', hr: 'grip' });
+pose('sprayS', LG.wide, { spine: [0.5, 0, 0], chest: [0.2, -0.1, 0], head: [0.15, 0.1, 0], rSh: [-0.75, 0.2, -0.1], rEl: [-0.6, 0, 0], rHa: [0.3, 0, 0], lSh: [-0.5, -0.1, 0.2], lEl: [-0.35, 0, 0], hl: 'open', hr: 'grip' });
 pose('nut', LG.fwd, { hips: [0, 0.1, 0], spine: [0.5, 0, 0], chest: [0.22, 0, 0], neck: [0.2, 0, 0], head: [0.4, 0, 0], lSh: [-1.35, 0, -0.05], lEl: [-1.6, 0, 0], rSh: [-1.35, 0, 0.05], rEl: [-1.6, 0, 0], hl: 'grip', hr: 'grip' });
 // 규언 · 재원: the ball on the other knee, between two touches, and how each of them ends a kick
 P.juggleL = mirror(P.juggle);
@@ -334,10 +335,7 @@ const STRIKE = {
   gKick: { gap: 1.4, wind: 'guard', b: [[['chamber', 94, IO]], [['kick', 58, null, { lean: 0.6 }]], [['rhW', 80, IO]], [['rh', 58]]], how: ['push', 'r'], after: [['rhF', 120], ['guard', 170, IO]] },
   gShoulder: { gap: 1.05, wind: 'spring', b: [[['shldW', 94, IO, { q: -0.8 }]], [['shld', 58, null, { lean: 1.4 }]], [['elbowWL', 80, IO]], [['elbowL', 58]]], how: ['push', 'l'], after: [['elbowFL', 110], ['guard', 170, IO]] },
   gFlying: { gap: 1.4, wind: 'spring', b: [[['spring', 94, IO, { q: -1 }]], [['flyKick', 58, null, { hop: [0.45, 190] }]], [['chamberL', 80, IO]], [['flyKickL', 58, null, { hop: [0.55, 240] }]]], how: ['push', 'push'], after: [['reach', 100], ['brake', 130, null, { q: -1 }]] },
-  jmJab: { gap: 1.25, wind: 'guard', b: [[['guard', 45, null, { q: 0.5 }], ['hookWL', 48, IO]], [['jabL', 58]], [['crossW', 80, IO]], [['cross', 58, null, { lean: 0.8 }]]], how: ['l', 'r'], after: [['crossF', 110], ['guard', 170, IO]] },
-  jmLow: { gap: 1.15, wind: 'guard', b: [[['shinW', 94, IO]], [['shin', 58]], [['shinWL', 80, IO]], [['shinL', 58, null, { lean: 0.5 }]]], how: ['low', 'low'], after: [['shinWL', 110], ['guard', 170, IO]] },
-  jmHead: { gap: 1.08, wind: 'guard', b: [[['collar', 94]], [['nutF', 58, null, { lean: 0.6 }]], [['collar', 80, IO]], [['nutF', 58, null, { lean: 0.8, q: -0.5 }]]], how: ['down', 'down'], after: [['collar', 100], ['guard', 170, IO]] },
-  jmSpin: { gap: 1.4, wind: 'guard', b: [[['rhW', 94, IO]], [['rh', 58]], [['chamber', 80, IO, { spin: [1, 130] }]], [['rh', 58]]], how: ['r', 'r'], after: [['rhF', 120], ['guard', 170, IO]] }
+  jmToe: { gap: 1.45, wind: 'settle', b: [[['juggle', 64]], [['settle', 30], ['kickW', 34, IO]], [['kick', 62, null, { lean: 0.9, q: 0.4 }]]], how: ['gut', 'gut'], after: [['kickF', 110], ['passF', 170, IO]] } // (V7.3) 중민
 };
 // how each of them gets away again: in the air, and coming down (the rest: hopAway, brake)
 const HOP = { panda: ['spread', 'land'], nanami: ['sassy', 'land'], yuta: ['huff', 'brake'], chaeho: ['pockets', 'settle'], jaegyuJ: ['settle', 'settle'], jogo: ['flex', 'land'], geto: ['spread', 'land'], jahom: ['hairW', 'brake'], hongchan: ['selfie', 'land'] };

@@ -38,6 +38,7 @@ function chipsFor(id, f, s) {
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
   if (simpleOn(f, s)) out.push(['간이영역', 'hot']);
   if (f.goal > 0) out.push(['세리머니 · 무적', 'hot']); // (V6.4)
+  if (f.assist > 0) out.push(['어시스트', 'hot']); // (V7.3) from 중민: his next attack
   if (id === 'yuta') { if (f.rika > 0) out.push(['우유 원샷 · ' + f.rika + '턴', 'hot']); if (f.gap) out.push(['미세한 틈새 ' + pctOf(TUNE.gapP[f.gap - 1]) + '%', 'hot']); }
   else if (id === 'nanami') { const lv = f.dress || 0; if (lv) out.push([lv >= TUNE.dressMax ? '완전한 여장괴물' : '여장 ' + lv + '/' + TUNE.dressMax, lv >= TUNE.monsterAt ? 'hot' : 'on']); }
   else if (id === 'panda') { if (f.gorilla > 0) out.push(['폭식 · ' + f.gorilla + '턴', 'hot']); if (allies.length && f.hp > f.maxHp * TUNE.tankAt) out.push(['탱커', 'on']); }

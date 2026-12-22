@@ -45,7 +45,7 @@ const IDLE_DEF = { bob: 0.012, rate: 2.1, sway: 0.014, hop: 0, turn: 0.02, arms:
   jahom: { bob: 0.032, rate: 3.0, sway: 0.045, hip: 0.13, turn: 0.07, arms: 0.1 },         // there is always music on
   eunwoo: { bob: 0.004, rate: 1.4, sway: 0.004, turn: 0.008, breath: 1.7 },                // at attention, near enough
   gwanhyun: { bob: 0.024, rate: 2.1, sway: 0.016, arms: 0.03, breath: 1.3 },
-  jungmin: { bob: 0.034, rate: 3.5, sway: 0.026, hop: 1, arms: 0.06, turn: 0.05 },         // a boxer's rhythm
+  jungmin: { bob: 0.024, rate: 2.9, sway: 0.024, hop: 1, arms: 0.06, turn: 0.06 },         // on his toes, looking for who is free
   maho: { bob: 0.024, rate: 4.2, sway: 0.014, hop: 1, arms: 0.05, turn: 0.04 }
 };
 const GAIT_DEF = { step: 1, lift: 1, arm: 1, out: 0.13, guard: 0.35, sway: 1, roll: 0, lean: 1, slump: 0, bob: 1, low: 0, wide: 1, toe: 0.12, nod: 0, thud: 0 }, GAIT = {
@@ -69,7 +69,7 @@ const GAIT_DEF = { step: 1, lift: 1, arm: 1, out: 0.13, guard: 0.35, sway: 1, ro
   jahom: { step: 1, arm: 1.1, guard: 0.6, sway: 2.4, roll: 0.05, bob: 2, lift: 1.4, nod: 0.12 },                 // in time
   eunwoo: { step: 1, arm: 1.7, guard: 0.05, lift: 2.2, lean: -0.6, sway: 0.4, wide: 0.9, toe: 0.02, thud: 0.1 }, // marching
   gwanhyun: { step: 1.1, arm: 0.6, guard: 0.85, low: 0.06, wide: 1.4, bob: 0.4 },
-  jungmin: { step: 1.2, arm: 0.5, guard: 0.95, low: 0.04, bob: 1.5, wide: 1.5, lean: 2 },
+  jungmin: { step: 1.15, arm: 1.1, guard: 0.35, bob: 1.5, lift: 1.4, lean: 1.5 },                                // a midfielder's jog
   maho: { step: 1.35, arm: 1.2, guard: 0.6, lift: 1.7, bob: 1.8, wide: 1.3, toe: -0.1 }                          // a small child's trot
 };
 const idleOf = id => IDLE[id] && IDLE[id].full ? IDLE[id] : (IDLE[id] = Object.assign({ full: true }, IDLE_DEF, IDLE[id])), gaitOf = id => GAIT[id] && GAIT[id].full ? GAIT[id] : (GAIT[id] = Object.assign({ full: true }, GAIT_DEF, GAIT[id]));
@@ -223,12 +223,12 @@ const FIDGET = {
     { d: [0.35, 1.2, 0.45], pose: { head: [0.04, 0.45, 0], lSh: [0.6, -0.4, 0.42], lEl: [-0.68, 0, 0], lHa: [0.06, 0, 0.01], lW: [0.36, 0, 0], rSh: [0.45, 1.33, -0.86], rEl: [-0.24, 0, 0],
       rHa: [0.01, 0, 0.29], rW: [0.37, 0, 0], hl: 'relax', hr: 'relax' },
       osc: [['head', 2, 0.26, 4.4], ['lSh', 2, 0.1, 8.8], ['rSh', 2, -0.1, 8.8]] }],
-  // 중민: shadow-boxes a couple; a thumb across the nose
+  // 중민: calls out through his hand; waves someone forward
   jungmin: [
-    { d: [0.2, 1.1, 0.3], pose: { chest: [0.1, -0.1, 0], head: [-0.22, 0.53, 0.02], lSh: [-0.9, -0.04, 0.82], lEl: [-2.05, 0, 0], lHa: [0.95, 0.11, 0.21], lW: [1.27, 0, 0], hl: 'fist' },
-      osc: [['lEl', 0, 0.55, 14], ['lSh', 0, -0.2, 14], ['chest', 1, 0.08, 14]] },
-    { d: [0.25, 0.6, 0.3], pose: { head: [-0.28, 0.4, 0.08], rSh: [-1.79, 0.96, 0.03], rEl: [-2.12, 0, 0], rHa: [0.13, -0.02, -0.26], rW: [0.15, 0, 0], hr: 'fist' },
-      osc: [['rSh', 1, 0.1, 12]] }],
+    { d: [0.3, 1, 0.4], pose: { head: [-0.04, 0.2, 0.04], lSh: [-0.55, -0.7, 0.72], lEl: [-1.84, 0, 0], lHa: [0.07, 0.02, 0.62], lW: [0.7, 0, 0], hl: 'cup' },
+      fx: f => f.expr('shout', 900) },
+    { d: [0.3, 1.1, 0.4], pose: { head: [-0.08, 0.3, 0.04], lSh: [-2.35, 0, 0.55], lEl: [-0.7, 0, 0], lHa: [0, 0, 0], lW: [1, 0, 0], hl: 'open' },
+      osc: [['lEl', 0, 0.35, 9], ['lSh', 0, 0.12, 9]] }],
   // 최홍림: scratches his head; rubs his eyes
   maho: [
     { d: [0.35, 1.2, 0.45], pose: { head: [-0.05, 0.15, 0.25], rSh: [-1.72, 0.92, -1.41], rEl: [-1.48, 0, 0], rHa: [-0.39, 0.07, -0.34], rW: [-0.07, 0, 0], hr: 'claw' },
@@ -240,12 +240,12 @@ const FIDGET = {
 // nobody is in the middle of something (stage.js formation): only then does anyone start a little thing of their own
 let FIDGET_OK = true;
 
-/* The winners keep it up while the result is on. s: the way of it (a fist pumped, hops, a flex, a dance from leg to leg, a boxer's shuffle,
+/* The winners keep it up while the result is on. s: the way of it (a fist pumped, hops, a flex, a dance from leg to leg,
    a chant with stamping, laughing, or (the cool ones) a slow sway), t: seconds a beat, k: how big */
 const CHEER = { gojo: { s: 'cool' }, yuta: { s: 'hop', t: 0.5, k: 1.25 }, nanami: { s: 'cool', t: 1.6, k: 1.8, hip: 0.07 }, nobara: { s: 'laugh', t: 0.36 }, toji: { s: 'cool', t: 2.4, k: 1.3 }, megumi: { s: 'cool', t: 3.4, k: 1.4 },
   panda: { s: 'pump', t: 1, k: 1 }, kashimo: { s: 'pump', t: 0.62, k: 0.7, both: true }, geto: { s: 'laugh', t: 0.5, k: 1.5 }, jogo: { s: 'flex' }, hyungjin: { s: 'pump', t: 0.95, k: 0.7 }, hochang: { s: 'hop', t: 0.66, k: 1.1 },
   hongchan: { s: 'cool', t: 2, k: 1.6, hip: 0.03 }, chaeho: { s: 'cool', t: 4.2, k: 1.5 }, koyun: { s: 'pump', t: 0.8 }, jaegyu: { s: 'cool', t: 3 }, jaegyuJ: { s: 'shiver' }, jahom: { s: 'dance', t: 0.9 },
-  eunwoo: { s: 'chant', t: 0.9 }, gwanhyun: { s: 'chant', t: 1.2, k: 0.7 }, jungmin: { s: 'box', t: 0.62 } };
+  eunwoo: { s: 'chant', t: 0.9 }, gwanhyun: { s: 'chant', t: 1.2, k: 0.7 }, jungmin: { s: 'hop', t: 0.6, k: 0.9 } };
 function startCheer(f) {
   if (REDUCE || !f.on || f.down || !f.hold) return;
   const w = P[SPEC[f.id] && SPEC[f.id].win] || {}, c = CHEER[f.id] || { s: 'cool' };
@@ -285,10 +285,6 @@ function cheerPose(f, dt) {
   } else if (c.s === 'chant') { // the raised fist in time, a foot stamped with it
     const p = (t / c.T) % 1, q = p < 0.35 ? smoothSq(p / 0.35) : 1 - smoothSq((p - 0.35) / 0.65), a = c.arm || 'r';
     add(a + 'El', 0.55 * q - 0.25); add('head', -0.08 * q); add('chest', -0.05 * q); add('rHip', -0.42 * k * (1 - q) * (p > 0.6 ? 1 : 0) * smoothSq((p - 0.6) / 0.4 > 0 ? Math.sin((p - 0.6) / 0.4 * Math.PI) : 0)); knees(0.3 * (1 - q));
-  } else if (c.s === 'box') { // dancing on his toes, a one-two at the air now and then
-    const s = Math.sin(t * TAU / c.T), b = Math.max(0, Math.sin(t * TAU / c.T * 2)), p = t % 3.6, one = p > 2.4 && p < 2.75 ? Math.sin((p - 2.4) / 0.35 * Math.PI) : 0, two = p > 2.7 && p < 3.1 ? Math.sin((p - 2.7) / 0.4 * Math.PI) : 0;
-    knees(0.4 * b); add('hips', 0, 0.12 * s - 0.2 * one + 0.3 * two); add('chest', 0, -0.25 * one + 0.4 * two); add('head', 0.1 * (one + two), 0.4 * one - 0.6 * two); add('lAn', 0.2 * (1 - b)); add('rAn', 0.2 * (1 - b));
-    add('lSh', 0.5 * one, 0, -0.5 * one); add('rSh', 0.5 * two, 0, 0.5 * two); add('lEl', 1.1 * one); add('rEl', 1.1 * two);
   } else if (c.s === 'shiver') { // the cold celebration: the hands rubbing the arms
     const s = Math.sin(t * 11), q = Math.min(1, Math.max(0, Math.sin(t * 1.4) + 0.75)); add('lSh', 0.1 * s * q); add('rSh', -0.1 * s * q); add('chest', 0.03 * s * q, 0.05 * Math.sin(t * 1.1)); add('head', 0, 0.12 * Math.sin(t * 0.9)); knees(0.12 + 0.06 * s * q);
   } else { // cool: the weight shifts slowly from foot to foot, the head tilts with it

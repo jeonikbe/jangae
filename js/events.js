@@ -747,6 +747,7 @@ async function perform(e, mine) {
     case 'goal': await doGoal(e); break; // (V6.4) 재원's 세리머니
     case 'goalEnd': hud(e); break;
     case 'sing': await doSing(e); break; // (V6.4) 자홈's 중독성
+    case 'spray': await doSpray(e); break; // (V7.3) moves/jungmin.js
     default: hud(e); await wait(80);
   }
   if (e.t !== 'end') syncWorld(e.s);

@@ -21,11 +21,13 @@ const ACT_FX = {
   liftG: doMelee, liftJ: doMelee, passG: doPass, passJ: doPass, dribG: doDrib, dribJ: doDrib, shootG: doShoot, shootJ: doShoot,
   // (V5.7) 자홈
   hairWhip: doMelee, sauce: doSauce, ramja: doRamja, zerotwo: doZerotwo,
-  // (V6.1) 은우 · 관현 · 중민 (the last two on the plain blow until their concepts come)
+  // (V6.1) 은우 · 관현 (관현 on the plain blow until his concept comes)
   megaphone: doMelee, anticom: doAnticom, march: doMarch, martial: doMartial,
-  gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee, jmJab: doMelee, jmLow: doMelee, jmHead: doMelee, jmSpin: doMelee
+  gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee,
+  // (V7.3) 중민 (마법 스프레이 is an event of its own: doSpray)
+  jmToe: doMelee, jmPass: doJmPass, jmCross: doJmCross
 };
-const BIG_SIDE = new Set(['pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
+const BIG_SIDE = new Set(['jmCross', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
 async function doAct(e) {
   const A = e.shk ? shikiBody(e.shk) || F[e.a] : F[e.a];
   const D = e.sub ? shikiBody(e.sub) || F[e.d] : F[e.d]; // a blow meant for 익배 lands on 대하율

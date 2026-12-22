@@ -95,7 +95,7 @@ const UTIL_MV = new Set(['rct', 'rest']);
 // a shorter name where the full one won't fit on a talisman (the full name stays in its label)
 const CARD_NAME = { blue: '용암', red: '피스톤', selfPurple: '폭탄 블록', slash: '정강이', speech: '고함', rika: '어퍼컷', blunt: '립스틱',
   pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', 
-  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일' };
+  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '스프레이' };
 const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기본 공격', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
   blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', 
   speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', 
@@ -105,8 +105,8 @@ const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기�
   heel: '정지 ' + Math.round(TUNE.heelStun * 100) + '%', kiss: '흡수 ' + Math.round(TUNE.kissDrain * 100) + '%', twirl: '전체 · 정지 ' + Math.round(TUNE.twirlStun * 100) + '%', monster: '피해 감소 무시',
   butt: '기본 공격', poke: '방어 무시', drill: '방어력 −' + Math.round(TUNE.drillCut * 100) + '%', rise: '정지 ' + Math.round(TUNE.riseStun * 100) + '%', missile: '큰 한 방',
   megaphone: '기본 공격', anticom: '주먹 한 방', march: '기본 공격만 ' + Math.round(TUNE.marchBurn * 100) + '%', martial: '정지 ' + Math.round(TUNE.martialStun * 100) + '%', // (V6.1)
-  gPunch: '기본 공격', jmJab: '기본 공격' };
-const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'beam', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise']);
+  gPunch: '기본 공격', jmToe: '기본 공격', spray: '체력 회복' }; // (V7.3) 중민
+const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'beam', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise', 'jmCross']);
 const DOMAIN_KR = {}; for (const id of Object.keys(DOM)) DOMAIN_KR[DOM[id].mood] = DOM[id].short;
 function mvLabel(o, me) {
   if (o.mv === 'domain') return '영역전개';
@@ -274,7 +274,7 @@ skillsEl.addEventListener('pointerleave', () => { tipPress = null; hideTip(); })
 skillsEl.addEventListener('click', ev => { if (tipHeld) { tipHeld = false; ev.stopPropagation(); ev.preventDefault(); } }, true); // the hold was for reading, not for picking
 skillsEl.addEventListener('contextmenu', ev => ev.preventDefault());
 // while the hand is face down, its header says whose move is playing out
-const WATCH_T = new Set(['act', 'aoe', 'domain', 'clash', 'summon', 'rct', 'rest', 'core']);
+const WATCH_T = new Set(['act', 'aoe', 'domain', 'clash', 'summon', 'rct', 'rest', 'core', 'spray', 'mirror']);
 let watchE = null;
 function deckWatch(e) {
   if (!battle || battle.side === null || pickResolve || !e || !WATCH_T.has(e.t) || !F[e.a]) return;
@@ -394,7 +394,8 @@ function battleStats(ev, L) {
       if (d > 0) {
         st[id].taken += d;
         if (id !== e.a) credit(e.a, id, d);
-        else if (e.mirror && e.d) credit(e.d, id, Math.min(d, e.mirror)); // 거울: part of his own blow came back at him
+        else if (e.t === 'scald') credit('jogo', id, d); // (V7.3) 근육통 is 주환's doing
+        else if (e.mirror && e.d) credit(e.mirrorBy || e.d, id, Math.min(d, e.mirror)); // 거울: part of his own blow came back at him (V7.3: a teammate's mirror counts for 홍찬)
         else if (backOf(e) && st.nobara && team.nobara !== team[id]) credit('nobara', id, Math.min(d, backOf(e))); // (V66) 뾰족한 광대 · 광대지옥: 제웅's doing
         else last[id] = null; // his own doing (대폭발's end, a sore throat): nobody gets the knock-out for it
       } else if (d < 0) st[id].healed -= d;
@@ -402,7 +403,7 @@ function battleStats(ev, L) {
       const sa = a.summons || [], sb = b.summons || [];
       for (const x of sa) {
         const y = sb.find(z => z.k === x.k), sd = Math.max(0, (x.hp || 0) - (y ? Math.max(0, y.hp || 0) : 0));
-        if (sd > 0) { if (id !== e.a) credit(e.a, id, sd, true); else if (e.mirror && e.d) credit(e.d, id, Math.min(sd, e.mirror), true); }
+        if (sd > 0) { if (id !== e.a) credit(e.a, id, sd, true); else if (e.mirror && e.d) credit(e.mirrorBy || e.d, id, Math.min(sd, e.mirror), true); }
       }
     }
     if (e.t === 'ko' && last[e.a]) st[last[e.a]].kos++;
@@ -451,6 +452,8 @@ function skipToEnd() {
   for (const id of battle.L.flat()) { const f = F[id]; if (id === 'jaegyu') f.hover = 0; f.root.position.y = f.hover; } // (V7.1) caught in the air (the drop-in, a jump, AURA +무한's float): on the floor
   camFree(); clock.slow = 1; clock.stopUntil = 0;
   syncWorld(last.s, true);
+  // (V7.3) pressed in the middle of a move: what he had put down or taken out for it (재원's ball in the air, 한길's pickaxe, 은우's megaphone) back as it was
+  for (const id of battle.L.flat()) { const f = F[id]; f.setProp(f.trance ? 'phone' : f.s.prop || null); f.dazed = false; f.noWalk = false; f.root.scale.set(1, 1, 1); if (!f.down) { f.body.rotation.x = 0; f.body.position.y = 0; } } // (and one caught spinning through the air stands straight)
   hudSet(end.s, end.n);
   for (const id of battle.L[1 - end.w]) if (!F[id].down) layDown(F[id], true);
   for (const id of battle.L[0].concat(battle.L[1])) if (F[id].down) layDown(F[id], true); // one caught mid-fall (V50.1: the knees go first) lies flat too

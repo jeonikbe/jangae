@@ -155,7 +155,7 @@ const HAIR = {
     fringe: { n: 11, to: 58, from: 0.2, part: 30, y: u => 0.093 - 0.02 * Math.abs(u), w: 0.026, o: [0.016, 0.04, 0.024], late: 0.7, bend: -6 } },
   // 중민: soft, layered, a light fringe to one side and longer behind
   jungmin: { vol: [0.029, 0.021, 0.025, 0.025], line: hairLine(0.095, -0.05, -0.148), crown: [15, 0.031, 24], mid: [15, 0.028, -0.02, -0.07], low: [11, 0.025, -0.183], lift: 0.018, mess: 0.5, whirl: 26,
-    fringe: { n: 12, to: 66, from: 0.4, part: -22, y: u => 0.07 - 0.02 * u - 0.016 * u * u, w: 0.024, o: [0.016, 0.037, 0.025], sweep: 12 } }
+    fringe: { n: 12, to: 66, from: 0.4, part: -22, y: u => 0.047 - 0.014 * u - 0.012 * u * u, w: 0.026, o: [0.02, 0.043, 0.027], sweep: 10 } }
 };
 // the solids of a head of hair: [{ geo, o: its ink, fine }]
 function hairGeos(H, S, seed) {

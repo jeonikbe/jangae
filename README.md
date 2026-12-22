@@ -28,6 +28,27 @@ label in a saved game into the new one):
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 
+V7.3 (the user, 2026.12.23: 중민 released, a supporter who likes football like 재원 and 규언, 4급; balance of 1급 and below; bugs):
+- 중민 (`jungmin`, 4급, 1000 HP, 주력 80/100; the stand-in kit is gone). The kit is ours, made to the user's concept:
+  - 팀워크 (`f.crew`): while he and at least one teammate stand, everyone on his side (himself too) has `crewAtk` +10% attack and `crewDef` +5% defence. It goes when he falls (`crewSet`).
+  - 1인 2역 (`f.solo`): with no teammate standing (all of a 1:1) he has `soloAtk` +35% and `soloDef` +20% instead. Without it he won 8% of his 1:1s and 60% of his 3v3s.
+  - 토킥 (`jmToe`) 0/55–70. 스루패스 (`jmPass`) 10/80–95: landed, the ball runs on to whoever of his side moves next (`nextMate`; alone: himself) = 어시스트 (`f.assist`: 1 waiting, 2 the action it goes into): `assistAtk` +30% on that one's next attack; 규언 also AURA +`assistAura` 30, 재원 신남 at once.
+  - 마법 스프레이 (`spray`, an event of its own) 20: the one of his side with the least of its HP left (`sprayTarget`) gets `sprayHeal` 100–150 back and is rid of 정지, 기본 공격만, 고함, 상처, 근육통, 여드름 and 탄핵 (not what an open domain does); `sprayCd` 3. Not in the lab's 회복 금지.
+  - 택배 크로스 (`jmCross`) 30/140–155: `crossCe` +10 주력 for his whole side; `jmCrossCd` 2.
+  - 극단적인 능력: 어시스트왕, his 어시스트 is never used up.
+  - Looks: a purple and white football kit, number 8, a yellow captain's band; the user's photo as portrait and face (levelled; `FACE_META.jungmin`). Moves in `js/moves/jungmin.js`, the can in props.js, poses `stanceJm`, `winJm`, `showJm`, `passF`, `sprayT`, `sprayS`.
+  - Share of wins among 1급 and below, random teams: 2v2 42%, 3v3 52% (1:1 35%): worth more beside others, as a supporter should be.
+- Balance, 1급 and below (released only, domains on, 3000 a pair; 특급 beat one more fighter now, so the targets moved: 1급 56 · 2급 43 · 3급 38.7 · 4급 33.6): 대도 56.9 · 예성 55.6 | 제웅 43.7 | 자홈 39.7 · 조바오 39.4 · 호창 39.0 | 중민 34.9 · 코윤 34.0 · 익배 33.7 · 재원 33.6 · 은우 32.9 · 규언 29.3; 특급 (not touched) 한길 98.8 · 야동 90.8 · 홍림 87.9.
+- Values that moved: 대도 cloud 110–140 → 105–135; 코윤 seize 70–85 → 65–80; 익배 pcbang 110–125 → 105–120; 자홈 sauce 75–90 → 70–85; 은우 우익 `rightDef` 0.58 → 0.59.
+- Left, all from passives: 규언 stays about 4 points under (his damage hardly moves him: +10 on every move gives 0 to 1 point; he loses before AURA fills, 재원 90 and 자홈 90 against him, and the AURA numbers are the user's). Lopsided pairs: 예성–코윤 100 (대폭발), 대도–은우 96, 대도–익배 95, 대도–중민 86, 대도–재원 85 (his tools go past defence), 은우–호창 81 (우익), 제웅–자홈 82.
+- Engine bugs fixed:
+  1. What goes past a defence (좌파 드래프트, 광대 찌르기, 슈슈슉, 대도's tools, 드럼통 폭탄, 크리티컬) also went past a defence below 0, so it landed lighter than a plain blow: 좌파 드래프트 ×1.95 against ×2.8 for the rest on 은우 in 극단주의자. A defence below 0 always counts now (`landed0`, `expHit`). 은우 vs 코윤 about 54.
+  2. A 크리티컬 on someone 모루 지옥 holds took the whole stop over (`stunBy`): the wrong line told, and it would outlast the domain (`stopOn`).
+- Screen bugs fixed: 결과로 in the middle of a move left what the move had put down or taken out (재원 without his ball, 한길 with the pickaxe, 은우 with the megaphone) and anyone caught spinning through the air stood tilted (`skipToEnd`); the result's board gave 근육통 to nobody and a teammate's mirror to the one it stood in for (`battleStats`).
+- Checked: 2,000 fights without 중민 the same on the old and the new engine before any number moved; every HP change in 4,200 fights told by its event; the text of every event and chip in 1,800 fights; about 280 fights (half cut short with 결과로) played out on screen, normal and 최적화 모드, looking for anything left behind after each event.
+- PRE (10000 a pair, released only): 한길 98.8 · 야동 90.7 · 홍림 88.0 | 대도 56.9 · 예성 55.8 | 제웅 44.4 | 자홈 39.5 · 조바오 39.1 · 호창 39.0 | 중민 34.8 · 익배 33.7 · 코윤 33.7 · 재원 33.3 · 은우 32.9 · 규언 29.5.
+- golden `4820 fights 67b722a5a365f1a4`, manual `120 manual fights, 2353 stops df96cd5d1cf87521`, fuzz 3000 and 1600 no problems, 400 fights with 중민 played by hand and replayed to the same end.
+
 V7.2 (the user, 2026.12.22: every fighter's 3D model and every fighter's animation upgraded; looks and motion only, no rule or number changed):
 - Bodies: one skin over the bones instead of a pile of stiff pieces (`rig.js`). `loft` makes a smooth solid through rings, each with its own bones and shade; `strand` a lock of hair, a strap, a cord; `skinPart` puts it on the body and `rigBake` merges everything, pieces made with `part()` too, into one skinned mesh per kind of surface and one for the ink (its corners pushed out along the welded normals, so it never cracks). Helper bones turned half as far as their joint keep elbows, knees and waist round. `userData.sep` stays apart (props, glasses, cheeks, makeover).
 - New figure (`flesh.js`), clothes (`clothes.js`) and hair (`hair.js`) for all, after the friends' photos; five fingers' worth of hand in seven bones, toes, six kinds of shoes; the face photos are untouched, only the soft edge round each (`FACE_META`) is cut to the face. 조바오's suit and gorilla form rebuilt (`paintSkin` recolours him). 야동's dress is skinned and made the first time he wears it.
@@ -582,7 +603,7 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 | `js/stage.js` | who stands where, 리카 behind 홍림, 대하율 in front of 익배 (and 익배 stepping back), HUD plates, caption |
 | `js/moves/kit.js` | choreography toolkit (approach, landHit, knock, camera shots) + basic strikes |
 | `js/moves/gag.js` | shared props for the gag concepts: blocks, stink, goo, barbell/dumbbell, sock, giant shoe, spiral |
-| `js/moves/<fighter>.js` | each fighter's techniques (gojo, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom); hongchan.js builds the mirror stand (`mirrorStand`) |
+| `js/moves/<fighter>.js` | each fighter's techniques (gojo, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom, eunwoo, jungmin); hongchan.js builds the mirror stand (`mirrorStand`) |
 | `js/moves/area.js` | area attacks (드레스 회오리, 피지 폭풍, 폭풍 구토) |
 | `js/moves/dispatch.js` | which function stages which move (`ACT_FX`) |
 | `js/events.js` | everything that isn't an attack: domains, KO, intro + VS splash, summons, rest… |
