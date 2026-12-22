@@ -4,19 +4,36 @@
 const JG = 0x2457d6, JGH = 0xa8c0ff;
 const kickTo = (b, from, to, ms, arc, spin) => throwMesh(b, from, to, ms, arc, spin); // (the same ball, kicked again: V78 throwMesh hands it over)
 const goalAt = (A, D, e) => (e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : D.chestPos());
+// (V7.2) the ball let down from his hand and lying at his feet until it is kicked (kickTo takes it over from there)
+function layBall(A, b, at) {
+  const from = A.handPos('r'); A.setProp(null);
+  b.position.copy(from); b.userData.flight = addFx(b, 3000, (p, dt, f) => { const q = Math.min(1, f.t / 0.07); b.position.lerpVectors(from, at, q * q); });
+}
+// 리프팅's last touch: kicked into the target and off it again; with 0개 the ball just drops off his foot
+function liftBall(A, D, e, kick, ms) {
+  const b = soccerMesh(0.13), f = A.forward(), T = kick ? ms / 1000 : 0.24, R = kick ? 0.34 : 0.05;
+  const from = kick ? A.pos.clone().addScaledVector(f, 0.45).setY(e.lift === 0 ? 0.14 : 0.6) : A.handPos('r'), to = kick ? goalAt(A, D, e).addScaledVector(f, -0.2) : A.pos.clone().addScaledVector(f, 0.45).setY(0.14);
+  A.setProp(null); if (A.upBall) A.upBall.visible = false;
+  b.position.copy(from);
+  addFx(b, (T + R) * 1000, (p, dt, x) => {
+    const q = Math.min(1, x.t / T), k = Math.max(0, x.t - T) / R;
+    b.position.lerpVectors(from, to, kick ? q : q * q); b.rotation.x += dt * 14;
+    if (kick && k) { b.position.addScaledVector(f, -0.7 * k); b.position.y = Math.max(0.13, to.y + 0.7 * k - 1.9 * k * k); }
+  });
+}
 // 패스: 규언's goes the wrong way and only hits the target on the way back; 재원's finds 규언 when he is on the same side, who knocks it on
 async function doPass(A, D, e) {
   const good = e.mv === 'passJ';
   callout(good ? '完璧' : '誤蹴', good ? '완벽한 패스' : '삑사리 패스', CSSC.jaegyu, true);
   A.hold = true; A.face = D.pos; rangedCam(A, D, 4);
-  A.setProp(null);
-  A.to(P.kickR, 110, EASE.back); snd('whoosh'); await wait(90);
-  const d = dirFrom(A, D), foot = A.pos.clone().addScaledVector(d, 0.4).setY(0.25), b = soccerMesh(0.13), to = goalAt(A, D, e);
+  const d = dirFrom(A, D), foot = A.pos.clone().addScaledVector(d, 0.4).setY(0.14), b = soccerMesh(0.13), to = goalAt(A, D, e);
+  layBall(A, b, foot);
+  flow(A, good ? [['shinW', 45, EASE.inOut], ['shin', 41], ['shin', 120], ['pockets', 260, EASE.inOut]] : [['girlW', 45, EASE.inOut], ['kick', 41], ['kickF', 120], ['stagger', 150], ['daze', 260, EASE.inOut]]); snd('whoosh'); await wait(90);
   const mate = good && e.auraTo && F[e.auraTo] && F[e.auraTo].on ? F[e.auraTo] : null; // (V5.7) 규언 on 재원's side
   if (good && mate && mate.on && !mate.down) {
     const mf = mate.pos.clone().setY(0.3);
     await kickTo(b, foot, mf, 300, 0.4, 6); snd('tick');
-    mate.hold = true; mate.face = D.pos; mate.to(P.kickR, 90, EASE.back); sayBubble(() => mate.headPos(), '나이스!', 0.38, 700);
+    mate.hold = true; mate.face = D.pos; flow(mate, [['shin', 60], ['kickF', 160]]); sayBubble(() => mate.headPos(), '나이스!', 0.38, 700);
     await kickTo(b, mf, to, 260, 0.3, 8);
     setTimeout(() => { if (!mate.down) { mate.hold = false; go(mate.stance(260)); } }, 320);
   } else if (good) await kickTo(b, foot, to, 320, 0.5, 8);
@@ -27,41 +44,39 @@ async function doPass(A, D, e) {
     await kickTo(b, off, to, 260, 0.4, 10);
   }
   b.visible = false;
-  await landHit(A, D, e, { at: to, color: JGH, kd: 0.4 });
+  await landHit(A, D, e, { at: to, how: 'gut', color: JGH, kd: 0.4 });
   if (e.aura !== undefined) tag(mate || A, '규언 AURA +' + TUNE.passAura + ' → ' + e.aura, '#a8c0ff', 52);
-  A.setProp('soccer');
-  await wait(220); camFree(4.5);
+  await wait(220); camFree(4.5); A.setProp('soccer');
   go(A.stance(260)); A.hold = false;
 }
 // 드리블: 규언's "어어?" (the ball gets caught under his feet and he falls on the target); 재원's 슈슈슉 (left, right, left, past him)
 async function doDrib(A, D, e) {
   const good = e.mv === 'dribJ';
   callout(good ? 'シュシュッ' : 'アレ', good ? '슈슈슉 드리블' : '어어? 드리블', CSSC.jaegyu, true);
+  await approach(A, D, 1.8, 200, { wind: 'dribbleLow' });
   A.setProp(null);
-  await approach(A, D, 1.8, 200);
   const d = dirFrom(A, D), s = sideOf(d), b = soccerMesh(0.13);
   if (good) {
     for (const k of [1, -1, 1]) {
-      A.to(P.dribbleLow, 60);
+      flow(A, [[k > 0 ? 'dribbleLowL' : 'dribbleLow', 52, null, { tw: k * 3 }]]);
       go(kickTo(b, A.pos.clone().addScaledVector(s, -k * 0.3).setY(0.14), A.pos.clone().addScaledVector(s, k * 0.3).addScaledVector(d, 0.3).setY(0.14), 80, 0, 8));
       await moveTo(A, A.pos.clone().addScaledVector(s, k * 0.45).addScaledVector(d, 0.2), 80, { ghosts: true, ghostColor: JG });
       snd('tick');
-      if (!e.blocked && !e.evaded) { D.jit = 0.2; D.lockYaw = null; D.face = A.pos; }
+      if (!e.blocked && !e.evaded) { D.jit = 0.2; D.lockYaw = null; D.face = A.pos; flow(D, [[k > 0 ? 'dodge' : 'dodgeL', 70]]); }
     }
     sayBubble(() => A.headPos(), '슈슈슉', 0.4, 700);
-    A.to(P.roundR, 80); snd('whoosh'); await wait(70);
+    flow(A, [['shld', 58, null, { lean: 1.4 }], ['shld', 100], ['pockets', 220, EASE.inOut]]); snd('whoosh'); await wait(70);
   } else {
-    A.to(P.dribbleLow, 120);
+    flow(A, [['dribbleLow', 90], ['stagger', 70]]);
     go(kickTo(b, A.pos.clone().addScaledVector(d, 0.3).setY(0.14), A.pos.clone().addScaledVector(d, 0.9).setY(0.14), 200, 0, 6));
     await moveTo(A, A.pos.clone().addScaledVector(d, 0.35), 160);
     sayBubble(() => A.headPos(), '어어?', 0.42, 900);
-    A.to(P.trip, 140); snd('whoosh');
-    await moveTo(A, D.pos.clone().addScaledVector(d, -0.6), 180, { ease: EASE.in });
+    flow(A, [['hotFoot', 60], ['trip', 100, EASE.in2]]); snd('whoosh');
+    await moveTo(A, D.pos.clone().addScaledVector(d, e.blocked ? -1.5 : -0.95), 180, { ease: EASE.in });
   }
   b.visible = false;
-  await landHit(A, D, e, { melee: true, color: JGH, kd: good ? 0.7 : 0.5 });
-  A.setProp('soccer');
-  await wait(200); camFree(4.5);
+  await landHit(A, D, e, { melee: true, how: good ? 'r' : 'push', color: JGH, kd: good ? 0.7 : 0.5 });
+  await wait(200); camFree(4.5); A.setProp('soccer');
   await hopBack(A, D, 4.6, 360);
 }
 // 슛: 규언's 소녀 슛 rolls along the floor; 재원's 콜파머 슛 curls in, and he doesn't even smile
@@ -69,10 +84,11 @@ async function doShoot(A, D, e) {
   const good = e.mv === 'shootJ';
   if (good && !e.copied && !seenCut.has('jaegyuJshoot')) { seenCut.add('jaegyuJshoot'); await cutin('jaegyuJ', '冷静', '콜파머 슛', 'jaegyuJ', teamOfFighter(A.id) === 1); }
   callout(good ? '冷静' : '少女', good ? '콜파머 슛' : '소녀 슛', CSSC.jaegyu, !good);
-  A.hold = true; A.face = D.pos; rangedCam(A, D, 4); A.setProp(null);
+  A.hold = true; A.face = D.pos; rangedCam(A, D, 4);
   const d = dirFrom(A, D), foot = A.pos.clone().addScaledVector(d, 0.45).setY(0.16), b = soccerMesh(0.14);
+  layBall(A, b, foot);
   if (good) { // (V5.9) 콜파머 슛, much heavier: the power gathers at his right foot, the ground cracks, and the shot tears the air
-    A.to(P.windR, 380, EASE.inOut); snd('charge', 0.5);
+    flow(A, [['settle', 100, EASE.inOut], ['kickW', 260, EASE.inOut, { q: -1 }]]); snd('charge', 0.5);
     const gnd = new V3(A.pos.x, 0.04, A.pos.z);
     for (let i = 0; i < 4; i++) {
       emit(ADD, { at: foot.clone().add(new V3(0, 0.15, 0)), n: 16, speed: [1.2, 3], dir: UPV, cone: 1.3, color: [0xffffff, JGH, JG], size: [0.04, 0.11], life: [0.25, 0.45], drag: 3, grav: -2 });
@@ -81,8 +97,8 @@ async function doShoot(A, D, e) {
     }
     ring(gnd, 0xffffff, 0.2, 2.4, 380); debris(gnd, 10, 0.8); camShake(0.3);
     slowmo(0.35, 460); hitstop(80);
-  } else { A.to(P.windR, 300, EASE.inOut); await wait(300); }
-  A.to(P.kickR, 80, EASE.back); snd(good ? 'heavy' : 'whoosh'); await wait(60);
+  } else { flow(A, [['settle', 80, EASE.inOut], ['girlW', 200, EASE.inOut, { q: 0.5 }]]); await wait(300); }
+  flow(A, good ? [['kick', 52, null, { lean: 1 }], ['kick', 90], ['kickF', 170], ['pockets', 280, EASE.inOut]] : [['girlK', 55], ['girlK', 200], ['hug', 260, EASE.inOut]]); snd(good ? 'heavy' : 'whoosh'); await wait(60);
   const to = e.blocked ? goalAt(A, D, e) : good ? D.chestPos() : D.pos.clone().addScaledVector(d, -0.2).setY(0.3);
   if (good) {
     screenFlash('w'); speedLines(); snd('boom');
@@ -105,10 +121,9 @@ async function doShoot(A, D, e) {
     await kickTo(b, foot, to, 700, 0.05, 4);
   }
   b.visible = false;
-  await landHit(A, D, e, { at: to, color: good ? 0xffffff : JGH, kd: good ? 1.6 : 0.3, lift: good ? 0.3 : 0 });
+  await landHit(A, D, e, { at: to, color: good ? 0xffffff : JGH, kd: good ? 1.6 : 0.3, lift: good ? 0.3 : 0, how: good ? 'gut' : 'low' });
   if (good && !e.blocked && !e.evaded) sayBubble(() => A.headPos(), '…', 0.38, 800); // he doesn't even smile
-  A.setProp('soccer');
-  await wait(260); camFree(4.5);
+  await wait(260); camFree(4.5); A.setProp('soccer');
   go(A.stance(260)); A.hold = false;
 }
 // AURA (규언's turn): up, he feels it; down, it drains out of him
@@ -117,7 +132,7 @@ async function doAura(e) {
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
   hudTurn(e.a);
   const up = e.n >= 0;
-  A.hold = true; A.to(P.auraFeel, 300);
+  A.hold = true; flow(A, up ? [['hug', 110, EASE.inOut, { q: -0.6 }], ['auraFeel', 190]] : [['auraFeel', 110], ['daze', 230, EASE.inOut, { q: -0.7 }]]);
   // (V5.9) easy to read: a big number, arrows of light going up (or grey ones dripping down), more the higher the AURA already is
   const lvl = clamp(Math.abs(e.aura) / TUNE.auraInf, 0, 1), gnd = new V3(A.pos.x, 0.05, A.pos.z);
   num(A.headPos(), 'AURA ' + (up ? '▲ +' : '▼ −') + Math.abs(e.n), up ? 'heal' : 'self', -30);
@@ -139,7 +154,7 @@ async function doAuraInf(e) {
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
   await cutin('jaegyu', '無限', 'AURA +무한', 'jaegyu', teamOfFighter(e.a) === 1);
   callout('無限', 'AURA +무한', CSSC.jaegyu);
-  A.hold = true; A.to(P.auraFeel, 300); A.expr('shout', 1600);
+  A.hold = true; flow(A, [['auraFeel', 150, null, { q: 1.6 }], ['auraFeel', 420], ['roar', 160, null, { q: 1 }], ['roar', 260], ['auraFeel', 240, EASE.inOut]]); A.expr('shout', 1600);
   // (V5.9) as loud as it gets: a rainbow pillar, rings racing out, the screen flashing white, the ground shaking
   const RB = [0xff5a5a, 0xffb34a, 0xfff06a, 0x6aff8a, 0x5ac8ff, 0xa87aff], gnd = new V3(A.pos.x, 0.05, A.pos.z);
   screenFlash('w'); hitstop(160); slowmo(0.4, 900); camShake(1.2); snd('boom'); snd('heavy');
@@ -160,7 +175,8 @@ async function doAuraInf(e) {
 async function doHype(e) {
   const A = F[e.a];
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
-  A.squash(0.6); sayBubble(() => A.headPos(), '가자!', 0.4, 800); snd('tick');
+  if (!A.hold) flow(A, [['spring', 90, EASE.inOut, { q: -1.2 }], ['hypeUp', 90, null, { q: 1.4, hop: [0.35, 260] }], ['hypeUp', 150], [A.base, 150, EASE.inOut]]); // a jump for it
+  sayBubble(() => A.headPos(), '가자!', 0.4, 800); snd('tick');
   emit(ADD, { at: A.headPos(), n: 18, speed: [0.5, 1.6], color: [0xffe27a, 0xa8c0ff, 0xffffff], size: [0.05, 0.1], life: [0.4, 0.7], drag: 2 });
   tag(A, '신남 · 공격력 +' + Math.round(TUNE.hypeAtk * 100) + '% · 방어력 +' + Math.round(TUNE.hypeDef * 100) + '% · ' + e.turns + '턴', '#ffe27a', 20);
   hud(e);
@@ -171,7 +187,7 @@ async function doGoal(e) {
   const A = F[e.a];
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
   callout('', '골!', '#7fb8ff');
-  A.hold = true; A.to(P.coldCeleb, 260); snd('win');
+  A.hold = true; flow(A, [['kickF', 110], ['coldCeleb', 200, EASE.inOut]]); snd('win');
   sayBubble(() => A.headPos(), '골~!', 0.45, 1000);
   ring(new V3(A.pos.x, 0.05, A.pos.z), 0x5a8cff, 0.3, 2.6, 700);
   lightPulse(A.chestPos(), 0x5a8cff, 3, 600);

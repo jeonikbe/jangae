@@ -13,20 +13,21 @@ async function doInsects(A, D, e) {
   A.hold = true; A.face = D.pos;
   meleeCam(A, D);
   const d = dirFrom(A, D);
-  A.to(P.flex, 160); sweat(A.headPos(), 10); await wait(170);
-  A.to(P.dash, 140); snd('whoosh');
+  flow(A, [['flex', 110, null, { q: 0.8 }], ['spring', 60, EASE.inOut, { q: -1 }]]); sweat(A.headPos(), 10); await wait(170);
+  flow(A, [['leapIn', 100], ['spring', 90, EASE.inOut]]); snd('whoosh');
   await moveTo(A, D.pos.clone().addScaledVector(d, -2.6), 200, { ghosts: true, ghostColor: JY });
   // the leap
-  A.to(P.dropkick, 120);
-  const from = A.pos.clone(), to = D.pos.clone().addScaledVector(d, e.blocked ? -1.5 : -0.9);
+  flow(A, [['spring', 45], ['smashUp', 70], ['dropkick', 80]]); // tucked up, then both legs shot out
+  const from = A.pos.clone(), to = D.pos.clone().addScaledVector(d, e.blocked ? -1.85 : -0.9);
   await tween(240, p => { A.pos.lerpVectors(from, to, p); A.pos.y = Math.sin(p * Math.PI) * 0.9 + p * 0.3; A.body.rotation.x = -0.6 * Math.sin(p * Math.PI); });
   const at = gojoBlock(D, A, e);
   hitstop(90); snd('heavy'); snd('boom');
   shock(at, JY, 2, 380); ring(at, 0xffffff, 0.2, 1.6, 300, d.clone().negate());
   if (!e.blocked && !e.evaded) { sweat(at, 24, 1.3); dust(D.pos, 14, 1.3); }
   impact({ at, blur: 0.6, chroma: 0.02, ms: 420 }); camShake(0.7);
-  await landHit(A, D, e, { at, color: JY, flash: JY, kd: 1.6, lift: 0.5 });
+  await landHit(A, D, e, { at, color: JY, flash: JY, how: 'gut', kd: 1.6, lift: 0.5 });
   // he lands on his back and springs up
+  flow(A, [['smashUp', 90], ['land', 110, null, { q: -1 }], ['flex', 190, EASE.inOut]]);
   await tween(220, p => { A.pos.y = (1 - p) * 0.3; A.body.rotation.x = -0.6 * (1 - p); });
   A.pos.y = 0; A.body.rotation.x = 0;
   if (e.scald) embersOn(D, 900);
@@ -37,9 +38,9 @@ async function doInsects(A, D, e) {
 async function doErupt(A, D, e) {
   callout('震脚', '바닥 내려찍기', CSSC.jogo, true);
   A.hold = true; A.face = D.pos; rangedCam(A, D);
-  A.to(P.liftUp, 200); A.expr('shout', 1200); snd('charge', 0.6);
+  flow(A, [['holdUp', 90, EASE.inOut, { q: 1.4 }], ['heaveW', 110, EASE.inOut]]); A.expr('shout', 1200); snd('charge', 0.6);
   await wait(220);
-  A.to(P.crouchPower, 90); camShake(0.5); snd('heavy');
+  flow(A, [['floorHit', 1, null, { q: -2.2 }], ['floorHit', 420], ['flex', 260, EASE.inOut]]); camShake(0.5); snd('heavy');
   const base = new V3(D.pos.x, 0, D.pos.z);
   dust(A.pos, 16, 1.4); ring(new V3(A.pos.x, 0.05, A.pos.z), JY, 0.3, 2.4, 400);
   groundCut(A.pos, base, 0x5a4030, 0.35, 1200);
@@ -51,7 +52,7 @@ async function doErupt(A, D, e) {
   ring(new V3(base.x, 0.05, base.z), JY, 0.4, 3.6, 600); shock(base.clone().setY(0.6), JY, 2.4, 480);
   debris(base, 18, 1.8); dust(base, 24, 2);
   impact({ at: base.clone().setY(1), blur: 0.8, chroma: 0.02, ms: 560 }); camShake(0.9);
-  await landHit(A, D, e, { at: D.chestPos(), color: JY, flash: JY, kd: 0.8, lift: 1.3, waitKnock: false });
+  await landHit(A, D, e, { at: D.chestPos(), color: JY, flash: JY, how: 'up', kd: 0.8, lift: 1.3, waitKnock: false });
   if (e.scald) embersOn(D, 1100);
   await wait(320); go(A.stance(280));
 }
@@ -60,23 +61,23 @@ async function doMeteor(A, D, e) {
   const d = dirFrom(A, D);
   letterbox(true);
   if (!e.copied) await cutinOnce(A.id, 'meteor', '重量', '바벨 낙하');
-  A.hold = true; A.face = D.pos; A.to(P.liftUp, 300); A.expr('shout', 2400);
+  A.hold = true; A.face = D.pos; flow(A, [['grab', 130, EASE.inOut, { q: -1.4 }], ['holdUp', 230, null, { q: 1.4 }]]); A.expr('shout', 2400);
   impact({ vig: 0.8, ms: 2200, hold: 0.7 });
   const hit = e.dodged || e.evaded ? D.pos.clone().addScaledVector(sideOf(d), 1.4) : D.pos.clone();
-  const bar = barbellMesh(0.55); bar.rotation.y = Math.atan2(d.x, d.z) + Math.PI / 2;
-  const held = () => A.headPos().add(new V3(0, 0.55 * A.B.h, 0));
+  const bar = barbellMesh(0.55); bar.rotation.y = Math.atan2(d.x, d.z); // (V7.2) across him, from hand to hand
+  const held = () => A.handPos('l').lerp(A.handPos('r'), 0.5); // (V7.2) in his hands from the floor up
   addFx(bar, 1500, () => { if (!bar.userData.thrown) bar.position.copy(held()); }); // (V85) thrown away afterwards (it stayed in memory)
   shotFit(A.pos.clone().add(new V3(0, 1.6, 0)), d.clone().multiplyScalar(-0.8).addScaledVector(sideOf(d), 0.6), 0.1, [A.pos, { x: A.pos.x, z: A.pos.z, h: 3.4 }], { k: 3.4, fov: 48 });
   snd('charge', 1.2); callout('重量', '바벨 낙하', CSSC.jogo);
   // the strain: he shakes, sweat pours off
   await tween(900, p => { A.jit = 0.15 + p * 0.2; if (Math.random() < 0.5) sweat(A.headPos(), 2, 0.6); if (Math.random() < 0.15) camShake(0.1 + p * 0.25); }, EASE.lin);
-  A.to(P.tossR, 120); snd('whoosh');
+  flow(A, [['heave', 90, null, { lean: 1.8, q: 1.6 }], ['heaveF', 180]]); snd('whoosh');
   bar.userData.thrown = true;
   // up it goes, and down on the target
   const top = hit.clone().add(new V3(-d.x * 3, 16, -d.z * 3)), from = bar.position.clone();
   camShot(A.pos.clone().addScaledVector(d, -3.5).addScaledVector(sideOf(d), 4.5).setY(2.2), hit.clone().setY(4.5), 12, 58);
   await tween(380, p => { bar.position.lerpVectors(from, top, EASE.out(p)); bar.rotation.z += 0.12; });
-  const big = barbellMesh(1.6); big.rotation.y = bar.rotation.y; bar.visible = false;
+  const big = barbellMesh(1.6); big.rotation.y = bar.rotation.y + Math.PI / 2; bar.visible = false;
   await new Promise(res => addFx(big, 1600, p => {
     const q = Math.min(1, p / 0.45);
     big.position.lerpVectors(top, hit.clone().setY(0.9), EASE.in2(q));
@@ -93,9 +94,9 @@ async function doMeteor(A, D, e) {
   impact({ at, blur: 1.4, chroma: 0.05, ms: 900 }); camShake(1.6); lightPulse(at, JY, 8, 900);
   go(wait(300).then(() => { shock(at, JY, 10, 1000); ring(new V3(hit.x, 0.05, hit.z), JY, 1, 11, 1000); dust(hit, 24, 2.2); camShake(0.8); }));
   camFree(5);
-  await landHit(A, D, e, { at: D.chestPos(), color: JY, flash: JY, kd: 3.4, lift: 1.5 });
+  await landHit(A, D, e, { at: D.chestPos(), color: JY, flash: JY, how: 'down', kd: 3.4, lift: 1.5 });
   if (e.scald) embersOn(D, 1300);
   letterbox(false);
-  A.to(P.flex, 300); sweat(A.headPos(), 12);
+  flow(A, [['shoutF', 140], ['flex', 200, null, { q: 1 }]]); sweat(A.headPos(), 12);
   await wait(600); go(A.stance(320));
 }

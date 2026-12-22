@@ -3,12 +3,13 @@
 // a drum held over 조바오's head for a moment (gone when it is thrown: the throw uses its own copy)
 function holdDrum(A, bomb, k, ms) {
   const m = drumMesh(bomb); m.scale.setScalar(k);
-  const at = () => A.headPos().add(new V3(0, 0.45 + 0.6 * k, 0));
+  const at = () => A.handPos('l').lerp(A.handPos('r'), 0.5).add(new V3(0, 0.5 * k, 0)); // (V7.2) in his hands: up off the floor with them
   m.position.copy(at());
-  addFx(m, ms, p => {
-    m.position.copy(at()); m.scale.setScalar(k * Math.min(1, p * 6));
+  const fx = addFx(m, ms, (p, dt, me) => {
+    m.position.copy(at()); m.scale.setScalar(k * clamp(me.t / 0.14, 0.05, 1)); // (it grows on the way up)
     if (m.userData.spark) m.userData.spark.scale.setScalar(0.3 + Math.random() * 0.2);
   });
+  at.gone = () => { fx.t = fx.life; }; // (out of his hands: the thrown one takes over)
   return at;
 }
 // a drum that hits something and bounces away along the floor
@@ -27,18 +28,19 @@ async function doPaw(A, D, e) {
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
   const k = A.form === 'gorilla' ? 1.1 : 0.85, d = dirFrom(A, D);
-  A.to(P.liftUp, 150); snd('charge', 0.2);
+  flow(A, [['grab', 80, EASE.inOut, { q: -1 }], ['holdUp', 110, null, { q: 1.2 }], ['heaveW', 110, EASE.inOut]]); snd('charge', 0.2);
   const held = holdDrum(A, false, k, 330);
   await wait(300);
-  A.to(P.tossR, 90); snd('whoosh');
+  flow(A, [['heave', 65, null, { lean: 1.6 }], ['heaveF', 130], ['bellyPat', 240, EASE.inOut]]); snd('whoosh');
   const from = held(), to = D.chestPos().addScaledVector(d, e.blocked ? -0.9 : -0.25);
+  held.gone();
   const m = drumMesh(false); m.scale.setScalar(k);
   await throwMesh(m, from, to, 260, 0.8, 9);
   m.visible = false;
   drumBounce(to, d, k, false);
   if (!e.blocked && !e.evaded) { shock(to, 0xffd6e8, 1.2, 300); dust(D.pos, 8, 0.8); }
   snd('heavy');
-  await landHit(A, D, e, { color: 0xffd6e8, kd: 1.0, lift: 0.3 });
+  await landHit(A, D, e, { color: 0xffd6e8, how: 'gut', kd: 1.0, lift: 0.3 });
   await wait(260); camFree(4.5);
   go(A.stance(260));
 }
@@ -46,17 +48,17 @@ async function doPaw(A, D, e) {
 async function doBelly(A, D, e) {
   callout(META.belly.jp, META.belly.kr, CSSC.panda, true);
   A.hold = true; A.face = D.pos;
-  await approach(A, D, 1.35, 240);
+  await approach(A, D, e.blocked ? 1.95 : 1.55, 240, { wind: 'grab' });
   const H = D.height || 2, k = Math.max(1, H * 0.52), d = dirFrom(A, D);
-  A.to(P.liftUp, 160); snd('charge', 0.25);
+  flow(A, [['holdUp', 170, null, { q: 1.4 }]]); snd('charge', 0.25);
   const held = holdDrum(A, false, k, 260);
   await wait(240);
-  A.to(P.twoDown, 90); snd('whoosh');
+  flow(A, [['heave', 70], ['heaveF', 80, EASE.in2, { q: -1.6 }], ['setDown', 160]]); snd('whoosh');
   // the drum covers the body up to the neck (its height is about two thirds of the target)
   const sy = (H * 0.66) / 1.1, inside = !e.blocked && !e.evaded;
   const spot = inside ? D.pos.clone().setY(H * 0.33) : D.pos.clone().addScaledVector(d, e.blocked ? -1.0 : -0.6).setY(H * 0.33);
-  const from = held(), m = drumMesh(false); m.scale.set(k, sy, k);
-  await new Promise(res => addFx(m, 160, p => { m.position.lerpVectors(from, spot, EASE.in2(p)); }, res));
+  const from = held(), m = drumMesh(false); m.scale.set(k, sy, k); held.gone();
+  await new Promise(res => addFx(m, 160, p => { m.position.lerpVectors(from, spot, EASE.out(p)); m.position.y = lerp(from.y + 0.25 * Math.sin(p * Math.PI), spot.y, p * p * p); }, res)); // over his head first, then down
   m.visible = false;
   snd('heavy'); camShake(0.4); dust(spot, 12, 1);
   if (!inside) { drumBounce(spot, d, k, false); await landHit(A, D, e, { melee: true, color: 0xffd6e8, kd: 0.6 }); await wait(220); camFree(4.5); await hopBack(A, D, 4.6, 380); return; }
@@ -69,6 +71,8 @@ async function doBelly(A, D, e) {
     else { const q = (t - keep) / 450; trap.rotation.x = -q * 1.5; trap.position.copy(spot).addScaledVector(d, q * 0.9); trap.position.y = spot.y * (1 - q * 0.5); }
   });
   const heldD = D.hold; D.hold = true; D.jit = 0.3;
+  flow(D, [['bound', 90], ['bound', keep], [D.base, 300, EASE.inOut]]); // arms pinned while it is over him
+  flow(A, [['setDown', 140], ['bellyPat', 260, EASE.inOut, { q: 0.6 }]]);
   ring(new V3(D.pos.x, 0.05, D.pos.z), 0xffb3d1, 0.3, 2.2, 500);
   await landHit(A, D, e, { melee: true, color: 0xffd6e8, kd: 0 });
   if (e.stunned) { num(D.headPos().add(new V3(0, 0.4, 0)), '갇힘!', 'big'); emit(ADD, { at: D.headPos(), n: 24, speed: [0.6, 2], color: [0xffe27a, 0xffffff], size: [0.05, 0.11], life: [0.4, 0.8], drag: 3 }); }
@@ -85,15 +89,16 @@ async function doDrum(A, D, e) {
   A.hold = true; A.face = D.pos;
   shotFit(A.chestPos(), d.clone().multiplyScalar(0.7).addScaledVector(sideOf(d), 0.75), 0.02, [A.pos], { k: 4, fov: 46, min: 2.6 });
   const k = 1.15;
-  A.to(P.liftUp, 180); A.expr('shout', 1800);
+  flow(A, [['grab', 120, EASE.inOut, { q: -1.2 }], ['holdUp', 200, null, { q: 1.4 }], ['holdUp', 330], ['heaveW', 150, EASE.inOut]]); A.expr('shout', 1800);
   const held = holdDrum(A, true, k, 900);
   for (let i = 0; i < 6; i++) { await wait(130); const f = held().add(new V3(-0.2 * k, 0.8 * k, 0)); sparks(f, 0xffc040, 6, 0.4); snd('tick'); }
   callout('爆樽', '드럼통 폭탄', '#ff5fa2');
-  A.to(P.tossR, 110); snd('whoosh');
+  flow(A, [['heave', 80, null, { lean: 1.8 }], ['heaveF', 150], ['heaveF', 180], ['cover', 240, EASE.inOut]]); snd('whoosh');
   rangedCam(A, D, 4);
   const at = gojoBlock(D, A, e), spot = D.pos.clone().addScaledVector(d, e.blocked ? -1.1 : -0.5).setY(0.6 * k);
   const fly = drumMesh(true); fly.scale.setScalar(k);
-  await throwMesh(fly, held(), spot, 380, 1.4, 5);
+  const from = held(); held.gone();
+  await throwMesh(fly, from, spot, 380, 1.4, 5);
   fly.visible = false;
   // it lands, the fuse burns down…
   const sit = drumMesh(true); sit.scale.setScalar(k); sit.position.copy(spot);
@@ -111,6 +116,7 @@ async function doDrum(A, D, e) {
   impact({ at: spot, blur: 1.0, chroma: 0.04, ms: 700 }); camShake(1.1); lightPulse(spot, 0xffa040, 7, 700);
   if (e.pierceDef && !e.blocked) { shards(at, 0xffd6a0, 14); tag(D, '폭발이 방어를 통과했다', '#ffb3d1', 52); }
   await landHit(A, D, e, { at, color: 0xffd6a0, kd: 2.6, lift: 0.9, scorch: 0x3a2a20 });
+  flow(A, [['stagger', 130, null, { lean: -1 }], ['bellyPat', 260, EASE.inOut]]);
   letterbox(false);
   await wait(300); camFree(4);
   go(A.stance(300));

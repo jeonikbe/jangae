@@ -22,19 +22,20 @@ async function doBolt(A, D, e) {
   callout('絞', '여드름 짜기', '#ffaaa8', true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D);
-  A.to(P.pinch, 160); snd('tick'); await wait(170);
+  flow(A, [['spread', 70, EASE.inOut], ['pop', 90, null, { lean: 0.6 }]]); snd('tick'); await wait(170);
   const to = gojoBlock(D, A, e), n = 1 + (e.used || 0);
   for (let i = 0; i < n; i++) {
     const p = to.clone().add(new V3(rnd(-0.18, 0.18), rnd(-0.25, 0.3), rnd(-0.12, 0.12)));
-    A.jit = 0.15;
+    A.jit = 0.15; flow(A, [['squeeze', 41], ['pop', 41]]); // a squeeze for every one
     if (!e.blocked && !e.evaded) {
       emit(DUST, { at: p, n: 10, speed: [1.5, 4], dir: dirFrom(D, A).setY(0.6), cone: 0.6, color: [KW, 0xffe27a], size: [0.08, 0.18], life: [0.3, 0.6], grav: 7, kind: 1 });
-      shock(p, KC, 0.5, 200); snd(i % 2 ? 'tick' : 'claw');
+      shock(p, KC, 0.5, 200); flinch(D, dirFrom(A, D), i % 2 ? 'l' : 'r', 0.4); snd(i % 2 ? 'tick' : 'claw');
     }
     await wait(80);
   }
   if (!e.blocked && e.used) tag(D, '여드름 ' + e.used + '개 짜기', '#ffaaa8', 52);
   await landHit(A, D, e, { at: to, color: KW, flash: 0xffd0c0, kd: 0.6 });
+  flow(A, [['pop', 60], ['wipe', 180, EASE.inOut]]);
   await wait(240); go(A.stance(260));
 }
 // (V6.4) 여드름 폭탄: he gathers the spots on his own face into one swollen ball and lobs it; it bursts and spots break out all over the target
@@ -42,9 +43,9 @@ async function doPimple(A, D, e) {
   callout('痘', '여드름 폭탄', '#ffaaa8');
   A.hold = true; A.face = D.pos;
   rangedCam(A, D);
-  A.to(P.pinch, 180); acneBurst(A, 4); snd('charge', 0.2); await wait(240);
-  const from = A.headPos().add(new V3(0, 0.25, 0)), to = gojoBlock(D, A, e), n = REDUCE ? 3 : 8;
-  snd('whoosh');
+  flow(A, [['squeeze', 140, EASE.inOut, { q: -0.8 }], ['flingW', 95, EASE.inOut]]); acneBurst(A, 4); snd('charge', 0.2); await wait(240);
+  const from = A.handPos('r'), to = gojoBlock(D, A, e), n = REDUCE ? 3 : 8;
+  flow(A, [['fling', 60, null, { lean: 1 }], ['flingF', 130], ['wipe', 260, EASE.inOut]]); snd('whoosh');
   for (let i = 1; i <= n; i++) { // the ball's arc, drawn as a trail of glowing blobs
     const t = i / n, p = from.clone().lerp(to, t); p.y += Math.sin(t * Math.PI) * 1.1;
     orb(p, KC, 0.16 + 0.06 * t, 160);
@@ -67,12 +68,13 @@ async function doThunder(A, D, e) {
   callout('膿光', '고름 레이저', '#fff1b0');
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
-  A.to(P.pinch, 120); snd('charge', 0.25); acneBurst(A, 5); await wait(130);
+  flow(A, [['squeeze', 85, EASE.inOut, { q: -1 }], ['nut', 42]]); snd('charge', 0.25); acneBurst(A, 5); await wait(130);
   const start = A.headPos(), past = D.pos.clone().addScaledVector(d, 1.6);
   beam(start, D.chestPos(), KW, 0.16, 380); beam(start, D.chestPos(), 0xffffff, 0.06, 300);
   screenFlash('w'); snd('zap'); snd('boom');
+  flow(A, [['leapIn', 41]]);
   await moveTo(A, past, 70, { ghosts: true, ghostColor: KC, ease: EASE.out2 });
-  A.to(P.jabR, 60); A.face = D.pos;
+  flow(A, [['brake', 1, null, { q: -1.2 }], ['brake', 220], ['guard', 200, EASE.inOut]]); A.face = D.pos;
   const at = gojoBlock(D, A, e);
   impact({ at, blur: 0.7, chroma: 0.03, ms: 480 });
   shock(at, KC, 2.2, 420); ring(new V3(D.pos.x, 0.05, D.pos.z), KW, 0.4, 3.6, 600);

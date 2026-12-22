@@ -16,10 +16,10 @@ async function doHeel(A, D, e) {
   callout('高跟', '하이힐 찍기', '#ff7aa8', true);
   A.hold = true; A.face = D.pos;
   meleeCam(A, D);
-  await approach(A, D, e.blocked ? 1.35 : 1.0, 200);
-  A.to(P.kickR, 120); snd('whoosh'); await wait(130);
+  await approach(A, D, e.blocked ? 1.6 : 1.15, 200, { wind: 'heelW' });
+  flow(A, [['heelW', 55, null, { q: 0.8 }], ['heel', 62, EASE.in2, { q: -1.4 }], ['heel', 100], ['sassy', 160, EASE.inOut]]); snd('whoosh'); await wait(130);
   if (!e.blocked && !e.evaded) { shock(D.chestPos(), YD, 0.6, 240); sparks(D.chestPos(), 0xffffff, 12, 0.6); dust(D.pos, 8, 0.8); camShake(0.3); }
-  await landHit(A, D, e, { melee: true, color: YD, kd: 0.7 });
+  await landHit(A, D, e, { melee: true, how: 'low', color: YD, kd: 0.7 });
   await wait(180); camFree(4.5);
   await hopBack(A, D, 4.6, 340);
 }
@@ -28,12 +28,14 @@ async function doKiss(A, D, e) {
   callout('接吻', '뽀뽀 세례', '#ff7aa8', true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D);
-  A.to(P.kissBlow, 120); await wait(140);
+  flow(A, [['kissW', 130, EASE.inOut]]); await wait(140);
   for (let i = 0; i < 4; i++) {
+    flow(A, i % 2 ? [['kissBlowL', 40], ['kissW', 40]] : [['kissBlow', 40], ['kissWL', 40]]); // one hand, then the other
     const h = heartMesh(0.22); addFx(h, 600, () => { h.lookAt(camera.position); });
     go(throwMesh(h, A.headPos(), D.chestPos().add(new V3(rnd(-0.25, 0.25), rnd(-0.2, 0.3), 0)), 240 + i * 40, 0.3, 0).then(() => { h.visible = false; }));
     snd('whoosh'); await wait(70);
   }
+  flow(A, [['kissBlow', 100, EASE.inOut], ['sassy', 200, EASE.inOut]]);
   await wait(220);
   await landHit(A, D, e, { color: YD, kd: 0.5 });
   if (e.drain) for (let i = 0; i < 3; i++) heartMeshPop(A.headPos().add(new V3(rnd(-0.4, 0.4), rnd(0.1, 0.5), 0)));
@@ -45,6 +47,7 @@ async function twirlFx(A, targets) {
   callout('旋風', '드레스 회오리', '#ff7aa8');
   snd('whoosh');
   for (let k = 0; k < 3; k++) ring(new V3(A.pos.x, 0.1 + k * 0.5, A.pos.z), k % 2 ? 0xffffff : YD, 0.4, 5 + k * 1.5, 520 + k * 90);
+  flow(A, [['hug', 90, EASE.inOut, { q: -0.8 }], ['twirl', 130, null, { q: 1 }], ['twirl', 290], ['sassy', 200, null, { q: -0.6 }]]);
   await tween(520, p => { A.yaw += 0.55; }, EASE.lin);
   sparkle(A, 40);
   for (const D of targets) { const c = A.chestPos(), dd = D.chestPos().sub(c).normalize(); emit(ADD, { at: c, n: 26, speed: [5, 9], dir: dd, cone: 0.3, color: [YD, 0xffffff, 0xffe27a], size: [0.06, 0.14], life: [0.4, 0.7], drag: 1.2 }); }
@@ -56,21 +59,23 @@ async function doMonster(A, D, e) {
   A.hold = true; A.face = D.pos;
   const d = dirFrom(A, D);
   shotFit(A.chestPos(), d.clone().multiplyScalar(0.8).addScaledVector(sideOf(d), 0.6), 0.08, [{ x: A.pos.x, z: A.pos.z, h: A.height || 2.4 }], { k: 30, fov: 46, min: 3 });
-  A.to(P.roar, 220); A.expr('shout', 1800); snd('charge');
+  flow(A, [['hug', 130, EASE.inOut, { q: -1 }], ['roar', 130, null, { q: 1.6 }]]); A.expr('shout', 1800); snd('charge');
   callout('女装怪物', '여장괴물 강림', '#ff3d8a');
   pressure(A, YD, 1.4); sparkle(A, 50);
   await wait(480);
   camFree(4);
-  A.to(P.crouchPower, 120); await wait(120);
+  flow(A, [['spring', 110, EASE.inOut, { q: -1.4 }]]); await wait(120);
   const to = D.pos.clone().addScaledVector(d, -0.9);
   snd('whoosh');
+  flow(A, [['smashUp', 130, null, { q: 1.4 }], ['smashUp', 80], ['smashDown', 60]]);
   await moveTo(A, to, 280, { arc: 2.0 });
-  A.to(P.smashDown, 80);
+  A.squash(-2);
   hitstop(120); screenFlash('w'); snd('boom'); camShake(0.9); camKick(0.5);
   const at = D.chestPos();
   for (let k = 0; k < 3; k++) ring(new V3(D.pos.x, 0.05, D.pos.z), k % 2 ? 0xffffff : 0xff3d8a, 0.3, 2.4 + k * 1.2, 520);
   debris(D.pos, 10, 1.2); dust(D.pos, 26, 1.8);
-  await landHit(A, D, e, { at, color: 0xff3d8a, kd: 1.2, lift: 0.6 });
+  await landHit(A, D, e, { at, color: 0xff3d8a, how: 'down', kd: 1.2, lift: 0.6 });
+  flow(A, [['smashDown', 100], ['roar', 180, EASE.inOut]]);
   await wait(300); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
 }
@@ -83,9 +88,10 @@ async function doDress(e) {
   A.hold = true; hudTurn(e.a);
   const fw = A.forward();
   shotFit(A.chestPos(), fw.clone().multiplyScalar(0.9).addScaledVector(sideOf(fw), 0.5), 0.06, [{ x: A.pos.x, z: A.pos.z, h: A.height || 2.2 }], { k: 30, fov: 44, min: 2.6 });
-  A.to(lvl >= 4 ? P.roar : P.kissBlow, 220);
+  flow(A, [['hug', 200, EASE.inOut, { q: -0.6 }]]);
   for (let i = 0; i < 5; i++) { emit(DUST, { at: A.chestPos(), n: 10, speed: [0.5, 2], color: lvl >= 4 ? [0xff5fa2, 0x7a1040, 0xffd0e0] : [0xffe6ee, 0xffffff, 0xffc8d8], size: [0.3, 0.6], life: [0.5, 0.9], drag: 1.5, grav: -0.5, kind: 1 }); await wait(70); }
   A.setDress(lvl);
+  flow(A, lvl >= 4 ? [['roar', 130, null, { q: 1.6 }], ['roar', 420], ['sassy', 200, EASE.inOut]] : [['twirl', 130, null, { q: 1, spin: [1, 340] }], ['twirl', 160], ['sassy', 170, EASE.inOut]]);
   A.flash(lvl >= 4 ? 0xff3d8a : YD, 0.9); snd(lvl >= 4 ? 'boom' : 'heal');
   const st = DRESS_STEP[lvl] || DRESS_STEP[6];
   callout(st[0], st[1], lvl >= 4 ? '#ff3d8a' : '#ff7aa8', lvl < 6);

@@ -9,13 +9,14 @@ function healFx(A, color) {
 }
 async function doRct(e) {
   const A = F[e.a], D = F[e.d] || A;
-  A.hold = true; A.to(P.heal, 300);
+  A.hold = true;
+  if (D === A) flow(A, A.id === 'jogo' || A.id === 'yuta' ? [['drink', 180, EASE.inOut], ['drink', 420], ['flex', 170, null, { q: 1 }]] : [['hug', 140, EASE.inOut, { q: -0.6 }], ['heal', 200, null, { q: 1 }]]);
+  else flow(A, [['shoveW', 140, EASE.inOut], ['shove', 130], ['shove', 520], ['heal', 200, EASE.inOut]]); // both hands held out to them
   callout(A.id === 'jogo' ? 'プロテイン' : A.id === 'yuta' ? '牛乳' : '反転術式', rctName(A.id), '#7dffb2', true); snd('heal');
   if (D !== A) {
     // 홍림 mends an ally: a stream of light from his hands
     A.face = D.pos;
-    const from = A.chestPos();
-    go(tween(600, p => { emit(ADD, { at: from.clone().lerp(D.chestPos(), p), n: 4, speed: [0, 0.4], color: [0x7dffb2, 0xffffff], size: [0.06, 0.14], life: [0.3, 0.5], drag: 2 }); }, EASE.lin));
+    go(tween(600, p => { emit(ADD, { at: A.handPos('l').lerp(A.handPos('r'), 0.5).lerp(D.chestPos(), p), n: 4, speed: [0, 0.4], color: [0x7dffb2, 0xffffff], size: [0.06, 0.14], life: [0.3, 0.5], drag: 2 }); }, EASE.lin));
     await wait(450);
   }
   healFx(D, 0x7dffb2); lightPulse(D.chestPos(), 0x7dffb2, 2.5, 600);
@@ -26,7 +27,7 @@ async function doRct(e) {
 async function doStun(e) {
   const A = F[e.a];
   if (e.by === 'pcbang') { tag(A, 'PC방에서 못 나온다', '#9be8ee', 20); hud(e); return pcbangStall(A); } // 스카ㄱㄱ: one more game
-  A.dazed = true; A.to(P.daze, 220); A.expr('hurt', 700);
+  A.dazed = true; flow(A, [['spring', 110, EASE.inOut], ['stagger', 130], ['daze', 200, EASE.inOut]]); A.expr('hurt', 700); // (he tries)
   emit(ADD, { at: A.headPos(), n: 18, speed: [0.5, 2], color: [0xffe27a, 0xffffff], size: [0.04, 0.1], life: [0.3, 0.6], drag: 3 });
   snd('zap');
   tag(A, e.left > 0 ? '움직이지 못한다 · ' + e.left + '턴 남음' : '움직이지 못한다', '#ffe27a', 20);
@@ -79,7 +80,7 @@ function domainCracks(A, col, n) {
 async function doDomain(e) {
   const A = F[e.a], kind = DOMAIN[e.a], foe = nearestFoe(e.a), d = foe ? dirFrom(A, foe) : A.forward(), sd = sideOf(d), col = DOMAIN_COL[kind];
   letterbox(true); A.hold = true; hudTurn(e.a);
-  A.to(e.a === 'megumi' ? P.summon : P.sign, 300); A.glowEyes = 2; A.expr('shout', 6000);
+  flow(A, [['spread', 130, EASE.inOut, { q: 0.8 }], ['seal', 170], ['signLow', 900, EASE.inOut]]); A.glowEyes = 2; A.expr('shout', 6000);
   // 1) gathering
   shotFit(A.chestPos(), d.clone().multiplyScalar(0.75).addScaledVector(sd, 0.6), -0.03, [A.pos], { k: 30, fov: 40, min: 2.2 });
   await wait(60);
@@ -97,6 +98,7 @@ async function doDomain(e) {
   await cutin(A.id, '領域展開', '영역전개 ' + DOMAIN_NAME[kind][1]);
   // 4) the burst: the domain swallows everything; the camera is thrown back and up (no slow motion: it stretched the glare)
   A.aura = null;
+  flow(A, [['spread', 80, null, { q: 2.4 }], ['spread', 700], ['reign', 260, EASE.inOut]]); // his hands tear it open
   openDomainWorld(A, kind);
   screenFlash(kind === 'void' ? 'w' : 'r'); camShake(0.9); camKick(0.6); snd('boom');
   shotFit(A.chestPos().add(new V3(0, 0.6, 0)), d.clone().multiplyScalar(0.9).addScaledVector(sd, 0.5), 0.14, [A.pos, { x: A.pos.x, z: A.pos.z, h: 3.2 }], { k: 3, fov: 50, min: 5.5 });
@@ -115,29 +117,30 @@ async function doDomain(e) {
 const SG_DOMAIN = {
   // (V66) 야동: a curtsy in the dress, a giggle — and the smell of a public restroom; 제웅: the cheekbones swell to points
   async nanami(A) {
-    A.to(P.kissBlow, 200); sayBubble(() => A.headPos(), '오줌받아라~', 0.46, 1200); snd('tick');
+    flow(A, [['kissW', 130, EASE.inOut], ['kissBlow', 110], ['kissBlow', 130], ['sassy', 200, EASE.inOut]]); sayBubble(() => A.headPos(), '오줌받아라~', 0.46, 1200); snd('tick');
     emit(ADD, { at: A.chestPos(), n: 40, speed: [0.5, 2.2], color: [0xf2d43a, 0xffffff, 0xff7aa8], size: [0.05, 0.12], life: [0.5, 0.9], drag: 2 });
     ring(new V3(A.pos.x, 0.05, A.pos.z), 0xf2d43a, 0.4, 5, 800);
     await wait(700);
   },
   async nobara(A) {
-    A.to(P.headUp, 200); if (A.cheekPop) A.cheekPop(1400, 2.4); sayBubble(() => A.headPos(), '광대지옥!', 0.46, 1100);
+    flow(A, [['cheekWind', 90, EASE.inOut], ['headUp', 130, null, { q: 1.4 }]]); if (A.cheekPop) A.cheekPop(1400, 2.4); sayBubble(() => A.headPos(), '광대지옥!', 0.46, 1100);
     for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; spikeUp(A.pos.clone().add(new V3(Math.cos(a) * 2.2, 0, Math.sin(a) * 2.2)), 1.4, 700); }
     impact({ at: A.chestPos(), blur: 0.4, vig: 0.7, chroma: 0.03, ms: 700 }); camShake(0.6); snd('boom');
     await wait(560);
   },
   async gojo(A) {
+    flow(A, [['heaveW', 240, EASE.inOut, { q: 1 }], ['heaveW', 230], ['slamDown', 80, EASE.in2, { q: -2 }]]); // up go the arms, and the anvils come down with them
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; go(wait(i * 55).then(() => anvilDrop(A.pos.clone().add(new V3(Math.cos(a) * 2.3, 0, Math.sin(a) * 2.3)), 0.6, { stay: 900, ry: -a }))); }
     await wait(560);
     impact({ at: A.chestPos(), blur: 0.4, chroma: 0.02, ms: 600 }); camShake(0.7); snd('boom');
     await wait(300);
   },
   async megumi(A) {
-    A.setProp('phone'); A.to(P.phone, 200);
+    A.setProp('phone'); flow(A, [['phone', 170, EASE.inOut], ['phone', 260], ['shrug', 200, EASE.inOut]]);
     sayBubble(() => A.headPos(), '오늘 밤샘 ㄱㄱ', 0.5, 1300); snd('tick');
     ring(new V3(A.pos.x, 0.05, A.pos.z), 0x9be8ee, 0.4, 5, 800);
     await wait(700);
-    A.setProp(null); A.to(P.summon, 200);
+    A.setProp(null); flow(A, [['summon', 180]]);
   }
 };
 // (V66) 광대지옥: a giant pointy cheekbone juts out of the floor and sinks back
@@ -156,7 +159,8 @@ async function doClash(e) {
   if (!A || !B) { hud(e); return wait(300); }
   const ca = DOMAIN_COL[DOMAIN[A.id]], cb = DOMAIN_COL[DOMAIN[B.id]], pa = e.p == null ? 50 : e.p;
   letterbox(true); A.hold = B.hold = true; A.face = B.pos; B.face = A.pos;
-  A.to(P.sign, 280); B.to(P.sign, 280); A.expr('shout', 4200); B.expr('shout', 4200); snd('domain');
+  for (const f of [A, B]) flow(f, [['seal', 220, EASE.inOut], ['shoveW', 130, EASE.inOut, { q: -0.8 }], ['shove', 70, null, { lean: 1.2 }]]); // each pushes his own world at the other
+  A.expr('shout', 4200); B.expr('shout', 4200); snd('domain');
   const dAB = dirFrom(A, B), mid = A.pos.clone().lerp(B.pos, 0.5);
   shotFit(mid.clone().add(new V3(0, 1.1, 0)), sideOf(dAB), 0.1, [A.pos, B.pos], { k: 30, fov: 46 });
   go(dimWorld(500, 0.5));
@@ -173,10 +177,11 @@ async function doClash(e) {
     const side = (win + steps - 1 - i) % 2, c = side ? cb : ca, last = i === steps - 1;
     ring(seam, c, 0.3, last ? 3.0 : 1.8 + i * 0.12, last ? 520 : 300, dAB); sparks(seam, [c, 0xffffff], last ? 24 : 8, last ? 1.1 : 0.6);
     if (!REDUCE && last) camShake(0.35);
-    snd(last ? 'boom' : side ? 'zap' : 'tick');
+    snd(last ? 'boom' : side ? 'zap' : 'tick'); { const push = side ? B : A, give = side ? A : B; push.jit = give.jit = 0.12; if (!REDUCE) { push.spr.lxv += 0.8; give.spr.lxv -= 0.8; } } // whoever's colour it is leans in
     if (!last) await wait(REDUCE ? 160 : 70 + i * i * 9);
   }
   shock(seam, win ? cb : ca, 2.6, 520);
+  flow(win ? B : A, [['shoutF', 90, null, { lean: 1.4 }]]); flow(win ? A : B, [['recoil', 100, null, { lean: -2 }], ['stagger', 200, EASE.inOut]]);
   hud(e);
   await wait(320);
   go(A.stance(300)); go(B.stance(300));
@@ -189,7 +194,8 @@ async function doClashWin(e) {
   shotFit(W.pos.clone().lerp(L.pos, 0.5).add(new V3(0, 1.2, 0)), sideOf(dirFrom(W, L)), 0.12, [W.pos, L.pos], { k: 30, fov: 46 });
   callout('勝', '영역 대결 승리 · ' + shortOf(W.id), CSSC[W.id], true);
   shards(L.chestPos(), FXC(L.id), 40); screenFlash('w'); snd('boom'); camShake(0.6);
-  if (!L.down) { L.dazed = true; go(L.to(P.daze, 240)); setTimeout(() => { L.dazed = false; if (!L.down && !L.hold) go(L.stance(300)); }, 800); }
+  if (!L.down) { L.dazed = true; flow(L, [['recoil', 80, null, { lean: -2 }], ['stagger', 160], ['daze', 220, EASE.inOut]]); setTimeout(() => { L.dazed = false; if (!L.down && !L.hold) go(L.stance(300)); }, 800); }
+  if (!W.down) flow(W, [['spread', 120, null, { q: 1.4 }], ['spread', 300], [W.base, 260, EASE.inOut]]);
   tag(L, '영역이 깨졌다', '#ffd36b', 26); // (V77) the callout already names the winner
   setEnv(DOMAIN[W.id], 600);
   hud(e);
@@ -204,7 +210,7 @@ async function doSimple(e) {
   if (show) {
     const d = W ? dirFrom(A, W) : A.forward();
     shotFit(A.chestPos().add(new V3(0, -0.15, 0)), d.clone().multiplyScalar(0.85).addScaledVector(sideOf(d), 0.55), 0.16, [{ x: A.pos.x, z: A.pos.z, h: 2.3, w: 0.8 }], { k: 30, fov: 46, min: 3.4, xm: 0.7 });
-    A.hold = true; A.to(P.kneel, 220); A.expr('shout', 900);
+    A.hold = true; flow(A, [['smashUp', 90, EASE.inOut, { q: 0.8 }], ['floorHit', 90, EASE.in2, { q: -1.8 }], ['floorHit', 560], ['guard', 240, EASE.inOut]]); A.expr('shout', 900);
     const foot = new V3(A.pos.x, 0.04, A.pos.z);
     ring(foot, 0xdfefff, 0.2, 1.35, 700); go(wait(120).then(() => ring(foot, 0xffffff, 0.2, 1.15, 600)));
     emit(ADD, { at: foot, n: 26, speed: [0.6, 1.8], dir: UPV, cone: 0.4, color: [0xcfe9ff, 0xffffff], size: [0.05, 0.12], life: [0.4, 0.8], drag: 1.5 });
@@ -239,7 +245,7 @@ async function doVoid(e) {
     const D = hitBody(h); if (!D) continue;
     domainShot(D, A);
     // 모루 지옥: small anvils hem the target in, then a big one lands on it and flattens it
-    const held = D.hold; D.hold = true; D.dazed = true; go(D.to(P.daze, 260));
+    const held = D.hold; D.hold = true; D.dazed = true; flow(D, [['hurtUp', 130, EASE.inOut], ['cover', 170, null, { q: -1 }]]); // (sees it coming)
     const H = D.height || 2, k = Math.max(0.9, H * 0.5);
     for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4; go(wait(i * 70).then(() => anvilDrop(D.pos.clone().add(new V3(Math.cos(a) * 1.25 * k, 0, Math.sin(a) * 1.25 * k)), 0.5 * k, { stay: 1500 }))); }
     await wait(420);
@@ -259,7 +265,7 @@ async function doVoid(e) {
     // the anvil goes, and it pops back up into shape
     await tween(260, p => { const b = Math.sin(p * Math.PI * 2.5) * (1 - p) * 0.25; R.set(1.35 + (1 - 1.35) * p - b, 0.32 + (1 - 0.32) * EASE.back(p) + b, 1.35 + (1 - 1.35) * p - b); });
     R.set(1, 1, 1);
-    D.dazed = false; D.hold = held;
+    D.dazed = false; D.hold = held; if (!D.down && !D.trance) flow(D, [['stagger', 90], [D.base, 280, EASE.inOut]]);
   }
   await splashFx(e);
   camFree(); hud(e);
@@ -273,7 +279,8 @@ async function doDomainHits(e) {
     const D = hitBody(h); if (!D) continue;
     domainShot(D, A, 0.4);
     const held = D.hold; D.hold = true; D.noWalk = true;
-    const list = h.hits || [h.dmg];
+    const list = h.hits || [h.dmg], up = !D.down && !D.trance;
+    if (up) flow(D, [['hurtUp', 120, EASE.inOut], ['cover', 120]]);
     for (const x of list) {
       const at = D.chestPos();
       if (kind === 'toilet') {
@@ -312,6 +319,7 @@ async function doDomainHits(e) {
         sparks(at, 0x9be8ee, 10, 0.6); snd('heavy'); D.flash(0x9be8ee, 0.8);
         impact({ at, blur: 0.2, chroma: 0.014, ms: 200 });
       }
+      if (up) { D.squash(kind === 'hell' ? 1.6 : -1.6); flow(D, [[kind === 'hell' ? 'hurtUp' : kind === 'garden' ? (Math.floor(clock.t * 10) % 2 ? 'hurtR' : 'hurtRL') : 'hurtDown', 1], ['cover', 170, EASE.inOut]]); }
       D.jit = 0.3; sparks(at, 0xffd6dc, 10, 0.7);
       if (h.simple) ring(new V3(D.pos.x, 0.05, D.pos.z), 0xdfefff, 0.8, 1.4, 260);
       num(at, '−' + x, h.simple ? 'dim' : '', rnd(-20, 20));
@@ -324,7 +332,7 @@ async function doDomainHits(e) {
     // (V66) what the domain does to them for as long as it stays open
     { const fx = { swords: ['소인국 · 홍림 공격력 +' + Math.round(TUNE.swordSelfAtk * 100) + '% · 방어력 +' + Math.round(TUNE.swordSelfDef * 100) + '%', '#d8c4ff'], garden: ['밤샘 피시방 · 주력 ' + TUNE.gardenCost + '배', '#9be8ee'], toilet: ['오줌받아라 · 맞을 때마다 젖음이 쌓인다 · 회복 불가', '#f2d43a'], hell: ['광대지옥 · 준 피해의 ' + Math.round(TUNE.hellBack * 100) + '% 반사', '#ff8a7a'] }[kind];
       if (fx && D.id !== 'maho' && !h.sub && e.turns) tag(D, fx[0] + ' (' + e.turns + '턴)', fx[1], 78); }
-    D.noWalk = false; D.hold = held;
+    D.noWalk = false; D.hold = held; if (up) flow(D, [['stagger', 120, EASE.inOut], [D.base, 280, EASE.inOut]]);
     hud(e);
     await wait(320);
   }
@@ -352,7 +360,7 @@ async function doDomEnd(e) {
 }
 async function doRest(e) {
   const A = F[e.a];
-  A.hold = true; A.to(P.kneel, 420);
+  A.hold = true; flow(A, [['hurtGut', 160, EASE.inOut], ['knee', 260, EASE.inOut, { q: -0.8 }]]);
   tag(A, '숨을 고른다 · 다음 차례에 회복', '#7dffb2', 20);
   hud(e);
   await wait(650);
@@ -362,6 +370,7 @@ async function doRestHeal(e) {
   healFx(A, 0x7dffb2); snd('heal');
   num(A.chestPos(), '+' + e.heal, 'heal');
   hud(e);
+  if (!A.down) flow(A, [['spring', 160, EASE.inOut], ['heal', 200, null, { q: 1.2 }]]);
   await wait(450); go(A.stance(320)); A.hold = false;
 }
 async function doRegen(e) {
@@ -460,13 +469,14 @@ async function doIntro() {
   const list = ST.on.map(id => F[id]);
   for (const f of list) { f.pos.y = 7; f.hold = true; }
   await vsSplash();
-  for (const f of list) f.to(P.float, 1);
+  for (const f of list) f.to(P.hopAway, 1);
   const fr = framePose({ pos: new V3(), look: new V3() });
   camCut(fr.pos.clone().add(new V3(0, 5, 0)).multiplyScalar(1.15), new V3(0, 3.5, 0));
   camFree(2.2);
   for (const f of list) {
+    flow(f, [['hopAway', 120], ['reach', 190, EASE.inOut]]);
     await tween(list.length > 2 ? 330 : 420, p => { f.pos.y = 7 * (1 - p); }, EASE.in2);
-    f.pos.y = 0; f.to(P.land, 60);
+    f.pos.y = 0; f.squash(-2.4); flow(f, [['land', 50], ['brake', 80]]);
     snd('land'); dust(f.pos, 20, 1.2); ring(new V3(f.pos.x, 0.05, f.pos.z), FXC(f.id), 0.3, 2.6, 520); camShake(0.45);
     debris(f.pos, 5, 0.55); lightPulse(f.chestPos(), FXC(f.id), 1.4, 320);
     await wait(120); go(f.stance(320));
@@ -487,7 +497,7 @@ function milkCarton() {
 }
 async function doRikaOn(e) {
   const A = F[e.a], fw = A.forward();
-  A.hold = true; A.to(P.drink, 300);
+  A.hold = true; flow(A, [['sassy', 90, EASE.inOut], ['drink', 180], ['drink', 330], ['spring', 90, EASE.inOut, { q: -1.6 }]]);
   callout('牛乳', '우유 원샷 · 거인', CSSC.yuta);
   const carton = milkCarton();
   addFx(carton, 1300, () => { carton.position.copy(A.handPos('r')); carton.rotation.set(-1.9, A.yaw, 0); });
@@ -497,7 +507,7 @@ async function doRikaOn(e) {
   for (let i = 0; i < 3; i++) { emit(ADD, { at: A.headPos(), n: 10, speed: [0.3, 1.2], color: [0xffffff, 0xeef4ff], size: [0.05, 0.12], life: [0.3, 0.5], drag: 2 }); A.jit = 0.25; snd('tick'); await wait(240); }
   // he grows
   A.setGiant(true);
-  A.to(P.roar, 300); A.expr('shout', 1200); snd('domain'); snd('heavy');
+  flow(A, [['shoutW', 90, null, { q: 2 }], ['roar', 170, null, { q: 1 }], ['roar', 330], ['huff', 230, EASE.inOut, { q: -0.8 }]]); A.expr('shout', 1200); snd('domain'); snd('heavy');
   ring(new V3(A.pos.x, 0.05, A.pos.z), 0xd8c4ff, 0.4, 4.4, 900); shock(A.chestPos(), 0xffffff, 3, 700);
   emit(ADD, { at: A.pos.clone().add(new V3(0, 0.5, 0)), n: 120, speed: [1, 5], dir: UPV, cone: 1, color: [0xffffff, 0xd8c4ff, 0xa66cff], size: [0.08, 0.22], life: [0.5, 1.0], drag: 1.5, grav: -0.5 });
   dust(A.pos, 26, 2); camShake(0.9); impact({ at: A.chestPos(), blur: 0.6, chroma: 0.03, ms: 700 });
@@ -520,7 +530,7 @@ async function doAmber(e) {
   const far = view.w < 600 ? 1.7 : 1;
   A.hold = true; letterbox(true); hudTurn(e.a);
   // 1. it builds up: spots pop all over him faster and faster, steam rises, the floor shakes
-  A.to(P.crouchPower, 260); snd('charge', 1.4);
+  flow(A, [['squeeze', 200, EASE.inOut], ['crouchPower', 620, EASE.inOut]]); snd('charge', 1.4);
   impact({ vig: 0.75, ms: 2400, hold: 0.7 });
   shotFit(A.chestPos(), fw.clone().multiplyScalar(0.8).addScaledVector(sd, 0.6), 0.05, [A.pos], { k: 4, fov: 44, min: 2.4 });
   liftRocks(A.pos, 12, 2.6, 2200);
@@ -539,7 +549,7 @@ async function doAmber(e) {
   // 4. the burst: every spot at once, pink steam pouring up, cream everywhere
   camShot(A.pos.clone().addScaledVector(fw, 4.4 * far).addScaledVector(sd, 1.5 * far).setY(0.45), A.pos.clone().setY(1.6), 30, 54);
   amberLook(A, true);
-  A.to(P.winK, 140); A.expr('shout', 1600);
+  flow(A, [['spread', 80, null, { q: 2.6 }], ['spread', 300], ['winK', 260, EASE.inOut]]); A.expr('shout', 1600);
   slowmo(0.3, 1200);
   pillar(A.pos, KC, 20, 1.9, 1100); pillar(A.pos, 0xffd0c0, 20, 0.7, 800);
   screenFlash('w'); speedLines(); snd('world'); snd('boom'); snd('heavy');
@@ -558,6 +568,7 @@ async function doAmber(e) {
   const pts = [home.clone().addScaledVector(sd, 2.4).addScaledVector(fw, 0.6), home.clone().addScaledVector(fw, -1.8), home.clone().addScaledVector(sd, -2.4).addScaledVector(fw, 0.6), home];
   let from = A.chestPos();
   for (const pt of pts) {
+    flow(A, pt === home ? [['leapIn', 41], ['brake', 80, null, { q: -1.4 }], ['winK', 280, EASE.inOut]] : [['leapIn', 41], ['brake', 80]]);
     ghost(A, KC, 520);
     await moveTo(A, pt, 70, { ghosts: true, ghostColor: KC, ease: EASE.out2 });
     const to = A.chestPos(); beam(from, to, KW, 0.1, 420); from = to;
@@ -578,6 +589,7 @@ async function doAmber(e) {
 async function doAmberEnd(e) {
   const A = F[e.a];
   A.hold = true; A.glowEyes = 0;
+  flow(A, [['hurtGut', 160, EASE.inOut], ['daze', 200, EASE.inOut], ['knee', 240, EASE.inOut, { q: -0.8 }], [A.base, 240, EASE.inOut]]);
   shotFit(A.chestPos(), A.forward().multiplyScalar(0.9).addScaledVector(sideOf(A.forward()), 0.5), 0.1, [A.pos], { k: 3.5, fov: 44, min: 2.6 });
   for (let i = 0; i < 3; i++) { acneBurst(A, 3); await wait(120); }
   amberLook(A, false); A.flash(0xffffff, 1); snd('cut');
@@ -590,14 +602,14 @@ async function doAmberEnd(e) {
 async function doAgain(e) {
   const A = F[e.a];
   acneBurst(A, 3); snd('zap');
-  A.flash(0xffd0c0, 0.5);
+  A.flash(0xffd0c0, 0.5); if (!A.down) flow(A, [['spring', 90, EASE.inOut, { q: -1.4 }], ['guard', 90, null, { q: 1 }], [A.base, 170, EASE.inOut]]);
   emit(ADD, { at: A.pos.clone().add(new V3(0, 0.9, 0)), n: 26, speed: [1, 3.2], color: [KC, KW], size: [0.04, 0.1], life: [0.2, 0.45], drag: 2.5 });
   tag(A, '한 번 더!', '#ffaaa8', 30);
   hud(e); await wait(REDUCE ? 120 : 360);
 }
 async function doSpirit(e) {
   const A = F[e.a];
-  A.to(P.drink, 200); goo(A.headPos(), 6, 0.4); snd('tick');
+  flow(A, [['drink', 140], ['bellyPat', 130, EASE.inOut, { q: -0.8 }]]); goo(A.headPos(), 6, 0.4); snd('tick');
   emit(DUST, { at: A.pos.clone().add(new V3(0, 1.4, 0)), n: 10, speed: [0.2, 0.8], color: GOO, size: [0.12, 0.24], life: [0.4, 0.7], drag: 2, attract: Object.assign(A.headPos(), { k: 6 }), kind: 1 });
   go(wait(260).then(() => { if (!A.down) go(A.stance(240)); }));
   tag(A, '꿀꺽 · 뱃속 ' + e.stock, '#ecb886', 26);
@@ -608,14 +620,14 @@ async function doSpirit(e) {
 async function doCore(e) {
   const A = F[e.a];
   A.hold = true;
-  A.to(P.drink, 220); snd('charge', 0.5);
+  flow(A, [['grab', 90, EASE.inOut], ['drink', 130], ['drink', 160], ['bellyPat', 160, EASE.inOut]]); snd('charge', 0.5);
   num(A.headPos().add(new V3(0, 0.5, 0)), '냠냠', 'big');
   const fw = A.forward();
   shotFit(A.chestPos(), fw.clone().multiplyScalar(0.85).addScaledVector(sideOf(fw), 0.5), 0.06, [A.pos], { k: 4, fov: 44, min: 2.4 });
   for (let i = 0; i < 4; i++) { emit(DUST, { at: A.headPos(), n: 10, speed: [0.5, 2], color: [0xd8a050, 0xf2d27a, 0x8a5a30], size: [0.06, 0.14], life: [0.4, 0.7], grav: 6, kind: 1 }); snd('tick'); await wait(90); }
   await cutin(A.id, '暴食', '폭식 모드');
   A.setForm('gorilla');
-  A.to(P.roar, 180); A.expr('shout', 900); snd('heavy');
+  flow(A, [['roar', 100, null, { q: 2 }], ['beatL', 80], ['beatR', 80], ['beatL', 80], ['roar', 130]]); A.expr('shout', 900); snd('heavy');
   ring(new V3(A.pos.x, 0.05, A.pos.z), 0xff5fa2, 0.3, 3.0, 650); shock(A.chestPos(), 0xff5fa2, 2.0, 500);
   emit(ADD, { at: A.pos.clone().add(new V3(0, 0.8, 0)), n: 70, speed: [1, 4], dir: new V3(0, 1, 0), cone: 0.9, color: [0xff5fa2, 0xffb3d1, 0x3a0018], size: [0.1, 0.24], life: [0.5, 1.0], drag: 1.5, grav: -1, kind: 2 });
   camShake(0.5); lightPulse(A.chestPos(), 0xff5fa2, 4, 600);
@@ -627,7 +639,7 @@ async function doCore(e) {
 async function doCoreBack(e) {
   const A = F[e.a];
   emit(DUST, { at: A.pos.clone().add(new V3(0, 1.0, 0)), n: 24, speed: [0.4, 1.5], dir: new V3(0, 1, 0), cone: 1.0, color: [0xdcd6e0, 0xbab4c4], size: [0.4, 0.8], life: [0.8, 1.3], drag: 1.5, grav: -0.4, kind: 1 });
-  A.setForm('panda'); snd('whoosh');
+  A.setForm('panda'); snd('whoosh'); if (!A.down) flow(A, [['bellyPat', 150, EASE.inOut, { q: -1.2 }], ['bellyPat', 120], [A.base, 230, EASE.inOut]]);
   tag(A, '소화 완료 · 원래대로', '#ffffff', 26);
   hud(e);
   await wait(500);
@@ -636,9 +648,9 @@ async function doCoreBack(e) {
 /* ---------- the small things ---------- */
 async function doGuts(e) {
   const A = F[e.a];
-  A.hold = true; A.to(P.kneel, 200); await wait(260);
+  A.hold = true; flow(A, [['hurtDown', 90], ['knee', 130, null, { q: -1.2 }]]); await wait(260);
   callout('顴骨', '단단한 광대', '#ff7a2f');
-  A.to(P.roar, 220); A.expr('shout', 900); snd('heavy');
+  flow(A, [['spring', 60, null, { q: -1 }], ['roar', 130, null, { q: 2 }], ['roar', 260], ['headUp', 180, EASE.inOut]]); A.expr('shout', 900); snd('heavy');
   ring(new V3(A.pos.x, 0.05, A.pos.z), 0xff7a2f, 0.3, 2.6, 600); A.flash(0xff7a2f, 1);
   emit(ADD, { at: A.pos.clone().add(new V3(0, 0.5, 0)), n: 60, speed: [1, 4], dir: new V3(0, 1, 0), cone: 0.8, color: [0xff7a2f, 0xffb98a], size: [0.08, 0.2], life: [0.5, 0.9], grav: -1, kind: 2 });
   tag(A, '광대로 버틴다 · 체력 ' + TUNE.gutsHp + ' · 주력 +' + e.ce, '#ffb98a', 26);
@@ -652,10 +664,10 @@ async function doLiz(e) {
   A.flash(0xffd0c0, 0.5); tag(A, '리즈시절 · 이번 턴 공격 ×' + TUNE.lizMult, '#ffaaa8', 30);
   if (D && D.on && !D.down && !REDUCE) {
     A.face = D.pos; D.face = A.pos;
-    await approach(A, D, 1.0, 160, { ghost: 0xffaaa8 });
+    await approach(A, D, 1.0, 160, { ghost: 0xffaaa8, wind: 'hookWL' });
     for (let i = 0; i < 6; i++) {
       ghost(A, 0xffaaa8, 180);
-      A.to(i % 2 ? P.jabL : P.jabR, 60); snd(i === 5 ? 'heavy' : 'tap');
+      flow(A, [[['jabL', 'cross', 'hookL', 'gut', 'gutL', 'hay'][i], 50, null, { tw: i % 2 ? 1.5 : -1.5 }]]); flinch(D, dirFrom(A, D), ['l', 'r', 'l', 'gut', 'gut', 'r'][i]); D.hitReact(dirFrom(A, D), 0.3); snd(i === 5 ? 'heavy' : 'tap');
       const at = D.chestPos().add(new V3((i % 3 - 1) * 0.25, (i % 2) * 0.3 - 0.1, 0));
       emit(ADD, { at, n: 10, speed: [1, 3], color: [0xffd0c0, 0xffffff, 0xffaaa8], size: [0.05, 0.12], life: [0.15, 0.35], drag: 3 });
       D.jit = 0.2;
@@ -669,6 +681,7 @@ async function doLiz(e) {
 async function doPcroom(e) {
   const A = F[e.a];
   callout('PC房', 'PC방 도피', CSSC.megumi, true); snd('tick');
+  if (A && !A.down && !A.trance) flow(A, [['cover', 100, null, { q: -1.2 }], ['cover', 120], [A.base, 200, EASE.inOut]]);
   emit(ADD, { at: A.headPos(), n: 18, speed: [0.4, 1.4], dir: new V3(0, 1, 0), cone: 0.9, color: [0x6ad0ff, 0xb48cff, 0xffffff], size: [0.05, 0.11], life: [0.4, 0.8], drag: 1 });
   tag(A, 'PC방 · 받는 피해 −' + Math.round(TUNE.pcroomCut * 100) + '% · ' + e.turns + '턴', '#8fd3ff', 26);
   hud(e); await wait(420);
@@ -677,7 +690,7 @@ async function doPcroom(e) {
 async function doScald(e) {
   const A = F[e.a];
   emit(ADD, { at: A.chestPos(), n: 24, speed: [0.5, 2], dir: UPV, cone: 0.6, color: [0xffc06a, 0xff6a1f, 0xff3d00], size: [0.1, 0.24], life: [0.4, 0.8], grav: -1.5, drag: 1, kind: 2 });
-  A.flash(0xff6a1f, 0.6); A.jit = 0.25; num(A.chestPos(), '−' + e.dmg, 'self');
+  A.flash(0xff6a1f, 0.6); A.jit = 0.25; flinch(A, A.forward().negate(), 'gut'); num(A.chestPos(), '−' + e.dmg, 'self');
   tag(A, e.left ? '근육통 · 남은 ' + e.left + '턴' : '근육통', '#ffa060', 20);
   snd('fire'); hud(e);
   await wait(380);

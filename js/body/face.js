@@ -44,7 +44,7 @@ function drawFace(s, expr) {
       g.beginPath(); g.ellipse(cx + sx * -2 + 6, cy + 13, 3, 3, 0, 0, Math.PI * 2); g.fill();
       const lid = expr === 'shout' ? 0.02 : s.lids;
       g.save(); g.beginPath(); g.rect(cx - ew, cy - eh, ew * 2, eh * 2 * lid + 2); g.clip();
-      g.fillStyle = hexCss(s.skin); g.fillRect(cx - ew, cy - eh, ew * 2, eh * 2); g.restore();
+      g.fillStyle = hexCss(s.skin); g.beginPath(); g.ellipse(cx, cy + 3, ew * 0.9, eh * 0.7 * open, 0, 0, TAU); g.fill(); g.restore();
       g.strokeStyle = ink; g.lineWidth = s.female ? 8 : 7;
       const ly = cy - eh + eh * 2 * lid;
       g.beginPath(); g.moveTo(cx - sx * ew * 0.9, ly + 6); g.quadraticCurveTo(cx, ly - 6, cx + sx * ew * 0.95, ly + 4); g.stroke();
@@ -114,23 +114,32 @@ function drawFace(s, expr) {
     }
   });
 }
-// an anime head: a sphere with a narrower, longer jaw
-function shapeHead(geo, R, jaw) {
-  const p = geo.attributes.position, j = jaw === undefined ? 0.32 : jaw;
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const ny = y / R;
-    if (ny < 0) { const k = 1 + ny * j; x *= k; z *= 1 + ny * 0.12; y *= 1.16; }
-    x *= 0.94;
-    p.setXYZ(i, x, y, z);
-  }
+// the head (V7.2): a sphere made narrower, the cheeks running down into a round chin that stands forward under the brow, the nape
+// drawn in. Moves v, a point of the sphere, to where it belongs. jaw: how much the face narrows; w: its half width at the eyes / R
+const HEAD_W = 0.86;
+function headShape(v, R, jaw, w) {
+  const s = Math.max(0, -v.y / R);
+  v.x *= (w || HEAD_W) * (1 - 0.6 * jaw * Math.pow(s, 1.5));
+  v.z *= v.z > 0 ? 1 + 0.26 * s * s : 1.03 - 0.72 * Math.pow(s, 1.3);
+  if (s) v.y *= 1.16;
+  return v;
+}
+// how far forward the front of that head is at x, y (null: past its edge)
+function headZ(x, y, R, jaw, w) {
+  const y0 = y < 0 ? y / 1.16 : y, s = Math.max(0, -y0 / R), x0 = x / ((w || HEAD_W) * (1 - 0.6 * jaw * Math.pow(s, 1.5))), q = R * R - x0 * x0 - y0 * y0;
+  return q < 0 ? null : Math.sqrt(q) * (1 + 0.26 * s * s);
+}
+function shapeHead(geo, R, jaw, w) {
+  const p = geo.attributes.position, v = new V3();
+  for (let i = 0; i < p.count; i++) { headShape(v.fromBufferAttribute(p, i), R, jaw === undefined ? 0.32 : jaw, w); p.setXYZ(i, v.x, v.y, v.z); }
   geo.computeVertexNormals();
   return geo;
 }
 /* ---------- portrait faces ----------
    Each fighter's face is cut from their portrait at build time (levelled, scaled so eye-to-chin is the same for
    everyone, white-balanced to the body's skin) and wrapped onto the front of the head, projected straight from the
-   front so it reads undistorted to the camera. A soft oval mask blends it into the skin. */
+   front so it reads undistorted to the camera. A soft mask blends it into the skin: V7.2, one traced round each face
+   (FACE_META edge, in parts of the picture), so nothing of what was behind them shows. */
 // the cut-out faces (FACE_IMG) and their measurements (FACE_META) are in data/faces.js
 const GRAD_SOFT = (() => {
   const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 192, 192, 192, 255, 228, 228, 228, 255, 250, 250, 250, 255]), 4, 1, THREE.RGBAFormat);
@@ -138,7 +147,6 @@ const GRAD_SOFT = (() => {
   return t;
 })();
 const FACE_K = { size: 0.42, eyeIY: 0.42 };       // the crop's width on the head, and where the eyes sit in it
-const FACE_MASK = { cx: 0.5, cy: 0.565, rx: 0.37, ry: 0.32 };
 const FACE_MODE = { photo: true }; // (V77) always the photo faces (the 사진 얼굴 switch is gone)
 const faceTexCache = {};
 function photoFaceTex(id) {
@@ -150,11 +158,11 @@ function photoFaceTex(id) {
   img.onload = () => {
     g.clearRect(0, 0, 256, 256); g.drawImage(img, 0, 0, 256, 256);
     g.globalCompositeOperation = 'destination-in';
-    const M = Object.assign({}, FACE_MASK, (FACE_META && FACE_META[id] && FACE_META[id].mask) || {});
-    g.save(); g.translate(M.cx * 256, M.cy * 256); g.scale(M.rx * 256, M.ry * 256);
-    const r = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-    r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.74, 'rgba(0,0,0,1)'); r.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = r; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore();
+    // the edge, blurred: drawn far off to the side, only its soft shadow lands on the mask
+    const m = document.createElement('canvas'), h = m.getContext('2d'), E = FACE_META[id].edge.map(q => [(0.5 + (q[0] - 0.5) * 0.955) * 256 - 2000, (0.54 + (q[1] - 0.54) * 0.96) * 256]), mid = i => { const a = E[i % E.length], b = E[(i + 1) % E.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    m.width = m.height = 256; h.shadowColor = '#000'; h.shadowBlur = 19; h.shadowOffsetX = 2000; h.beginPath(); h.moveTo(...mid(0));
+    for (let i = 1; i <= E.length; i++) h.quadraticCurveTo(...E[i % E.length], ...mid(i));
+    h.fill(); g.drawImage(m, 0, 0);
     g.globalCompositeOperation = 'source-over';
     tex.needsUpdate = true;
   };
@@ -162,22 +170,22 @@ function photoFaceTex(id) {
   faceTexCache[id] = tex;
   return tex;
 }
-// the front of the head again, slightly larger, with texture coordinates projected from the front
-function photoFaceGeo(R, jaw, eyeY) {
-  const src = shapeHead(new THREE.SphereGeometry(R * 1.004, 44, 32), R * 1.004, jaw).toNonIndexed();
-  const P = src.attributes.position, N = src.attributes.normal, keep = [];
-  for (let i = 0; i < P.count; i += 3) if (P.getZ(i) > R * 0.22 && P.getZ(i + 1) > R * 0.22 && P.getZ(i + 2) > R * 0.22) keep.push(i);
-  const pos = new Float32Array(keep.length * 9), nor = new Float32Array(keep.length * 9), uv = new Float32Array(keep.length * 6);
-  keep.forEach((i, t) => {
-    for (let k = 0; k < 3; k++) {
-      const s = i + k, d = t * 3 + k, x = P.getX(s), y = P.getY(s);
-      pos[d * 3] = x; pos[d * 3 + 1] = y; pos[d * 3 + 2] = P.getZ(s);
-      nor[d * 3] = N.getX(s); nor[d * 3 + 1] = N.getY(s); nor[d * 3 + 2] = N.getZ(s);
-      uv[d * 2] = 0.5 + x / FACE_K.size; uv[d * 2 + 1] = 1 - (FACE_K.eyeIY - (y - eyeY) / FACE_K.size);
-    }
-  });
+// the front of the head again, a hair larger, with texture coordinates projected from the front. (V7.2) The nose stands out of it:
+// from the front nothing moves, from the side there is a profile. The light still falls on it as on a smooth face (the photo has its own)
+function photoFaceGeo(R, jaw, eyeY, w, nose) {
+  const N = 40, x1 = R * (w || HEAD_W), y0 = -R * 1.16, y1 = R, pos = [], nor = [], uv = [], idx = [], at = [], R1 = R * 1.004, n = new V3();
+  const nx = ((nose || [0.5])[0] - 0.5) * FACE_K.size, ny = eyeY - ((nose || [0, 0.57])[1] - FACE_K.eyeIY) * FACE_K.size;
+  for (let i = 0; i <= N; i++) for (let k = 0; k <= N; k++) {
+    const x = lerp(-x1, x1, k / N), y = lerp(y0, y1, i / N), z = headZ(x, y, R1, jaw, w), h = 0.002;
+    if (z === null || z < R * 0.2) { at.push(-1); continue; }
+    const zx = headZ(x + h, y, R1, jaw, w), zy = headZ(x, y + h, R1, jaw, w); n.set(zx === null ? Math.sign(x) * 3 : (z - zx) / h, zy === null ? Math.sign(y) * 3 : (z - zy) / h, 1).normalize();
+    const d = y - ny, long = d > 0 ? Math.max(0, 1 - d / 0.066) : Math.max(0, 1 - Math.pow(d / 0.018, 2)), wide = 0.013 + 0.007 * long;
+    at.push(pos.length / 3); pos.push(x, y, z + 0.016 * Math.pow(long, 1.4) * Math.exp(-Math.pow((x - nx) / wide, 2))); nor.push(n.x, n.y, n.z);
+    uv.push(0.5 + x / FACE_K.size, 1 - (FACE_K.eyeIY - (y - eyeY) / FACE_K.size));
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) { const a = at[i * (N + 1) + k], b = at[i * (N + 1) + k + 1], c = at[(i + 1) * (N + 1) + k], d = at[(i + 1) * (N + 1) + k + 1]; if (a >= 0 && b >= 0 && c >= 0) idx.push(a, b, c); if (b >= 0 && d >= 0 && c >= 0) idx.push(b, d, c); }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   g.computeBoundingSphere(); g.userData.keep = true;
   return g;
 }

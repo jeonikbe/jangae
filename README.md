@@ -28,6 +28,22 @@ label in a saved game into the new one):
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 
+V7.2 (the user, 2026.12.22: every fighter's 3D model and every fighter's animation upgraded; looks and motion only, no rule or number changed):
+- Bodies: one skin over the bones instead of a pile of stiff pieces (`rig.js`). `loft` makes a smooth solid through rings, each with its own bones and shade; `strand` a lock of hair, a strap, a cord; `skinPart` puts it on the body and `rigBake` merges everything, pieces made with `part()` too, into one skinned mesh per kind of surface and one for the ink (its corners pushed out along the welded normals, so it never cracks). Helper bones turned half as far as their joint keep elbows, knees and waist round. `userData.sep` stays apart (props, glasses, cheeks, makeover).
+- New figure (`flesh.js`), clothes (`clothes.js`) and hair (`hair.js`) for all, after the friends' photos; five fingers' worth of hand in seven bones, toes, six kinds of shoes; the face photos are untouched, only the soft edge round each (`FACE_META`) is cut to the face. 조바오's suit and gorilla form rebuilt (`paintSkin` recolours him). 야동's dress is skinned and made the first time he wears it.
+- Loose things on springs (`dynBone`): packs, hoods, hair ends, the medallion, 동연's belly. `REDUCE` holds them still.
+- Hands: `HANDS` in poses.js (fist, open, point, grip …); a pose names them with `hl` / `hr`. What is held closes the hand round it.
+- Feet: `plantFeet` locks them to the floor and takes a real step when the body has moved on; walking strides cover exactly the ground covered.
+- Each one his own stance (`STANCE`; `SPEC.stance` is the fallback), idle (`IDLE`), walk and run (`GAIT`), fidgets, cheer, win and show pose.
+- Moves: `strikes.js` holds every fighter's own blows (with how far off he stops, `gap`) and the poses of the moves, played in phases inside the waits that were there: 348 plays (every move normal, blocked, dodged, crit) take the same time and hit at the same moments as in V7.1. Hits are answered by direction and strength (`taken`).
+- Old bug: `P.jabL`, `P.windL` and `P.zeroTwoR` had been missing since V7, so those blows were thrown standing to attention.
+- The glow pass's buffer has 24 bits of depth now (`setupBloom`): with 16 the thin layers of cloth showed through each other from afar.
+- Props are made the first time they are held (`setProp`). The thrown balls wear the skins of the held ones (`ballSkin`).
+- Per fighter 20–26 draw calls (was 44–59) and 34–45k triangles (was 20–37k), as printed by `tools/ui_models.js`; 최적화 모드 9–16 and 17–24k (the small detail, `fine`, is left out by draw range). All 21 on screen: 1097 → 201 draw calls, a frame 17.0 → 12.7 ms on the user's computer. Building a body takes about twice as long as before; not measured on a phone.
+- `tools/ui_models.js` (new) draws every body, pose, walk and run on a sheet; `GPU=1` in `tools/browser.js` uses the graphics card.
+- Known and left: 한길's diamond sword passes through the enemy in the three quick cuts; giant 홍림's guard hand touches a normal enemy's head as he kicks; a hem still goes into a raised thigh; 채호's face photo is turned to the side, so half his face is plain skin, as before.
+- golden `4820 fights b1d5527619468804`, manual `120 manual fights, 2349 stops daf1205b1fc391aa` (as in V7.1), fuzz 1500 no problems.
+
 V7.1 (the user's list, 2026.12.22):
 - Asked for: 자연회복 `restCd` 3 → 4; 코윤 탄핵 `impeachP` 0.35 → 0.25, 재산몰수 `seizeCe` 15 → 10, 두뇌 가속's `counter` 70–90 → 55–70; 규언 strong only once transformed: AURA +무한 `auraInfAtk` 3 → 4, `auraInfDef` 0.5 → 0.7 (transformed he wins about 85% against 2급 and below, 67% against 1급; he transforms in about half his fights).
 - Matchups one passive decided, 2급 and below (1:1, domains off, before → after). Found by switching one rule off at a time:
@@ -542,17 +558,21 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 | `js/codex.js` | 캐릭터 도감 text; `{{...}}` slots read numbers from the engine |
 | `js/arenas.js` | the 8 arenas: menu cards (ENVS), palettes, motes, floor painting, 3D dressing |
 | `js/world.js` | sky, lights, floor disc, motes, rain, the domains' worlds, `setTheme` / `setEnv` |
-| `js/body/kit.js` | building blocks: outlines, `part`, baking, capsule/lathe/ellipsoid |
-| `js/body/poses.js` | every pose (`P.name`: joint angles) |
+| `js/body/kit.js` | building blocks: outlines, `part`, baking of what stays apart from the body, capsule/lathe/ellipsoid |
+| `js/body/rig.js` | (V7.2) one skin over the bones: `loft`, `strand`, `skinPart`, `rigBake`, `paintSkin`, `ghostBody`; fingers, feet on the floor, swinging bones (`dynBone`) |
+| `js/body/flesh.js` | (V7.2) the figure: joints, trunk, arms, legs, neck, hands, shoes as solids, and the measurements clothes are cut from (`trunkRings`, `onTrunk`, `armRings`, `legRings`) |
+| `js/body/clothes.js` | (V7.2) what each one wears over it, packs and other things worn, 야동's makeover |
+| `js/body/poses.js` | the shared poses (`P.name`: joint angles, `hl` / `hr` the hands' shapes from `HANDS`) |
+| `js/body/strikes.js` | (V7.2) each fighter's own blows and move poses, the hands of the older poses |
 | `js/body/looks.js` | **each fighter's appearance** (`SPEC`: colours, hair, clothes, props, build) |
 | `js/app/feats.js` | 업적 (V50.3): the goals, the checks when a fight ends, the toast, the list in 도감 → 기록 |
 | `js/app/updates.js` | 업데이트 (V86): the keywords, every version's day and changes by keyword for players, the screen (a timeline by month) and its keyword filter |
-| `js/body/motion.js` | how a body moves between poses (V50.1): the order joints arrive in (`LEAD`), head and hands on springs (`FOLLOW`), idle things (`FIDGET`), the knees-first KO pose, the winners' celebration (`CHEER`) |
+| `js/body/motion.js` | how a body moves between poses (V50.1): the order joints arrive in (`LEAD`), head and hands on springs (`FOLLOW`), idle things (`FIDGET`), who stands how (`STANCE`, `IDLE`) and walks how (`GAIT`), the knees-first KO pose, the winners' celebration (`CHEER`) |
 | `js/body/face.js` | painted cartoon faces + portrait faces on the head |
-| `js/body/hair.js` | hair styles, hands, the panda badge |
+| `js/body/hair.js` | each one's hair, cap by clump |
 | `js/body/props.js` | weapons and held items |
 | `js/body/fighter.js` | `Fighter` class core: pose/animation, flash, alpha, update loop |
-| `js/body/fighter_human.js` | building a human body from `SPEC` |
+| `js/body/fighter_human.js` | a human body from `SPEC`: the head and what is on it (the rest: flesh.js, clothes.js) |
 | `js/body/fighter_panda.js` | 조바오's body and gorilla form |
 | `js/body/fighter_spirits.js` | 리카's body (this game's own design) |
 | `js/beasts.js` | 대하율's body (`bodyOf('maho')`, a Fighter built from `SPEC.maho`: a bigger 하율 wearing 하율's face) and the floor shadow texture |
@@ -580,7 +600,7 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 ## Where to change common things
 - 최적화 모드: what it cuts is read from `LITE` where it happens (core.js renderer, app/boot.js loop and `setLite`, fx.js `emit`/`debris`/`shards`/`ghost`, world.js `updateWorld`, app/sim.js `SIM_N`); the rest follows `REDUCE`.
 
-- A fighter's clothes, colours, hair, build → `js/body/looks.js` (shapes in `fighter_human.js`: tops `hoodie`/`polo`/`jacket`/`tshirt`…, extras `pack`, `blockPack`, `sack`, `nameTag`, `pendant`, `crown`, `liftBelt`, `stains`, `cheekbones`; hair `bowl`, `shaggy`, `ahoge`)
+- A fighter's clothes, colours, hair, build → `js/body/looks.js` (shapes in `clothes.js`: tops `hoodie`/`polo`/`jacket`/`tshirt`…, extras `pack`, `blockPack`, `sack`, `nameTag`, `pendant`, `crown`, `liftBelt`, `stains`, `cheekbones`; hair `bowl`, `shaggy`, `ahoge`)
 - A new photo → copy it to `dev/battle/`, set its eyes and chin in `tools/faces.ps1` (`FACES`; `MASK` keeps the oval on the face, `MIRROR` when the far cheek is missing), run `& tools\faces.ps1 -Only <id>` (Windows, no Python: it writes `img/face/<id>.jpg`, the portrait `img/<id>.jpg` and the entry in `js/data/faces.js`, and prints the avatar position for `FX[id].face`). The older 11 were made with `tools/faces.py` + `tools/assets.py`
 - 리카's body → `js/body/fighter_spirits.js`; 대하율's look → `SPEC.maho` in `js/body/looks.js`
 - 익배's moves (아으, 안궁금해, 스카ㄱㄱ), 대하율's attack, its entrance and exit → `js/moves/megumi.js`; speech bubbles, the PC방 seat and the flipping sign → `js/moves/gag.js`; 「밤샘 피시방」's room → `garden` in `js/world.js`

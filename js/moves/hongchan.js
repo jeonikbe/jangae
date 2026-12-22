@@ -4,13 +4,14 @@ const HN = 0xe05ad8, HNW = 0xf5b3f0;
 // 플래시 셀카: the phone goes up right in front of the target's eyes, and the flash goes off
 async function doFlash(A, D, e) {
   callout('閃光', '플래시 셀카', CSSC.hongchan, true);
-  await approach(A, D, 1.2, 200);
-  A.to(P.selfie, 140); snd('tick');
+  await approach(A, D, e.blocked ? 2.3 : 1.75, 200, { wind: 'angleHn' });
+  flow(A, [['selfie', 130, EASE.inOut], ['selfie', 110], ['aim', 75, null, { lean: 0.8 }]]); snd('tick');
   sayBubble(() => A.headPos(), '하나, 둘, 셋', 0.42, 700);
   await wait(320);
   const at = gojoBlock(D, A, e);
   if (!e.blocked) { camFlash(D.headPos(), 1.4); screenFlash('w'); }
-  await landHit(A, D, e, { at, color: HNW, flash: 0xffffff, kd: 0.5 });
+  flow(A, [['aim', 120], ['winHn', 190, EASE.inOut]]);
+  await landHit(A, D, e, { at, how: 'up', color: HNW, flash: 0xffffff, kd: 0.5 });
   if (e.stunned) { D.dazed = true; setTimeout(() => { D.dazed = false; }, 900); }
   await wait(220); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
@@ -21,19 +22,19 @@ async function doShot(A, D, e) {
   callout('人生写', '인생샷', CSSC.hongchan);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 3.5);
-  A.to(P.winHn, 200); sgAura(A, [HN, HNW, 0xffffff], 80); snd('charge', 0.8);
-  for (let i = 0; i < 3; i++) { await wait(140); num(A.headPos().add(new V3(rnd(-0.3, 0.3), 0.5, 0)), '찰칵', 'dim'); snd('tick'); }
-  A.to(P.selfie, 80);
+  flow(A, [['winHn', 120, EASE.inOut]]); sgAura(A, [HN, HNW, 0xffffff], 80); snd('charge', 0.8);
+  for (let i = 0; i < 3; i++) { await wait(140); if (i < 2) flow(A, i ? [['selfie', 60, null, { q: 0.5 }], ['aim', 65, EASE.inOut]] : [['angleHn', 100, null, { q: 0.5 }]]); num(A.headPos().add(new V3(rnd(-0.3, 0.3), 0.5, 0)), '찰칵', 'dim'); snd('tick'); } // an angle a shot
+  flow(A, [['aim', 60, null, { lean: 1 }], ['aim', 420], ['winHn', 240, EASE.inOut]]);
   const at = gojoBlock(D, A, e);
   // the picture frame: a white square that rushes from his phone onto the target
   const frame = new THREE.Mesh(RING, addMat(0xffffff, 0.9)); frame.geometry = RING;
-  const from = A.handPos('r');
+  const from = A.prop === 'selfie' ? A.pos.clone().addScaledVector(A.forward(), 1.4 * A.B.h).setY(1.93 * A.B.h) : A.handPos('r'); // (where the phone at the end of the stick comes to)
   addFx(frame, 360, p => { frame.position.lerpVectors(from, at, EASE.out(p)); frame.lookAt(camera.position); frame.scale.setScalar(0.3 + p * 1.6); frame.material.opacity = 0.9 * (1 - p * 0.5); });
   beam(from, at, HNW, 0.14, 360);
   await wait(300);
   camFlash(at, 2); screenFlash('w'); snd('boom');
   impact({ at, blur: 0.6, chroma: 0.03, ms: 440 }); shock(at, HN, 2, 420);
-  await landHit(A, D, e, { at, color: HNW, flash: 0xffffff, kd: 1.5, lift: 0.4 });
+  await landHit(A, D, e, { at, color: HNW, flash: 0xffffff, how: 'gut', kd: 1.5, lift: 0.4 });
   await wait(300); camFree(4);
   go(A.stance(300));
 }
@@ -59,7 +60,7 @@ async function doMirror(e) {
   shotFit(A.chestPos(), fw.clone().multiplyScalar(0.9).addScaledVector(sideOf(fw), 0.6), 0.08, [A.pos], { k: 4, fov: 44, min: 2.4 });
   mirrorStand(A, true);
   emit(ADD, { at: A.pos.clone().addScaledVector(fw, 0.85).setY(0.7), n: 30, speed: [0.5, 2], color: [0xffffff, HNW], size: [0.05, 0.12], life: [0.3, 0.6], drag: 2 });
-  A.to(P.selfie, 200); snd('tick');
+  flow(A, [['angleHn', 90, EASE.inOut], ['selfie', 130], ['selfie', 220], ['winHn', 180, EASE.inOut]]); snd('tick');
   await wait(260);
   camFlash(A.headPos().addScaledVector(fw, 0.5), 0.8);
   tag(A, '다음 공격 반사 · 최대 ' + e.turns + '턴', '#f5b3f0', 30);
@@ -71,6 +72,7 @@ async function doFilter(e) {
   const A = F[e.a];
   if (!A || !A.on) { hud(e); return; }
   callout('補正', '보정 필터', CSSC.hongchan, true);
+  if (!A.down) flow(A, [['selfie', 130, EASE.inOut], ['selfie', 190], [A.base, 160, EASE.inOut]]);
   camFlash(A.headPos(), 0.6); healFx(A, HNW); snd('heal');
   num(A.chestPos(), '+' + e.heal, 'heal'); tag(A, '보정 필터 · 한 판에 한 번', '#f5b3f0', 30);
   hud(e); await wait(480);

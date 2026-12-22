@@ -14,13 +14,15 @@ function noteBurst(A, n) {
 async function doSauce(A, D, e) {
   callout('醬', '짜장 범벅', CSSC.jahom, true);
   A.hold = true; A.face = D.pos; rangedCam(A, D, 4);
-  A.to(P.tossR, 120); snd('whoosh'); await wait(90);
+  flow(A, [['flingW', 45, EASE.inOut], ['fling', 42, null, { lean: 1 }], ['flingF', 160], ['hairW', 260, EASE.inOut]]); snd('whoosh');
   const blob = outlined(SPH, gagMat(JH_SAUCE), 1.08); blob.scale.setScalar(0.16);
+  blob.position.copy(A.handPos('r')); blob.userData.flight = addFx(blob, 900, p => { blob.position.copy(A.handPos('r')).add(new V3(0, 0.1, 0)); blob.scale.setScalar(Math.min(0.16, 0.05 + p * 2)); }); // a handful of it, scooped up
+  await wait(90); blob.scale.setScalar(0.16);
   const to = e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : D.headPos();
   await throwMesh(blob, A.handPos('r'), to, 260, 0.35, 6);
   blob.visible = false;
   if (!e.blocked && !e.evaded) emit(DUST, { at: to, n: 18, speed: [0.6, 2.2], color: [JH_SAUCE, 0x4a2a14], size: [0.05, 0.12], life: [0.3, 0.6], grav: 6, kind: 1 });
-  await landHit(A, D, e, { at: to, color: JHW, kd: 0.5 });
+  await landHit(A, D, e, { at: to, how: 'up', color: JHW, kd: 0.5 });
   if (e.burn) sayBubble(() => D.headPos(), '앗, 눈에!', 0.38, 900);
   if (e.groove) tag(A, '흥 ' + e.groove + '/' + TUNE.grooveMax, '#ecc890', 20); // (V5.8) a good mouthful lifts 흥 too
   await wait(200); camFree(4.5);
@@ -30,7 +32,7 @@ async function doSauce(A, D, e) {
 async function doRamja(A, D, e) {
   callout('歌', '람자홈자홈자홈', CSSC.jahom, true);
   A.hold = true; A.face = D.pos; rangedCam(A, D, 4);
-  A.to(P.singFist, 200); A.expr('shout', 1400); snd('tick');
+  flow(A, [['singFist', 130, EASE.inOut], ['singSway', 140, EASE.inOut], ['singFist', 140, EASE.inOut], ['singSway', 150, EASE.inOut], ['singFist', 150, EASE.inOut]]); A.expr('shout', 1400); snd('tick');
   sayBubble(() => A.headPos(), '람자홈자홈자홈~', 0.42, 1200);
   noteBurst(A, 8);
   for (let i = 0; i < 3; i++) go(wait(i * 140).then(() => ring(A.headPos(), JH, 0.2, 1.6, 420, dirFrom(A, D))));
@@ -48,10 +50,10 @@ async function doZerotwo(A, D, e) {
   A.hold = true; A.face = D.pos; meleeCam(A, D);
   for (let i = 0; i < 4; i++) { A.to(i % 2 ? P.zeroTwoR : P.zeroTwoL, 110); A.squash(0.3); snd('tick'); await wait(150); }
   sayBubble(() => A.headPos(), '제로투!', 0.42, 800);
-  await approach(A, D, 1.0, 160);
-  A.to(P.roundR, 80); snd('whoosh'); await wait(70);
+  await approach(A, D, e.blocked ? 1.7 : 1.15, 160, { wind: 'zeroTwoL' });
+  flow(A, [['hipHit', 58, null, { lean: 0.8, tw: 3 }], ['hipHit', 110], ['zeroTwoL', 170, EASE.inOut]]); snd('whoosh'); await wait(70);
   if (!e.blocked && !e.evaded) { shock(D.chestPos(), JH, 1.6, 360); impact({ at: D.chestPos(), blur: 0.4, chroma: 0.02, ms: 360 }); camShake(0.5); }
-  await landHit(A, D, e, { melee: true, color: JHW, kd: 1.0 });
+  await landHit(A, D, e, { melee: true, how: 'push', color: JHW, kd: 1.0 });
   await wait(220); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
 }
@@ -60,6 +62,7 @@ async function doZerotwo(A, D, e) {
 async function doSing(e) {
   const A = F[e.a];
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
+  flow(A, [['singFist', 150, EASE.inOut], ['singSway', 160, EASE.inOut], ['singFist', 160, EASE.inOut], [A.base, 190, EASE.inOut]]);
   sayBubble(() => A.headPos(), '람자홈자홈자홈 ♪', 0.4, 1100);
   if (!LITE) emit(ADD, { at: A.headPos(), n: 10, speed: [0.3, 0.9], color: [0xffd46b, 0xffffff], size: [0.05, 0.1], life: [0.5, 0.9], drag: 2, grav: -0.6 });
   tag(A, '중독성 · 이번엔 기본 공격만', CSSC.jahom || '#ffd46b', 52);

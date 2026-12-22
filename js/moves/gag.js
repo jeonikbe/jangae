@@ -381,26 +381,11 @@ function phoneMesh() {
 }
 
 /* ---------- V35: 앤드류 (공부), 호창 (농구), 홍찬 (거울 셀카), 채호 (재능충), 야동 (화장) ---------- */
-// a basketball: orange with the black seams painted on (this game's own ball, no brand)
-const BALL_TEX = canvasTex(128, 64, (g, w, h) => {
-  g.fillStyle = '#e8702a'; g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#1a1210'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
-  for (const x of [w / 4, w * 3 / 4]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-  for (const x of [0, w / 2]) { g.beginPath(); g.ellipse(x + w / 4, h / 2, w / 7, h / 2, 0, 0, TAU); g.stroke(); }
-});
-const BALL_MAT = toon(0xffffff, { map: BALL_TEX }); BALL_MAT.userData.keep = true;
-function ballMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.16, 18, 12), BALL_MAT, 1.07); }
-// (V77) 재규's football: white with black patches (this game's own ball, no brand)
-const SOCCER_TEX = canvasTex(128, 64, (g, w, h) => {
-  g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#18181c';
-  const pent = (x, y, r) => { g.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); g.fill(); };
-  for (const [x, y] of [[16, 14], [48, 34], [80, 14], [112, 34], [16, 54], [80, 54], [48, 2], [112, 2]]) pent(x, y, 8);
-  g.strokeStyle = '#9a9aa2'; g.lineWidth = 1;
-  for (const [x, y] of [[16, 14], [48, 34], [80, 14], [112, 34]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 32, y + 20); g.stroke(); }
-});
-const SOCCER_MAT = toon(0xffffff, { map: SOCCER_TEX }); SOCCER_MAT.userData.keep = true;
-function soccerMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.15, 18, 12), SOCCER_MAT, 1.07); }
+// a basketball and (V77) a football in the air, with the skins of the ones in the hand (props.js ballSkin)
+const BALL_MAT = toon(0xffffff, { map: ballSkin('ball') }); BALL_MAT.userData.keep = true;
+function ballMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.16, 30, 20), BALL_MAT, 1.07); }
+const SOCCER_MAT = toon(0xffffff, { map: ballSkin('soccer') }); SOCCER_MAT.userData.keep = true;
+function soccerMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.15, 30, 20), SOCCER_MAT, 1.07); }
 // a hoop: a backboard, an orange rim and a net of white strings, on a pole
 function hoopMesh(k) {
   const g = new THREE.Group(), white = gagMat(0xf2f2f2), red = gagMat(0xd8322a), grey = gagMat(0x5a5e68), net = gagMat(0xe8e8ee);

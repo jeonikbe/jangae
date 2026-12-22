@@ -9,6 +9,7 @@ async function moveTo(f, to, ms, o) {
   await tween(ms, (e, p) => {
     f.pos.x = lerp(from.x, dest.x, e); f.pos.z = lerp(from.z, dest.z, e);
     f.pos.y = y0 + (o.arc ? Math.sin(p * Math.PI) * o.arc : 0);
+    if (o.round) f.pos.addScaledVector(o.round, Math.sin(e * Math.PI)); // (V7.2) in a bow to one side
     if (o.ghosts && p - gt > 0.3) { gt = p; ghost(f, o.ghostColor); }
   }, o.ease || EASE.out);
   f.pos.y = y0;
@@ -55,30 +56,35 @@ async function approach(A, D, gap, ms, o) {
   if (!o || o.cam !== false) meleeCam(A, D);
   const loud = !REDUCE && !(o && o.quiet);
   // the coil before the burst: a beat of sinking into the legs, dust under the back foot
-  if (loud) { A.squash(-1.3); dust(A.pos.clone().addScaledVector(d, -0.3), 3, 0.5); await wait(50); }
+  // (V7.2) down into the legs, a long low leap, and he arrives with the blow already drawn back (o.wind: that pose, strikes.js)
+  if (loud) { A.squash(-1.3); flow(A, [['spring', 50]]); dust(A.pos.clone().addScaledVector(d, -0.3), 3, 0.5); await wait(50); }
   snd('whoosh'); if (!o || !o.quiet) speedLines();
-  const big = f => (f.B ? Math.max(0, f.B.h - 1.2) * 0.9 : 0); // 대하율 and the giant 홍림 need more room
+  const big = f => (f.B ? Math.max(0, f.B.h - 1.2) * (f === A ? 2.2 : 0.9) - (f === A ? Math.max(0, 0.8 - f.B.h) * 1.1 : 0) : 0); // the giant 홍림 needs more room; 최홍림's legs are short
   const g = (gap || 1.05) + big(A) + big(D);
   const to = D.pos.clone().addScaledVector(d, -g);
   if (loud) dashTrail(A.pos, inArena(to.clone()), (o && o.ghost) || FXC(A.id));
-  await moveTo(A, to, ms || 230, { ghosts: !isBeast(A), ease: EASE.out2, ghostColor: o && o.ghost });
+  const T = ms || 230; A.noWalk = true; // (the leap, not the run cycle over it)
+  flow(A, [['leapIn', T * 0.4], [(o && o.wind) || 'guard', T * 0.55, EASE.inOut]]);
+  await moveTo(A, to, T, { ghosts: !isBeast(A), ease: EASE.out2, ghostColor: o && o.ghost });
+  A.noWalk = false;
   if (loud) dust(A.pos.clone().addScaledVector(d, 0.25), 3, 0.8); // the brake
 }
 async function hopBack(A, D, dist, ms) {
   const d = dirFrom(D, A);
   if (isBeast(A)) { await moveTo(A, A.pos.clone().addScaledVector(d, (dist || 3) * 0.6), ms || 380, { ease: EASE.inOut }); return; }
-  A.to(P.float, 120);
+  const [air, down] = HOP[A.id] || ['hopAway', 'brake'];
+  flow(A, [[air, 120], ['reach', (ms || 380) * 0.6, EASE.inOut]]); A.squash(0.8); // (V7.2) his own way of jumping clear
   await moveTo(A, A.pos.clone().addScaledVector(d, Math.max(1.4, (dist || 4.6) - A.pos.distanceTo(D.pos) + 1.2)), ms || 380, { arc: 0.55, ease: EASE.inOut });
-  A.to(P.land, 70); dust(A.pos, 5, 0.5);
+  A.to(P[down], 70); A.squash(-1); dust(A.pos, 5, 0.5);
   await wait(90);
   go(A.stance(260));
 }
-async function knock(D, dir, dist, lift, ms, spin) {
+async function knock(D, dir, dist, lift, ms, spin, how) { // how: the kind of blow (strikes.js HURT)
   const m = D.mass || 1;
   dist /= m; lift /= m;
   const from = D.pos.clone(), to = inArena(from.clone().addScaledVector(dir, dist)), y0 = D.hover || 0;
   D.noWalk = true; const held = D.hold; D.hold = true;
-  go(D.to(lift > 0.35 ? P.fly : P.hitBack, 90));
+  flow(D, lift > 0.35 ? [[how === 'up' ? 'hurtUp' : 'flyFold', 80], ['fly', ms * 0.6, EASE.inOut]] : [[hurtPose(D, dir, how), 80], ['stagger', ms * 0.75, EASE.inOut]]);
   await tween(ms, (e, p) => {
     D.pos.x = lerp(from.x, to.x, e); D.pos.z = lerp(from.z, to.z, e);
     D.pos.y = y0 + Math.sin(p * Math.PI) * lift;
@@ -91,22 +97,26 @@ async function knock(D, dir, dist, lift, ms, spin) {
     if (!REDUCE && !D.down && !D.trance) { // one skip off the floor before it settles
       const a = D.pos.clone(), b = inArena(a.clone().addScaledVector(dir, dist * 0.14));
       await tween(140, (e2, p) => { D.pos.x = lerp(a.x, b.x, e2); D.pos.z = lerp(a.z, b.z, e2); D.pos.y = y0 + Math.sin(p * Math.PI) * lift * 0.2; }, EASE.out2);
-      D.pos.y = y0; dust(D.pos, 6, 0.7); go(D.to(P.land, 80)); await wait(50);
-    } else { go(D.to(P.land, 80)); await wait(170); }
+      D.pos.y = y0; dust(D.pos, 6, 0.7); D.squash(-0.8); flow(D, [['land', 70], ['stagger', 160]]); await wait(50);
+    } else { flow(D, [['land', 80], ['stagger', 160]]); await wait(170); }
   } else dust(D.pos, 5, 0.6);
   // (V58) a knock-back often outlives the move that started it, and the move lets go of the body when it ends: keep that
   // letting-go (D.hold already false), or the body stays frozen until its own next action — several events in a team fight
   D.noWalk = false; D.hold = held && D.hold && !D.down ? held : false;
   if (!D.down && !D.trance) go(D.stance(300));
 }
+// (V7.2) part of the way into a hurt pose and back (k: how far), for anything that touches a body without knocking it back
+function flinch(D, dir, how, k) {
+  if (!D.down && !D.trance) flow(D, [[blendPose(D.base, P[hurtPose(D, dir, how)], k || (how === 'gut' ? 0.45 : 0.65)), 45], [D.base, 260, EASE.inOut]]);
+}
 // a light contact before the final blow of a combo
-function tap(A, D, e, color) {
+function tap(A, D, e, color, how) {
   const at = D.chestPos();
   if (e.blocked) { barrier(D, A.chestPos()); snd('block'); return; }
   if (e.evaded) return;
   D.flash(0xffffff, 0.6); D.jit = 0.2; D.expr('hurt', 300);
   const d = dirFrom(A, D);
-  D.hitReact(d, 0.3); streaks(at, color || 0xffffff, 4, 0.55, d); flare(at, color || 0xffffff, 0.7, 150);
+  flinch(D, d, how); D.hitReact(d, 0.3); streaks(at, color || 0xffffff, 4, 0.55, d); flare(at, color || 0xffffff, 0.7, 150);
   sparks(at, color || 0xffffff, 10, 0.6); snd('hit'); hitstop(35); camShake(0.08);
 }
 // 토우지 slips the blow: a blur to the side
@@ -119,6 +129,7 @@ function goalBlock(D) {
 function evade(D, A) {
   const s = sideOf(dirFrom(A, D)).multiplyScalar(Math.random() < 0.5 ? 1.3 : -1.3);
   go(moveTo(D, D.pos.clone().add(s), 150, { ghosts: true, ghostColor: 0xa4efbf }));
+  if (!D.down && !D.trance) flow(D, [[s.x * Math.cos(D.yaw) - s.z * Math.sin(D.yaw) > 0 ? 'dodge' : 'dodgeL', 70], ['brake', 130, EASE.inOut], [D.base, 260, EASE.inOut]]); // under it and away, leaning the way he goes
   snd('whoosh'); tag(D, '회피 · 도둑의 빠른 발', CSSC.toji, 26); num(D.chestPos(), '회피', 'dim');
 }
 // the blow lands: 무하한, 육안, 크리티컬, damage, knock-back, status tags
@@ -132,6 +143,7 @@ function backFx(A, back, s, by) {
 }
 // what the one being hit did about it: 블록슛, 재능, the mirror, a 덩어리 in the way, 제웅's cheekbones (t: puts up a tag)
 function replyFx(A, D, e, at, d, t) {
+  if ((e.swat || e.natural) && !D.down && !D.trance) flow(D, e.swat ? [['swat', 70, EASE.back], ['swat', 160], ['land', 90]] : [['lazyBlock', 80], ['lazyBlock', 220]]);
   if (e.swat) { t('블록슛 · 피해 −' + Math.round(TUNE.swatCut * 100) + '%', CSSC.hochang); emit(ADD, { at: at.clone().addScaledVector(d, -0.5), n: 16, speed: [1, 3], color: [0xffb070, 0xffffff], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 }); }
   if (e.natural) t('대충 막음 · 피해 −' + Math.round(TUNE.talentDefCut * 100) + '%', CSSC.chaeho);
   if (e.back) backFx((e.backSub && shikiBody(e.backSub)) || A, e.back, e.s, e.sub ? null : e.d);
@@ -154,7 +166,8 @@ async function landHit(A, D, e, o) {
     barrier(D, A.chestPos()); snd('block'); camShake(0.15); hitstop(60);
     { const bp = D.chestPos().addScaledVector(d, -0.85), back = d.clone().negate(); streaks(bp, 0xaac1ff, 9, 0.9, back); flare(bp, 0xcfe0ff, 1.5, 220); if (A.hitReact) A.hitReact(back, 0.45); }
     num(at, '무효', 'blk'); tag(D, '방패가 막았다', CSSC.gojo, 26);
-    if (o.melee) go(moveTo(A, A.pos.clone().addScaledVector(d, -0.7), 220));
+    if (o.melee) { go(moveTo(A, A.pos.clone().addScaledVector(d, -0.7), 220)); flow(A, [['recoil', 90], ['brake', 130, EASE.inOut]]); }
+    if (!D.down && !D.trance) flow(D, [['brace', 60], ['brace', 220], [D.base, 280, EASE.inOut]]);
     hud(e); return;
   }
   if (e.evaded) { if (e.goalSave) goalBlock(D); else evade(D, A); hud(e); return; }
@@ -181,7 +194,7 @@ async function landHit(A, D, e, o) {
     hitstop(clamp(45 + power * 32, 45, 150)); camShake(0.12 + power * 0.14); camKick(0.15 + power * 0.1);
     num(at, '−' + dmg, e.crit ? 'crit' : dmg >= 250 ? 'huge' : dmg >= 150 ? 'big' : '');
     const kd = o.kd === undefined ? 0.4 + power * 0.6 : o.kd, lift = o.lift === undefined ? (power > 1.6 ? 0.7 : 0) : o.lift;
-    if (kd > 0) { const k = knock(D, d, kd, lift, 240 + kd * 80, lift > 0.6 ? 0.5 : 0); if (o.waitKnock) await k; else go(k); }
+    if (kd > 0) { const k = knock(D, d, kd, lift, 240 + kd * 80, lift > 0.6 ? 0.5 : 0, o.how); if (o.waitKnock) await k; else go(k); }
     if (dmg >= 180) scorch(D.pos, 0.9 + power * 0.3, o.scorch);
   }
   let dy = 26;
@@ -254,7 +267,7 @@ const SG_MELEE = {
 };
 
 /* ---------- basic strikes: each fighter's own rhythm ---------- */
-// [pose, ms, what happens at the end of the step: 'tap' | 'hit' | sound]
+// [what the beat is, ms, what happens at the end of it: 'tap' | 'hit' | sound]; the body's part in it is strikes.js STRIKE
 const MELEE = {
   strike: { seq: [['swordUp', 110], ['swordDown', 70, 'tap', 'heavy'], ['swordSide', 95], ['swordSweep', 70, 'hit', 'heavy']], color: 0xcfd2da },
   slash: { seq: [['windR', 90], ['lowKick', 65, 'tap'], ['windL', 80], ['lowKickL', 65, 'tap'], ['windR', 80], ['lowKick', 70, 'hit']], color: 0xd8c4ff, low: true },
@@ -270,18 +283,21 @@ const MELEE = {
   stick: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['twoUp', 110], ['twoDown', 75, 'hit']], color: 0xf5b3f0 }, // 홍찬: the selfie stick
   tap: { seq: [['yawn', 180], ['palm', 70, 'hit']], color: 0xa0ecdc, lazy: true },                                  // 채호: a yawn, then a lazy slap
   // (V77) 코윤: only ever the left hand; 브레인 악셀's answer is one fast left
-  jab: { seq: [['jabL', 55, 'tap'], ['stanceN', 60], ['jabL', 55, 'tap'], ['jabL', 70, 'hit']], color: 0xf48fb1 },
+  jab: { seq: [['jabL', 55, 'tap'], ['stanceKy', 60], ['jabL', 55, 'tap'], ['jabL', 70, 'hit']], color: 0xf48fb1 },
   counter: { seq: [['windL', 60], ['jabL', 60, 'hit', 'heavy']], color: 0xff7ab0, fast: true, ghost: 0xff7ab0 },
   // (V77) 재규: the ball kept up on the knee, then kicked at the target (규언 drops it after a couple; 재원 never does)
-  liftG: { seq: [['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['stanceHc', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
-    seq0: [['juggle', 150], ['stanceHc', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
-  liftJ: { seq: [['juggle', 80, 'tap'], ['stanceHc', 70], ['juggle', 80, 'tap'], ['stanceHc', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 }
+  liftG: { seq: [['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
+    seq0: [['juggle', 150], ['stanceJg', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
+  liftJ: { seq: [['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 }
 };
 async function doMelee(A, D, e) {
   await doMeleeNoHop(A, D, e);
   await wait(200);
+  if (MELEE[e.mv] && (MELEE[e.mv].ball || MELEE[e.mv].soccer)) A.setProp(A.s.prop || null); // the ball back in his hands
+  if (A.id === 'gojo') SG_MELEE.gojo.end(A); // (put away after the follow-through, not at the blow)
   camFree(4.5);
   await hopBack(A, D, 4.6, 360);
+  if (e.mv === 'megaphone') megaphone(A, false);
 }
 // the exchange itself, without stepping back (for moves that add something after);
 // o.mv: someone else's basic (최홍림 strikes with 홍림's)
@@ -289,13 +305,16 @@ async function doMeleeNoHop(A, D, e, o) {
   const M = MELEE[(o && o.mv) || e.mv] || MELEE.strike;
   // 한길's own basic gets its own flourishes (SG_MELEE)
   const X = A.id === 'gojo' && e.mv === 'strike' ? SG_MELEE.gojo : null;
+  const S = STRIKE[(o && o.mv) || e.mv] || STRIKE.strike, B = (e.lift === 0 && S.b0) || S.b; // (V7.2) how it looks, beat for beat (strikes.js)
   if (A.id === 'toji') A.setProp(null);
   if (X) X.start(A, D, e);
-  await approach(A, D, e.blocked ? 1.35 : 1.0, M.fast ? 150 : 220, { ghost: M.fast ? M.ghost || 0xa4efbf : undefined });
+  if (e.mv === 'megaphone') megaphone(A, true); // (은우, eunwoo.js)
+  await approach(A, D, (S.gap || 1.0) + (e.blocked ? 0.6 : 0), M.fast ? 150 : 220, { ghost: M.fast ? M.ghost || 0xa4efbf : undefined, wind: S.wind });
   if (e.lift === 0) sayBubble(() => A.headPos(), '앗', 0.36, 700);
+  let bi = 0, hi = 0;
   for (const [pose, ms, what, sound] of e.lift === 0 ? M.seq0 : M.seq) {
-    // V50.1: a wind-up coils in slow-fast-slow, a blow snaps out, the last one carries a little past and settles back
-    A.to(P[pose], ms, what === 'hit' ? EASE.back : what ? EASE.out : EASE.inOut);
+    flow(A, B[bi++]);
+    if (M.soccer && (what === 'hit' || (e.lift === 0 && bi === 1))) liftBall(A, D, e, what === 'hit', ms * 0.85); // (jaegyu.js)
     if (sound) snd(sound); else if (what) snd('whoosh');
     await wait(ms * 0.85);
     if (X && X[what] && !e.blocked && !e.evaded) X[what](A, D, e);
@@ -303,20 +322,20 @@ async function doMeleeNoHop(A, D, e, o) {
     if (M.oily && what && !e.blocked && !e.evaded) emit(DUST, { at: D.chestPos(), n: what === 'hit' ? 10 : 4, speed: [0.5, 2], color: [0xfff1b0, 0xffe27a], size: [0.08, 0.18], life: [0.3, 0.6], grav: 4, kind: 1 }); // 예성: oil drips
     if (M.lips && pose === 'lipstick') { emit(ADD, { at: A.headPos(), n: 10, speed: [0.3, 1], color: [0xff7aa8, 0xffffff], size: [0.04, 0.09], life: [0.3, 0.5], drag: 2 }); num(A.headPos().add(new V3(0, 0.45, 0)), '음파', 'dim'); } // 야동
     if (M.lazy && pose === 'yawn') sayBubble(() => A.headPos(), '하암', 0.36, 500); // 채호
-    if (M.soccer && what === 'tap') { const b = soccerMesh(0.13), at = A.pos.clone().addScaledVector(A.forward(), 0.35); go(throwMesh(b, at.clone().setY(0.55), at.clone().setY(0.55), 140, 0.7, 5).then(() => { b.visible = false; })); snd('tick'); } // 재규
-    if (M.ball && what === 'tap' && !e.blocked) { const b = ballMesh(0.15), at = A.pos.clone().addScaledVector(A.forward(), 0.4); go(throwMesh(b, at.clone().setY(0.9), at.clone().setY(0.15), 90, 0, 6).then(() => { b.visible = false; })); snd('tick'); } // 호창: a bounce
+    if (M.soccer && what === 'tap') { A.setProp(null); const b = A.upBall = soccerMesh(0.13), at = A.pos.clone().addScaledVector(A.forward(), 0.35); go(throwMesh(b, at.clone().setY(0.75), at.clone().setY(0.75), M.soccer === 1 ? 88 : 126, 0.55, 5).then(() => { b.visible = false; })); snd('tick'); } // 재규
+    if (M.ball && what === 'tap' && !e.blocked) { A.setProp(null); const b = ballMesh(0.15); b.visible = !hi; const at = A.pos.clone().addScaledVector(A.forward(), 0.4); go(throwMesh(b, at.clone().setY(0.9), at.clone().setY(0.15), 90, 0, 6).then(() => { b.visible = false; })); snd('tick'); } // 호창: a bounce
     if (what && !e.evaded) { // the arc of the swing, between the two of them
       const dd = dirFrom(A, D), at = M.low ? D.pos.clone().setY(0.42 * (D.B ? D.B.h : 1)) : D.chestPos();
       smear(at.addScaledVector(dd, e.blocked ? -0.85 : -0.38), dd, M.color, what === 'hit' ? 0.62 : 0.4, what === 'hit' ? 240 : 180);
     }
     if (what === 'tap') {
-      tap(A, D, e, M.color);
+      tap(A, D, e, M.color, S.how[hi++]);
     }
     if (what === 'hit') {
-      await landHit(A, D, e, { melee: true, color: M.color });
+      flow(A, S.after); // the follow-through (the hitstop holds the blow itself)
+      await landHit(A, D, e, { melee: true, color: M.color, how: S.how[hi] });
     }
   }
   if (e.lift !== undefined) tag(A, '리프팅 ' + e.lift + '개' + (e.liftAura ? ' · AURA ' + (e.lift ? '+' : '−') + Math.abs(e.liftAura) : ''), e.lift ? '#a8c0ff' : '#9fa8c0', 52); // (V7) 규언
-  if (X && X.end) X.end(A);
   unAmp(A);
 }

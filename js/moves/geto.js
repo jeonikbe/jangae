@@ -21,7 +21,7 @@ async function doCurse(A, D, e) {
   callout('吐', '토해 내기', CSSC.geto, true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D);
-  A.to(P.vomit, 200); A.expr('shout', 700); A.jit = 0.3; snd('heavy');
+  flow(A, [['gulp', 105, EASE.inOut, { q: 0.8 }], ['vomit', 80, null, { lean: 1.6, q: -0.8 }], ['vomit', 260], ['mouthWipe', 220, EASE.inOut]]); A.expr('shout', 700); A.jit = 0.3; snd('heavy');
   await wait(200);
   const from = curseFrom(A);
   goo(from, 14, 0.8);
@@ -34,6 +34,7 @@ async function doCurse(A, D, e) {
 // a blob on the floor jumps at the target on its own
 async function doBite(A, D, e) {
   A.face = D.pos;
+  flow(A, [['pokeW', 60, EASE.inOut], ['poke', 80], ['poke', 200], [A.base, 240, EASE.inOut]]); // (sent)
   const from = CURSES.list.length ? CURSES.list[0].body.position.clone() : curseFrom(A);
   await curseFly(from, gojoBlock(D, A, e), 260, 0.8);
   if (!e.blocked && !e.evaded) gooSplat(D.chestPos(), 0.6);
@@ -48,16 +49,16 @@ async function doUzumaki(A, D, e) {
   callout('逆流', '「역류」', CSSC.geto);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
-  A.to(P.vomit, 200); A.expr('shout', 1600); snd('charge', 0.6);
-  const core = A.pos.clone().add(new V3(0, 2.6, 0)).addScaledVector(d, 0.6);
+  flow(A, [['gulp', 130, EASE.inOut, { q: 1 }], ['vomit', 90, null, { lean: 1.8, q: -1 }], ['gulp', 110, EASE.inOut, { q: 0.8 }], ['vomit', 80, null, { lean: 1.4, q: -0.8 }], ['vomit', 90], ['holdUp', 190, EASE.inOut, { q: 0.8 }]]); A.expr('shout', 1600); snd('charge', 0.6);
   const n = Math.max(3, Math.min(10, e.used || 3));
+  const core = A.pos.clone().add(new V3(0, (A.height || 2) * 1.06 + 0.5 + n * 0.06, 0)).addScaledVector(d, 0.3); // (V7.2) it rests on his hands
   for (let i = 0; i < n; i++) { go(curseFly(curseFrom(A), core, 320 + i * 40, 0.7)); A.jit = 0.3; }
   await wait(560);
   const ball = gooBlob(0.5 + n * 0.06); ball.position.copy(core);
   addFx(ball, 1200, p => { ball.rotation.y += 0.05; const w = 1 + Math.sin(p * 30) * 0.05; ball.scale.setScalar((0.5 + n * 0.06) * w); });
   camShake(0.4);
   await wait(260);
-  A.to(P.headButt, 120); snd('fire');
+  flow(A, [['heave', 80, null, { lean: 2 }], ['heaveF', 170], ['heaveF', 120], ['mouthWipe', 260, EASE.inOut]]); snd('fire');
   const at = gojoBlock(D, A, e);
   await tween(260, p => { ball.position.lerpVectors(core, at, EASE.in2(p)); emit(DUST, { at: ball.position.clone(), n: 3, speed: [0.2, 1], color: GOO, size: [0.2, 0.4], life: [0.4, 0.7], grav: 6, kind: 1 }); });
   ball.visible = false;
@@ -67,7 +68,7 @@ async function doUzumaki(A, D, e) {
   const puddle = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xb9c46a, transparent: true, opacity: 0.8, depthWrite: false }));
   puddle.rotation.x = -Math.PI / 2; puddle.position.set(D.pos.x, 0.02, D.pos.z);
   addFx(puddle, 2000, p => { puddle.scale.setScalar(Math.min(1, p / 0.1) * 1.8); puddle.material.opacity = 0.8 * (p < 0.7 ? 1 : 1 - (p - 0.7) / 0.3); });
-  await landHit(A, D, e, { at, color: 0xd8cf8a, flash: 0xd8cf8a, kd: 2.2, lift: 0.6 });
+  await landHit(A, D, e, { at, color: 0xd8cf8a, flash: 0xd8cf8a, how: 'gut', kd: 2.2, lift: 0.6 });
   letterbox(false);
   await wait(300); camFree(4); go(A.stance(300));
 }

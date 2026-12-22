@@ -14,11 +14,12 @@ async function doCopycat(A, D, e) {
   meleeCam(A, D);
   A.to(D.base || P.stanceC, 220); sayBubble(() => A.headPos(), '이렇게?', 0.4, 700); snd('tick');
   await wait(380);
-  await approach(A, D, 1.0, 180);
-  A.to(P.windR, 80); await wait(80);
-  A.to(P.roundR, 70); snd('whoosh'); await wait(60);
+  const C = STRIKE[BASIC[D.id]] || STRIKE.strike, [w, h] = C.b.slice(-2).map(b => b[b.length - 1][0]); // the last blow of the target's own basic strike, thrown back
+  await approach(A, D, (C.gap || 1.0) + (e.blocked ? 0.6 : 0), 180, { wind: w });
+  flow(A, [[w, 72, EASE.inOut]]); await wait(80);
+  flow(A, [[h, 50, null, { lean: 0.8 }], ...C.after]); snd('whoosh'); await wait(60);
   if (!e.blocked && !e.evaded) talentStars(D.chestPos(), 4);
-  await landHit(A, D, e, { melee: true, color: CHW, kd: 0.8 });
+  await landHit(A, D, e, { melee: true, how: C.how[C.how.length - 1], color: CHW, kd: 0.8 });
   await wait(200); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
 }
@@ -27,16 +28,16 @@ async function doFirst(A, D, e) {
   callout('首席', '공부 안 해도 1등', CSSC.chaeho, true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
-  A.to(P.winC, 180);
+  flow(A, [['cardUp', 160, EASE.inOut], ['cardUp', 210], ['cardW', 130, EASE.inOut]]);
   sayBubble(() => A.headPos(), '나 1등 했대', 0.44, 900); snd('tick');
-  const card = paperMesh(1.2), held = addFx(card, 700, () => { card.position.copy(A.handPos('r')).add(new V3(0, 0.25, 0)); card.lookAt(camera.position); });
+  const card = paperMesh(1.2); card.position.copy(A.handPos('r')); const held = addFx(card, 700, () => { card.position.copy(A.handPos('r')).add(new V3(0, 0.25, 0)); card.lookAt(camera.position); });
   await wait(520); endFx(held); card.visible = false;
-  A.to(P.tossR, 90); snd('whoosh');
+  flow(A, [['card', 60, null, { tw: -2 }], ['card', 160], ['pockets', 260, EASE.inOut]]); snd('whoosh');
   const p = paperMesh(1.3), to = e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : D.headPos();
   await throwMesh(p, A.handPos('r'), to, 240, 0.3, 12);
   p.visible = false;
   if (!e.blocked && !e.evaded) { shock(to, CH, 1, 280); num(to.clone().add(new V3(0, 0.5, 0)), '1등', 'big'); }
-  await landHit(A, D, e, { at: to, color: CHW, kd: 0.7 });
+  await landHit(A, D, e, { at: to, how: 'up', color: CHW, kd: 0.7 });
   if (e.burn) sayBubble(() => D.headPos(), '…밤새 공부했는데', 0.38, 1100);
   await wait(240); camFree(4.5);
   go(A.stance(260));
@@ -47,16 +48,18 @@ async function doProdigy(A, D, e) {
   callout('天才', '재능 폭발', CSSC.chaeho);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 3.5);
-  A.to(P.yawn, 220); sayBubble(() => A.headPos(), '하암', 0.4, 600); sgAura(A, [CH, CHG, 0xffffff], 90); snd('charge', 0.9);
+  flow(A, [['yawn', 170, EASE.inOut, { q: 0.8 }], ['yawn', 130], ['pockets', 140, EASE.inOut], ['rhW', 80, EASE.inOut, { q: -1 }]]); sayBubble(() => A.headPos(), '하암', 0.4, 600); sgAura(A, [CH, CHG, 0xffffff], 90); snd('charge', 0.9);
   talentStars(A.headPos(), 8, 1.4);
   await wait(500);
-  await blink(A, D.pos.clone().addScaledVector(dirFrom(A, D), -1.0), 90);
-  A.to(P.roundR, 70); snd('whoosh');
+  flow(A, [['rhW', 41], ['rh', 48]]); // (the leg comes round as he arrives)
+  A.noWalk = true;
+  await blink(A, D.pos.clone().addScaledVector(dirFrom(A, D), e.blocked ? -1.95 : -1.35), 90); A.noWalk = false;
+  flow(A, [['rh', 1], ['rh', 130], ['rhF', 130], ['pockets', 200, EASE.inOut]]); snd('whoosh');
   const at = gojoBlock(D, A, e);
   impact({ at, blur: 0.65, chroma: 0.035, ms: 460 }); shock(at, CH, 2.2, 420); ring(at, CHG, 0.2, 2.6, 420, dirFrom(D, A));
   if (!e.blocked && !e.evaded) talentStars(at, 10, 1.6);
   screenFlash('w'); snd('boom');
-  await landHit(A, D, e, { at, color: CHW, flash: 0xffffff, kd: 1.6, lift: 0.5 });
+  await landHit(A, D, e, { at, color: CHW, flash: 0xffffff, how: 'r', kd: 1.6, lift: 0.5 });
   await wait(300); camFree(4);
   await hopBack(A, D, 4.6, 360);
 }

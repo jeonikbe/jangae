@@ -285,14 +285,9 @@ function shards(center, color, n) {
 // after-images while dashing
 function ghost(f, color, life) {
   if (!f.body || LITE) return; // (a whole copy of the body each time: not in 최적화 모드)
-  const c = f.body.clone(true);
   const mat = new THREE.MeshBasicMaterial({ color: color || FXC(f.id), transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false });
-  const drop = [];
-  c.traverse(x => { if ((x.isMesh && x.material && x.material.userData.outline) || x.isSprite || (x.isMesh && x.material && x.material.transparent)) drop.push(x); else if (x.isMesh) x.material = mat; });
-  for (const x of drop) if (x.parent) x.parent.remove(x);
-  f.body.updateMatrixWorld(true);
-  c.matrixAutoUpdate = false; c.matrix.copy(f.body.matrixWorld);
-  addFx(c, life || 200, p => { mat.opacity = 0.26 * (1 - p); }, () => mat.dispose(), true); // shares the body's geometry: never dispose it
+  const c = f.ghostBody && f.ghostBody(mat); if (!c) return;
+  addFx(c, life || 200, p => { mat.opacity = 0.26 * (1 - p); }, () => { mat.dispose(); c.userData.skel.dispose(); }, true); // shares the body's geometry: never dispose it
 }
 
 /* ---------- the fine grain of a blow (V47): flares, streaks, swing arcs, dash trails, falling paper ---------- */

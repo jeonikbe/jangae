@@ -14,13 +14,14 @@ class Fighter {
     const B = this.s.build || {}; this.B = { h: B.h || 1, sh: B.sh || 1, arm: B.arm || 1, leg: B.leg || 1 };
     this.baseH = this.B.h; this.sizeTo = 1;
     this.body.scale.setScalar(this.B.h);
-    this.j = {}; this.mats = []; this.marks = []; this.hand = {}; this.props = {}; this.prop = null; this.skirt = null; this.links = null; this.tails = null;
+    this.j = {}; this.mats = []; this.marks = []; this.hand = {}; this.props = {}; this.prop = null; this.skirt = null; this.links = null; this.tails = null; this.dyn = null; this.skinList = null; this.half = null; this.fin = null; this.skins = null;
     this.outM = outlineMat(); OUTM = this.outM;
     if (this.kind === 'spirit') this.buildSpirit(); else this.build();
-    // merge the static pieces of each moving part
-    const units = Object.values(this.j).concat(this.skirt ? [this.skirt] : [], this.tails || []);
-    const stops = new Set(units); this.units = units; this.liteOn = false;
-    for (const u of units) bakeUnit(u, stops);
+    this.liteOn = false;
+    if (this.kind === 'spirit') { // merge the static pieces of each moving part
+      const units = Object.values(this.j), stops = new Set(units); this.units = units;
+      for (const u of units) bakeUnit(u, stops);
+    } else { this.rigBones(); this.rigBake(); } // (V7.2) one skin over all of them (rig.js)
     OUTM = OUT;
     this.height = (this.kind === 'spirit' ? 2.15 : 2.02) * this.B.h;
     this.mass = this.kind === 'human' ? 1 : 3;
@@ -33,7 +34,9 @@ class Fighter {
     // tw the twist of the trunk when a blow comes in from the side (V50.1)
     this.spr = { lx: 0, lxv: 0, lz: 0, lzv: 0, sq: 0, sqv: 0, wh: 0, whv: 0, tw: 0, twv: 0 }; this.prevY = 0;
     // V50.1 (motion.js): the head and hands trailing on springs, a little thing of their own now and then, the winners' celebration
-    this.fol = null; this.folSnap = true; this.fid = null; this.fidT = rnd(2, 6); this.cheer = null; this.turnW = 0; this.plantOff = 0; this.plantKO = false; this.plantKeep = 0;
+    this.fol = null; this.folSnap = true; this.fid = null; this.fidT = rnd(2, 6); this.cheer = null; this.plantOff = 0; this.plantKO = false; this.plantKeep = 0;
+    // (V7.2) where each foot stands, the stride (rig.js), the last blow taken, how much the eyes are on the enemy
+    this.foot = { l: { t: -1 }, r: { t: -1 } }; this.gait = { run: 0, duty: 0.6, span: 0.4, dx: 0, dz: 1 }; this.hit = null; this.lookW = 0; this.lookX = 0; this.lookY = 0;
     this.seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 628 / 100; // everyone breathes on their own beat
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: TEX.shadow, transparent: true, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2; this.shadow.scale.setScalar(this.B.h); scene.add(this.shadow);
@@ -44,13 +47,6 @@ class Fighter {
     if (this.s.prop) this.setProp(this.s.prop);
   }
   mat(c, extra) { const m = toonRim(c, extra); this.mats.push(m); return m; } // (V5.3) with the rim light
-  // (V7.1) 최적화 모드 draws the merged meshes (kit.js liteUnits), the rest of the game the ones they were made of
-  setLiteBody(on) {
-    this.liteOn = on;
-    if (on && !this.liteParts) this.liteParts = liteUnits(this);
-    for (const p of this.liteParts || []) { p.mesh.visible = on; for (const c of p.from) c.visible = !on; }
-    const a = this.alpha; if (a < 0.999) { this.alpha = -1; this.setAlpha(a); } // caught half faded: the new material too
-  }
   G(name, parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); this.j[name] = g; return g; }
   get pos() { return this.root.position; }
   chestPos(out) { return this.j.chest.getWorldPosition(out || new V3()).add(new V3(0, 0.16 * this.B.h, 0)); }
@@ -63,11 +59,12 @@ class Fighter {
   }
   forward() { return new V3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   setProp(name) {
-    for (const [k, g] of Object.entries(this.props)) if (k !== 'doll') g.visible = k === name;
+    const p = this.props[name];
+    if (p && p.userData.make) { const o = OUTM; OUTM = this.outM; p.userData.make(); OUTM = o; p.userData.make = null; if (this.alpha < 0.999) { const a = this.alpha; this.alpha = -1; this.setAlpha(a); } } // (its new materials are as faded as he is)
+    for (const [k, g] of Object.entries(this.props)) g.visible = k === name;
     this.prop = this.props[name] ? name : null;
     this.links = this.prop === 'staff' ? this.props.staff.userData.links : null;
   }
-  showDoll(on) { if (this.props.doll) this.props.doll.visible = !!on; }
   // 홍림's 우유 원샷: he grows into a giant (instant: no growing, e.g. a skip or a new fight)
   setGiant(on, instant) {
     on = !!on;
@@ -80,8 +77,29 @@ class Fighter {
     if (this.anim) this.anim.res();
     if (this.fid) this.fid.cut = true; // a real move ends a little thing of their own
     if ((ms || 200) < 40) this.folSnap = true; // a jump straight into a pose: nothing trails behind it
-    const full = fullPose(pose);
-    return new Promise(res => { this.anim = { from: fullPose(this.pose), to: full, t: 0, d: Math.max(0.001, (ms || 200) / 1000), ease: ease || EASE.out, res }; });
+    let via = null, d = Math.max(0.001, (ms || 200) / 1000); const due = d; // (due: whoever waits for the pose waits no longer than asked)
+    if (!REDUCE && this.half && d > 0.04) { // (V7.2) a blow is taken by how it came; from the floor he gets up over one knee
+      const was = this.anim ? null : this.at;
+      if (pose === P.hitBack || pose === P.fly || (pose === P.land && was === 'fly')) pose = this.taken(pose);
+      if (pose === this.base && this.at === 'down') { via = P.rise; d = Math.max(d, 0.56); } else if (pose === this.base && this.at === 'hit') d = Math.max(d, 0.4);
+      this.at = pose === P.landHard ? 'down' : FLY.has(pose) ? 'fly' : HIT.has(pose) ? 'hit' : null;
+    }
+    if (pose && pose.free && this.prop) { this.propOff = this.prop; this.setProp(null); } else if (this.propOff && pose === this.base) { if (!this.prop) this.setProp(this.propOff); this.propOff = null; } // both hands empty for this one
+    const full = fullPose(pose), e = ease || EASE.out;
+    return new Promise(res => {
+      this.anim = { from: fullPose(this.pose), to: full, t: 0, d, ease: e, res, due, home: pose === this.base };
+      if (via) { this.anim.to = fullPose(via); this.anim.d = d * 0.45; this.anim.ease = EASE.inOut; this.anim.next = { to: full, d: d * 0.55, ease: EASE.inOut }; }
+    });
+  }
+  // which way the body goes with a blow (hitReact kept where it came from): thrown forward from behind, spun from the side,
+  // and from the front the head snaps back or the belly folds, not the same one twice running
+  taken(pose) {
+    const h = this.hit || { x: 0, z: -1, p: 1, n: 0 };
+    if (pose === P.land) return P.landHard;
+    if (pose === P.fly) return h.z > 0.4 ? P.flyF : h.x > 0.45 ? P.flyL : h.x < -0.45 ? P.flyR : P.fly;
+    if (h.z > 0.45) return P.hitArch;
+    if (Math.abs(h.x) > 0.6) return h.x > 0 ? P.hitSpinL : P.hitSpin;
+    const L = h.p < 0.8 ? [P.hitHead, P.hitHeadL] : [P.hitGut, P.hitHead, P.hitBack, P.hitHeadL]; return L[(h.n = (h.n || 0) + 1) % L.length];
   }
   stance(ms) { return this.to(this.base, ms || 260, EASE.inOut); }
   expr(name, ms) {
@@ -96,7 +114,7 @@ class Fighter {
     if (Math.abs(a - this.alpha) < 0.001) return;
     this.alpha = a;
     const fade = a < 0.999;
-    for (const m of this.mats.concat([this.outM])) {
+    for (const m of this.mats.concat(this.skinInk ? [this.outM, this.skinInk] : [this.outM])) {
       if (m.userData.baseT === undefined) { m.userData.baseT = m.transparent; m.userData.baseO = m.opacity; }
       const t = fade || m.userData.baseT;
       if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; }
@@ -112,13 +130,14 @@ class Fighter {
     for (const k in this.spr) this.spr[k] = 0;
     this.sway.rotation.set(0, 0, 0); this.sway.scale.set(1, 1, 1); this.prevY = 0;
     this.st = null; this.wearyK = 0; if (this.dizzy) this.dizzy.visible = false;
-    this.folSnap = true; this.fid = null; this.fidT = rnd(2, 6); this.cheer = null; this.turnW = 0; this.prevYaw = undefined; this.plantKO = false; this.plantKeep = 0; this.koDue = false;
+    if (this.dyn) for (const d of this.dyn) d.snap = true;
+    this.folSnap = true; this.fid = null; this.fidT = rnd(2, 6); this.cheer = null; this.at = null; this.propOff = null; this.foot.l.set = this.foot.r.set = false; this.lookW = this.lookX = this.lookY = 0; this.plantKO = false; this.plantKeep = 0; this.koDue = false;
     this.pose = fullPose(this.base); this.anim = null; this.down = false; this.hold = false; this.dazed = false; this.lockYaw = null;
     this.flashV = 0; this.jit = 0; this.aura = null; this.glowEyes = 0; this.prev.copy(this.root.position); this.moveW = 0; this.noWalk = false;
     if (this.faceMat) this.faceMat.map = this.faceTex.normal;
     if (this.photoMat) this.photoMat.color.set(0xffffff);
     if (this.panda && this.form !== 'panda') this.setForm('panda');
-    this.exprT = 0; this.showDoll(false);
+    this.exprT = 0;
     if (this.s.prop) this.setProp(this.s.prop); else this.setProp(null);
     for (const m of this.mats) m.emissive.setRGB(0, 0, 0);
     this.root.visible = true; this.shadow.visible = true; this.ring.visible = true;
@@ -132,6 +151,9 @@ class Fighter {
     const S = this.spr;
     S.lxv += l.z * k * 2.1; S.lzv -= l.x * k * 2.1; S.whv += l.z * k * 4.6; S.sqv -= k * 0.75;
     S.twv += l.x * k * 3.2; // from the side, the trunk turns with it
+    const h = this.hit || (this.hit = { n: Math.floor(rnd(0, 4)) }); h.x = l.x; h.z = l.z; h.p = k; // for the pose that follows (taken)
+    if (Math.abs(l.x) < 0.3) { h.s = -(h.s || 1); S.twv += h.s * k * 1.5; S.lzv += h.s * k * 0.7; } // straight on: a little to one side, then to the other
+    this.lookW = Math.min(this.lookW, 0.25); // his eyes come back to the enemy a moment later
     if (this.fid) this.fid.cut = true;
   }
   // a push on the squash spring (−: flatter, +: taller), for jumps and wind-ups
@@ -165,7 +187,7 @@ class Fighter {
   fidget(dt) {
     const list = FIDGET[this.id], st = this.st;
     const free = !!list && !REDUCE && !!st && !st.stun && !st.burn && !st.rest && !st.weary && FIDGET_OK && !this.hold && !this.down && !this.anim
-      && !this.dazed && !this.trance && this.moveW < 0.05 && this.turnW < 0.05 && this.alpha > 0.99 && this.root.position.y < this.hover + 0.02;
+      && !this.dazed && !this.trance && this.moveW < 0.05 && this.foot.l.t < 0 && this.foot.r.t < 0 && this.alpha > 0.99 && this.root.position.y < this.hover + 0.02;
     let f = this.fid;
     if (!f) {
       if (!free || dt <= 0) return null;
@@ -188,45 +210,46 @@ class Fighter {
     if (this.liteOn !== LITE) this.setLiteBody(LITE);
     if (this.anim) {
       const a = this.anim; a.t += dt;
+      if (a.t >= a.due) { a.due = Infinity; a.res(); }
       const p = Math.min(1, a.t / a.d), chain = !REDUCE && a.d > 0.03;
       for (const j of JOINTS) {
         // V50.1: down the body in order (motion.js LEAD): the hips lead, the hands come in last
-        const L = chain ? LEAD[j] || 0 : 0;
+        const L = chain ? (a.home && LOOK_J.has(j) ? 0.4 : LEAD[j] || 0) : 0; // (V7.2) back to the stance: the eyes find the enemy first
         const e = a.ease(L > 0 ? Math.min(1, p / (1 - L)) : L < 0 ? Math.max(0, (p + L) / (1 + L)) : p);
         const f0 = a.from[j], t0 = a.to[j], o = this.pose[j];
         o[0] = f0[0] + (t0[0] - f0[0]) * e; o[1] = f0[1] + (t0[1] - f0[1]) * e; o[2] = f0[2] + (t0[2] - f0[2]) * e;
       }
-      if (p >= 1) { this.anim = null; a.res(); }
+      if (p >= 1) {
+        if (a.next) this.anim = { from: fullPose(this.pose), to: a.next.to, t: a.t - a.d, d: a.next.d, ease: a.next.ease, res: a.res, due: a.due - a.d, home: a.home };
+        else { this.anim = null; a.res(); }
+      }
     }
     if (dt > 0) {
       this.vel.subVectors(this.root.position, this.prev).divideScalar(dt); this.vel.y = 0;
       this.prev.copy(this.root.position);
     }
     const spd = this.vel.length() / this.B.h;
-    const fwd = this.forward();
     this.springs(dt);
-    const along = spd > 0.01 ? this.vel.dot(fwd) / (spd * this.B.h) : 0;
     const legs = this.kind !== 'spirit';
-    const wantW = !legs || this.down || this.noWalk || this.root.position.y > this.hover + 0.05 ? 0 : clamp(spd / 2.4, 0, 1);
-    this.moveW = lerp(this.moveW, wantW, 1 - Math.exp(-dt * 12));
-    this.phase += dt * clamp(spd * 2.6, 0, 22) * (along < -0.3 ? -1 : 1);
+    const wantW = !legs || this.down || this.noWalk || this.root.position.y > this.hover + 0.05 ? 0 : clamp((spd - 0.3) / 0.6, 0, 1);
+    if (dt > 0) this.moveW = lerp(this.moveW, wantW, 1 - Math.exp(-dt * (wantW < this.moveW ? 20 : 14)));
+    const GT = gaitOf(this.id), R = this.gait;
+    if (dt > 0 && legs && wantW > 0) { // (V7.2) the stride: which way over the floor, and how quick the feet are for it (rig.js gaitFoot)
+      const c = Math.cos(this.yaw), n = Math.sin(this.yaw), v = this.vel, k = 1 / Math.max(1e-6, spd * this.B.h), tx = (v.x * c - v.z * n) * k, tz = (v.x * n + v.z * c) * k, q = this.moveW < 0.06 ? 1 : 1 - Math.exp(-dt * 14);
+      R.dx = lerp(R.dx, tx, q); R.dz = lerp(R.dz, tz, q); const m = Math.hypot(R.dx, R.dz) || 1; if (m > 1) { R.dx /= m; R.dz /= m; }
+      if (this.moveW < 0.12 && !this.going) { this.going = true; const L = this.foot.l, r = this.foot.r; this.phase = (L.x - r.x) * v.x + (L.z - r.z) * v.z >= 0 ? Math.PI / 2 : -Math.PI / 2; } // the foot left behind goes first
+      const was = Math.sin(this.phase - Math.PI / 2); this.phase = (this.phase + dt * TAU * this.gaitPace(spd, GT)) % TAU;
+      if (GT.thud && !REDUCE && this.moveW > 0.4 && was * Math.sin(this.phase - Math.PI / 2) < 0) this.spr.sqv -= GT.thud; // a heavy one comes down on each foot
+    } else if (this.moveW < 0.05) this.going = false;
+    let turn = 0; // how far round the enemy still is
     if (this.face && !this.down) {
       const dx = this.face.x - this.root.position.x, dz = this.face.z - this.root.position.z;
       const want = this.lockYaw !== null ? this.lockYaw : Math.atan2(dx, dz);
       let d = want - this.yaw; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU;
-      this.yaw += d * (1 - Math.exp(-dt * 10));
+      this.yaw += d * (1 - Math.exp(-dt * 10)); turn = d;
     }
     this.root.rotation.y = this.yaw;
-    { // V50.1: turning on the spot, the feet step round instead of sliding
-      let dy = this.prevYaw === undefined ? 0 : this.yaw - this.prevYaw; while (dy > Math.PI) dy -= TAU; while (dy < -Math.PI) dy += TAU;
-      this.prevYaw = this.yaw;
-      const yr = dt > 1e-4 && Math.abs(dy) < 0.6 ? Math.abs(dy) / dt : 0;
-      const want = legs && !REDUCE && !this.down && !this.noWalk && this.root.position.y < this.hover + 0.05 ? clamp((yr - 1.5) / 3, 0, 1) * clamp(1 - this.moveW * 2, 0, 1) * 0.6 : 0;
-      this.turnW = lerp(this.turnW, want, 1 - Math.exp(-dt * 12));
-      if (this.turnW > 0.01) this.phase += dt * clamp(yr * 2.4, 0, 16);
-    }
-    const w = this.moveW, tW = this.turnW, ph = this.phase, sw = Math.sin(ph), cw = Math.cos(ph);
-    const big = spd > 6 ? 1 : spd / 6, amp = w >= tW ? 0.6 + big * 0.5 : 0.42, lean = 0.12 + big * 0.42, cal = 1 - big * 0.5;
+    const w = this.moveW, ph = this.phase, sw = Math.sin(ph), cw = Math.cos(ph), run = R.run, fw = R.dz; // sw 1: the left foot landing in front, −1: the right
     const life = this.down || REDUCE ? 0 : (1 - w) * (this.anim ? 0.45 : 1);
     // a little thing of their own, and the winners' celebration (motion.js)
     const fg = this.fidget(dt), gp = fg ? fg.g.pose : null, gw = fg ? fg.w : 0;
@@ -241,53 +264,62 @@ class Fighter {
     const wk = this.wearyK;
     this.brT = (this.brT === undefined ? this.seed : this.brT) + dt * (2.1 + 1.7 * wk);
     const br = Math.sin(this.brT) * (1 + 1.4 * wk), drift = Math.sin(rt * 0.63 + this.seed * 1.7), wh = this.down ? 0 : clamp(this.spr.wh, -0.55, 0.55);
-    if (this.onStep) { // heavy feet: something happens each time a foot comes down
-      const sg = sw >= 0 ? 1 : -1;
-      if (this.stepSg && sg !== this.stepSg && w > 0.35 && this.root.position.y < 0.05 && !this.down) this.onStep(this.marks[sg > 0 ? 0 : 2]);
-      this.stepSg = sg;
+    // (V7.2) the weight moving over the feet (motion.js IDLE; they stay where they are: rig.js stand)
+    const ID = idleOf(this.id), idT = this.brT / 2.1 * ID.rate, ids = Math.sin(idT), idc = Math.cos(idT * 2), idK = life * (1 - 0.5 * wk);
+    const swayV = this.swayV || (this.swayV = [0, 0, 0]);
+    swayV[0] = ID.sway * ids * idK; swayV[1] = -ID.bob * (ID.hop ? 0.5 + 0.5 * idc : 0.5 - 0.5 * idc) * idK; swayV[2] = ID.hop ? ID.sway * 0.5 * Math.sin(idT * 2 + 0.8) * idK : 0;
+    const rideA = ID.arms * (ID.hop ? -idc : ids), rideT = ID.turn * ids, hipR = ID.hip * ids, deep = ID.breath;
+    // his eyes: on the enemy whatever the trunk is doing (the walk's lean, a turn), up at a big one, down at a small one
+    const seen = !!this.face && !this.down && !this.dazed && !this.trance && !ch && !(gp && gp.head && gw > 0.05);
+    if (dt > 0) {
+      this.lookW = lerp(this.lookW, seen ? 1 : 0, 1 - Math.exp(-dt * (seen ? 5 : 10)));
+      let up = 0; if (seen && (!this.anim || this.anim.home)) { const h = heightAt(this.face), far = Math.max(0.8, Math.hypot(this.face.x - this.root.position.x, this.face.z - this.root.position.z)); up = clamp(Math.atan2(this.height * 0.93 - h * 0.88, far), -0.5, 0.55); }
+      this.lookX = lerp(this.lookX, up, 1 - Math.exp(-dt * 6)); this.lookY = lerp(this.lookY, seen ? clamp(turn, -0.7, 0.7) : 0, 1 - Math.exp(-dt * 10));
     }
+    let bx = this.down ? 0 : this.spr.lx, by = 0; // how far the trunk has bent and turned away from its pose
     for (const j of JOINTS) {
       const v = this.pose[j], g = this.j[j];
       if (!g) continue;
       let x = v[0], y = v[1], z = v[2];
       if (gw > 0.001) { const q = gp[j]; if (q) { x = lerp(x, q[0], gw); y = lerp(y, q[1], gw); z = lerp(z, q[2], gw); } }
       if (osc && osc[j]) { const o = osc[j]; x += o[0] * gw; y += o[1] * gw; z += o[2] * gw; }
-      const wj = tW > w && LEG_J.has(j) ? tW : w; // turning on the spot moves the legs only
-      if (wj > 0.001) {
-        // V50.1 walk: the pelvis swings with the stride and the shoulders against it, the head stays level and looks ahead,
-        // heels strike and toes push off, the elbows pump
-        let rx = x, ry = y * (1 - wj), rz = z;
+      if (w > 0.001 && !LEG_J.has(j)) {
+        // the walk: the pelvis swings with the stride and the shoulders against it, the arms with the shoulders; a run leans in and pumps
+        // the elbows. guard: how much of the stance's own arms stays up while they walk
+        let rx = x, ry = y, rz = z; const g = GT.guard * (1 - run), a = GT.arm;
         switch (j) {
-          case 'hips': ry = -0.13 * sw * cal; rz = 0.04 * cw * cal; break;
-          case 'spine': rx = lean + Math.abs(cw) * 0.03; ry = 0; break;
-          case 'chest': ry = 0.24 * sw * cal; break;
-          case 'head': rx = x - lean * 0.55; ry = -0.11 * sw * cal; break;
-          case 'lHip': rx = -0.75 * sw * amp; rz = 0.03; break;
-          case 'rHip': rx = 0.75 * sw * amp; rz = -0.03; break;
-          case 'lKn': rx = 0.25 + Math.max(0, cw) * 1.1 * amp; break;
-          case 'rKn': rx = 0.25 + Math.max(0, -cw) * 1.1 * amp; break;
-          case 'lAn': rx = -(sw > 0 ? 0.22 : 0.42) * sw * amp; break;
-          case 'rAn': rx = (sw < 0 ? 0.22 : 0.42) * sw * amp; break;
-          case 'lSh': rx = big > 0.8 ? 1.0 : 0.6 * sw; rz = 0.16; break;
-          case 'rSh': rx = this.prop && big <= 0.8 ? v[0] : big > 0.8 ? 1.0 : -0.6 * sw; rz = -0.16; break;
-          case 'lEl': rx = big > 0.8 ? -0.4 : -0.55 - 0.4 * Math.max(0, -sw); break;
-          case 'rEl': rx = this.prop && big <= 0.8 ? v[0] : big > 0.8 ? -0.4 : -0.55 - 0.4 * Math.max(0, sw); break;
+          case 'hips': rx = 0; ry = -0.15 * sw * fw * GT.sway * (1 - run * 0.4) + R.dx * 0.3; rz = 0.045 * cw * GT.sway + GT.roll * cw; break;
+          case 'spine': rx = (lerp(0.05 * GT.lean, 0.17 + 0.02 * GT.lean, run) + 0.02 * Math.abs(cw)) * fw; ry = -R.dx * 0.15; rz = -GT.roll * 0.7 * cw - 0.03 * cw * GT.sway; break;
+          case 'chest': rx = lerp(x * 0.6, 0.12, run) + GT.slump; ry = lerp(0.2, 0.34, run) * sw * fw * a + 0.07 * sw * fw - R.dx * 0.15; rz = -GT.roll * 0.2 * cw; break;
+          case 'neck': ry = 0; break;
+          case 'head': rx = x + GT.nod * (0.5 - 0.5 * Math.cos(2 * ph)) - 0.8 * bx * (1 - this.lookW); ry = y - 0.8 * by * (1 - this.lookW); rz = z + GT.roll * 0.3 * cw; break;
+          case 'lSh': rx = lerp(0.45 * sw * a * fw + 0.02, 0.8 * sw - 0.2, run); ry = lerp(0, -0.25, run); rz = GT.out; break;
+          case 'rSh': rx = lerp(-0.45 * sw * a * fw + 0.02, -0.8 * sw - 0.2, run); ry = lerp(0, 0.25, run); rz = -GT.out; break;
+          case 'lEl': rx = lerp(-0.25 - 0.32 * Math.max(0, -sw) * a, -1.5 + 0.3 * sw, run); break;
+          case 'rEl': rx = lerp(-0.25 - 0.32 * Math.max(0, sw) * a, -1.5 - 0.3 * sw, run); break;
+          case 'lHa': case 'rHa': rx = lerp(-0.12, 0, run); ry = 0; rz = 0; break;
           default: break;
         }
-        x = lerp(x, rx, wj); y = lerp(y, ry, wj); z = lerp(z, rz, wj);
+        const arm = j[1] === 'S' || j[1] === 'E' || j[1] === 'H', keep = arm ? (j[0] === 'r' && this.prop ? Math.max(g, 0.85 * (1 - run * (this.prop === 'ball' || this.prop === 'soccer' ? 0.1 : 0.7))) : g) : 0; // (a ball is carried clear of the body)
+        if (keep > 0) { const sg = j[0] === 'l' ? sw : -sw, ax = j[1] === 'S' ? 0.14 * sg * a * fw : 0; rx = lerp(rx, x + ax, keep); ry = lerp(ry, y, keep); rz = lerp(rz, z, keep); }
+        x = lerp(x, rx, w); y = lerp(y, ry, w); z = lerp(z, rz, w);
       }
       // alive while standing: the chest rises with the breath, the head stays level against it, the weight drifts from foot to foot
       if (life > 0.001) {
-        if (j === 'chest') x += br * 0.032 * life;
+        if (j === 'chest') x += br * 0.032 * deep * life;
         else if (j === 'head') { x += (0.09 * wk - br * 0.02) * life; y += drift * 0.03 * life; }
         else if (j === 'neck') x -= br * 0.008 * life;
-        else if (j === 'hips') y += drift * 0.035 * life;
-        else if (j === 'spine') { y -= drift * 0.03 * life; x += 0.11 * wk * life; }
-        else if (j === 'lSh') z += br * 0.018 * life;
-        else if (j === 'rSh') z -= br * 0.018 * life;
+        else if (j === 'hips') { y += drift * 0.035 * life; z += hipR * life; }
+        else if (j === 'spine') { y -= drift * 0.03 * life; x += 0.11 * wk * life; z -= hipR * 1.15 * life; }
+        else if (j === 'lHip' || j === 'rHip') z -= hipR * life; // the legs stay upright under a rocking pelvis
+        else if (j === 'lSh') z += br * 0.018 * deep * life;
+        else if (j === 'rSh') z -= br * 0.018 * deep * life;
       }
+      if (rideA !== 0 && life > 0.001) { if (j === 'lSh' || j === 'rSh') x += rideA * life; else if (j === 'chest') y += rideT * life; else if (j === 'head') y -= rideT * 0.7 * life; }
       if (wh !== 0) { if (j === 'chest') x += wh * 0.5; else if (j === 'head') x += wh; else if (j === 'neck') x += wh * 0.35; }
       if (tw !== 0) { if (j === 'chest') y += tw * 0.5; else if (j === 'spine') y += tw * 0.3; else if (j === 'head') y += tw * 0.3; }
+      if (LOOK_T.has(j)) { bx += x - v[0]; by += y - v[1]; }
+      else if (j === 'head' && this.lookW > 0.01) { x += clamp(this.lookX - bx, -0.6, 0.6) * this.lookW; y += clamp(this.lookY - by, -0.8, 0.8) * this.lookW; }
       if (ch && ch[j]) { const o = ch[j]; x += o[0]; y += o[1]; z += o[2]; }
       if (fol) { // the head and hands trail a little behind fast moves and carry through past their end (motion.js FOLLOW)
         const F2 = FOLLOW[j];
@@ -307,6 +339,7 @@ class Fighter {
           const mx = F2[2]; x += (s[0] - x) * mx; y += (s[1] - y) * mx; z += (s[2] - z) * mx;
         }
       }
+      if (j === 'lEl' || j === 'rEl') x = clamp(x, -2.7, 0); else if (j === 'lKn' || j === 'rKn') x = clamp(x, 0, 2.6); // no joint bends the wrong way, whatever a springy ease does
       if (this.dazed && (j === 'head' || j === 'chest')) { x += Math.sin(rt * 37) * 0.04; z += Math.sin(rt * 29) * 0.05; }
       g.rotation.set(x, y, z);
     }
@@ -317,21 +350,28 @@ class Fighter {
       else { const q = clamp(S.sq, -0.22, 0.2); sw2.rotation.x = clamp(S.lx, -0.5, 0.5); sw2.rotation.z = clamp(S.lz, -0.4, 0.4); sw2.scale.set(1 - q * 0.55, 1 + q, 1 - q * 0.55); }
     }
     const H = this.j.hips;
-    H.position.y = 0.97 + (w > 0.001 ? Math.abs(Math.sin(ph)) * 0.05 * w : 0);
+    H.position.set(0, 0.97, 0);
+    if (this.half) { // (V7.2) an arm going up takes its shoulder with it; the toes bend as a foot leaves the floor
+      for (const s of ['l', 'r']) {
+        const sh = this.j[s + 'Sh'], q = sh.userData.p0 || (sh.userData.p0 = sh.position.clone()), r = sh.rotation, sx = s === 'l' ? 1 : -1, up = clamp(1 - Math.cos(r.x) * Math.cos(r.z), 0, 2) / 2;
+        sh.position.set(q.x - sx * up * 0.028, q.y + up * 0.05, q.z + clamp(-Math.sin(r.x), -1, 1) * 0.02 * (r.x > -2 ? 1 : 0.5));
+      }
+      this.poseHands(gp, gw, w * run);
+    }
     if (!legs) {
       H.position.y = 0.97 + Math.sin(rt * 1.6) * 0.04;
     } else if (!this.down || this.plantKO) {
       // the lowest point of the feet (or a knee) is kept on the floor; V50.1: it lets go gradually as the body leaves the floor
       // (and takes hold gradually on the way down) instead of all at once
       const air = this.root.position.y - this.hover, pk = REDUCE ? (air < 0.02 ? 1 : 0) : clamp(1 - air / 0.14, 0, 1);
-      if (pk > 0) {
+      if (this.down) { // the knees giving way: the feet stay on the floor, no more
         this.root.updateMatrixWorld(true);
-        let min = Infinity;
-        for (const m of this.marks) { tmpV.setFromMatrixPosition(m.matrixWorld); if (tmpV.y < min) min = tmpV.y; }
-        this.plantOff = (this.root.position.y - min) / this.B.h * pk;
-        H.position.y += this.plantOff;
-      } else this.plantOff = 0;
+        let min = Infinity; for (const m of this.marks) min = Math.min(min, m.matrixWorld.elements[13]);
+        this.plantOff = (this.root.position.y - min) / this.B.h * pk; H.position.y += this.plantOff;
+      } else if (pk > 0) this.stand(dt, pk, w * pk, swayV, GT);
+      else { this.plantOff = 0; this.foot.l.set = this.foot.r.set = false; for (const s of ['l', 'r']) this.j[s + 'To'].rotation.x = 0; }
     } else if (this.plantKeep > 0) H.position.y += this.plantOff * this.plantKeep; // a finished fighter tipping over (events.js doKo)
+    this.poseHelpers(dt);
     if (this.skirt) {
       const local = tmpV2.copy(this.vel).applyAxisAngle(UPV, -this.yaw);
       const tx = clamp(-local.z * 0.07, -0.55, 0.3) + (this.root.position.y > 0.05 ? -0.25 : 0), tz = clamp(local.x * 0.07, -0.4, 0.4);

@@ -133,7 +133,7 @@ function setupBloom() {
     let rt;
     if (renderer.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget) {
       const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
-      rt = new THREE.WebGLMultisampleRenderTarget(Math.max(1, sz.x), Math.max(1, sz.y), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat });
+      rt = new THREE.WebGLMultisampleRenderTarget(Math.max(1, sz.x), Math.max(1, sz.y), { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, stencilBuffer: true }); // (V7.2: r128 keeps only 16 bits of depth without a stencil, and thin layers of cloth showed through each other from afar)
       rt.samples = 4;
     }
     composer = new THREE.EffectComposer(renderer, rt);

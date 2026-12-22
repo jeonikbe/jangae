@@ -13,7 +13,7 @@ async function doNocare(A, D, e) {
   callout('無関心', '안궁금해', CSSC.megumi, true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
-  A.to(P.palm, 180);
+  flow(A, [['shrug', 80, EASE.inOut], ['away', 90, null, { lean: 0.6 }], ['away', 520], ['pockets', 260, EASE.inOut]]);
   await wait(140);
   const S = 0.62, b = wordBubble('안궁금해', S), start = A.headPos().add(new V3(0, 0.55, 0));
   const to = e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : e.evaded ? D.headPos().addScaledVector(sideOf(dirFrom(A, D)), 1.2) : D.headPos();
@@ -27,7 +27,7 @@ async function doNocare(A, D, e) {
   snd('whoosh');
   await arrived;
   if (!e.blocked && !e.evaded) { shock(to, MG_C, 0.9, 280); sparks(to, 0xffffff, 12, 0.6); snd('heavy'); camKick(0.25); }
-  await landHit(A, D, e, { at: to, color: MG_C, kd: 0.8 });
+  await landHit(A, D, e, { at: to, how: 'up', color: MG_C, kd: 0.8 });
   if (e.burn) sayBubble(() => D.headPos(), '…', 0.36, 1000);
   await wait(260); camFree(4.5);
   go(A.stance(260));
@@ -38,7 +38,7 @@ async function doPcbang(A, D, e) {
   callout('PC房', '스카ㄱㄱ', CSSC.megumi, true);
   A.hold = true; A.face = D.pos;
   rangedCam(A, D, 4);
-  A.to(P.point, 160); snd('tick');
+  flow(A, [['pokeW', 70, EASE.inOut], ['poke', 85, EASE.back, { lean: 0.6 }], ['poke', 260], ['pockets', 260, EASE.inOut]]); snd('tick');
   sayBubble(() => A.headPos(), '스카 ㄱㄱ', 0.48, 1100);
   await wait(420);
   const d = dirFrom(D, A), H = D.height || 2, k = H / 2.02, K = Math.max(0.9, k);
@@ -105,7 +105,7 @@ async function doSummon(e) {
   const M = F.megumi, fw = frontOf('megumi'), sd = sideOf(fw);
   M.hold = true; hudTurn('megumi');
   letterbox(true);
-  M.to(P.speak, 260);
+  flow(M, [['pokeW', 160, EASE.inOut], ['poke', 110], ['poke', 240], ['shrug', 240, EASE.inOut]]);
   shotFit(M.chestPos(), fw.clone().multiplyScalar(0.8).addScaledVector(sd, 0.6), 0.06, [M.pos], { k: 4, fov: 44, min: 2.4 });
   sayBubble(() => M.headPos(), '기억 안 나?', 0.48, 1300); snd('tick');
   await wait(800);
@@ -119,12 +119,12 @@ async function doSummon(e) {
   shadowPool(at, 1.7, 900);
   enterTrance(M); // he steps back while it falls
   await tween(520, p => { b.pos.y = 12 * (1 - EASE.in2(p)) + 0.03; }, EASE.lin);
-  b.pos.y = 0; b.to(P.land, 80);
+  b.pos.y = 0; b.squash(-1.8); flow(b, [['land', 70], ['land', 140]]);
   snd('land'); camShake(0.35); dust(b.pos, 16, 1.0);
   ring(new V3(at.x, 0.05, at.z), HEX.maho, 0.4, 2.6, 600);
   emit(ADD, { at: b.chestPos(), n: 20, speed: [0.5, 1.6], color: [0xc49bff, 0xffffff], size: [0.04, 0.09], life: [0.4, 0.7], drag: 2 });
   await wait(260);
-  b.to(P.spread, 220); b.expr('shout', 900); snd('heavy');
+  flow(b, [['huff', 160, null, { q: 1 }], ['huff', 220], ['scratch', 260, EASE.inOut]]); b.expr('shout', 900); snd('heavy');
   sayBubble(() => b.headPos(), '앙잉… 그랬나?', 0.42, 1300, null, 0.35);
   hud(e);
   await wait(1100);

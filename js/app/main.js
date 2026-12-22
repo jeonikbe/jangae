@@ -224,10 +224,10 @@ function menuScene(name, fresh) {
   else if (name === 'tour') { const m = tour && nextMatch(); const ch = tour && tour.rounds[2][0].w; if (ch) { pairScene(ch, null); F[ch].to(P[WIN_POSE[ch]], 500); } else if (m) pairScene(m.a, m.b); else rosterScene(); }
   if (fresh) { cam.k = 30; }
 }
-const WIN_POSE = { gojo: 'winG', yuta: 'winY', nanami: 'winN', nobara: 'winB', toji: 'winT', megumi: 'winM', panda: 'winP', kashimo: 'winK', geto: 'winGe' , jogo: 'winJ',
-  hyungjin: 'winHj', hochang: 'winHc', hongchan: 'winHn', chaeho: 'winC', koyun: 'winKy', jaegyu: 'auraFeel', jaegyuJ: 'coldCeleb', jahom: 'zeroTwoL', eunwoo: 'winKy', gwanhyun: 'winHc', jungmin: 'winHj' };
-const SHOW_POSE = { gojo: 'swordUp', yuta: 'stompUp', nanami: 'kissBlow', nobara: 'headButt', toji: 'dash', megumi: 'summon', panda: 'beatL', kashimo: 'pinch', geto: 'vomit', jogo: 'flex',
-  hyungjin: 'bookUp', hochang: 'dunkUp', hongchan: 'selfie', chaeho: 'yawn', koyun: 'jabL', jaegyu: 'juggle', jaegyuJ: 'kickR', jahom: 'singFist', eunwoo: 'jabL', gwanhyun: 'jabL', jungmin: 'jabL' };
+// (V7.2) one of their own each (body/poses.js); the same win poses close a fight (motion.js WIN)
+const WIN_POSE = WIN;
+const SHOW_POSE = { gojo: 'showG', yuta: 'stompUp', nanami: 'kissBlow', nobara: 'showB', toji: 'showT', megumi: 'showM', panda: 'showP', kashimo: 'showK', geto: 'showGe', jogo: 'showJ',
+  hyungjin: 'showHj', hochang: 'showHc', hongchan: 'selfie', chaeho: 'yawn', koyun: 'showKy', jaegyu: 'showJg', jaegyuJ: 'showJj', jahom: 'singFist', eunwoo: 'showEw', gwanhyun: 'showGh', jungmin: 'showJm' };
 const AURA_COL = { gojo: [0x8fe3ff, 0x4d8bff], yuta: [0xc49bff, 0xa66cff], nanami: [0xf5c518, 0xffe27a], nobara: [0xffb98a, 0xff7a2f], toji: [0xa4efbf, 0x35c46a], megumi: [0x19b8c4, 0x9be8ee], panda: [0xff5fa2, 0xffb3d1], kashimo: [0xff6b7a, 0xfff1b0], geto: [0xc27a32, 0xb9c46a], jogo: [0xff6a1f, 0xffc06a],
   hyungjin: [0x4f9dde, 0xb4d8f5], hochang: [0x7ac943, 0xff9d3a], hongchan: [0xe05ad8, 0xffffff], chaeho: [0x1fbf9f, 0xffe27a], koyun: [0xc2185b, 0x9b4dff], jaegyu: [0x2457d6, 0xa8c0ff], jaegyuJ: [0x2457d6, 0xa8c0ff], jahom: [0xb8742a, 0xecc890], eunwoo: [0x1f3c88, 0xd32f2f], gwanhyun: [0x3f7d5a, 0xa6dcbc], jungmin: [0x7b5aa6, 0xd3bdf2] };
 // on the menus someone strikes a pose now and then

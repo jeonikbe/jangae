@@ -14,9 +14,9 @@ function shellGeo(geo, t) {
   const k = geo.uuid + ':' + t;
   let g = shellCache.get(k);
   if (!g) {
-    g = geo.clone();
-    const p = g.attributes.position, n = g.attributes.normal;
-    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * t, p.getY(i) + n.getY(i) * t, p.getZ(i) + n.getZ(i) * t);
+    const p = new Float32Array(geo.attributes.position.array), n = geo.attributes.normal.array; for (let i = 0; i < p.length; i++) p[i] += n[i] * t;
+    if (geo.userData.keep) { g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex(geo.index); } else g = geo.clone(); // (one that stays lends its shell all but the places)
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
     g.userData.keep = true;
     shellCache.set(k, g);
   }
@@ -31,25 +31,24 @@ function part(geo, mat, parent, x, y, z, o, s) {
   if (o !== 0) m.add(new THREE.Mesh(shellGeo(geo, o === undefined ? 0.011 : o), OUTM));
   return m;
 }
-/* Baking: every static mesh under a moving joint is merged into one mesh per material, so a body costs a few dozen
-   draw calls instead of a few hundred. Anything flagged userData.sep (props, decals, glass) stays as it is. */
-const _inv = new THREE.Matrix4(), _nm = new THREE.Matrix3(), _bv = new V3();
+/* Baking: every static mesh under a moving part is merged into one mesh per material. Since V7.2 the bodies themselves are
+   merged whole (rig.js rigBake); this is for what stays apart from them (userData.sep: 야동's dress and wig …) and for 리카. */
+const _inv = new THREE.Matrix4(), _nm = new THREE.Matrix3();
 function mergeParts(parts) {
   let nv = 0, ni = 0;
   for (const p of parts) { nv += p.geo.attributes.position.count; ni += p.geo.index ? p.geo.index.count : p.geo.attributes.position.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), idx = nv > 65000 ? new Uint32Array(ni) : new Uint16Array(ni);
   let vo = 0, io = 0;
   for (const p of parts) {
-    const g = p.geo, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
-    _nm.getNormalMatrix(p.m);
-    for (let i = 0; i < P.count; i++) {
-      _bv.fromBufferAttribute(P, i).applyMatrix4(p.m); pos[(vo + i) * 3] = _bv.x; pos[(vo + i) * 3 + 1] = _bv.y; pos[(vo + i) * 3 + 2] = _bv.z;
-      if (N) { _bv.fromBufferAttribute(N, i).applyMatrix3(_nm).normalize(); nor[(vo + i) * 3] = _bv.x; nor[(vo + i) * 3 + 1] = _bv.y; nor[(vo + i) * 3 + 2] = _bv.z; }
-      if (U) { uv[(vo + i) * 2] = U.getX(i); uv[(vo + i) * 2 + 1] = U.getY(i); }
+    const g = p.geo, n = g.attributes.position.count, P = g.attributes.position.array, N = g.attributes.normal && g.attributes.normal.array, U = g.attributes.uv && g.attributes.uv.array, I = g.index && g.index.array, M = p.m.elements, W = _nm.getNormalMatrix(p.m).elements;
+    for (let i = 0; i < n; i++) {
+      const j = i * 3, o = (vo + i) * 3, x = P[j], y = P[j + 1], z = P[j + 2];
+      pos[o] = M[0] * x + M[4] * y + M[8] * z + M[12]; pos[o + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; pos[o + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
+      if (N) { const a = N[j], b = N[j + 1], c = N[j + 2], X = W[0] * a + W[3] * b + W[6] * c, Y = W[1] * a + W[4] * b + W[7] * c, Z = W[2] * a + W[5] * b + W[8] * c, l = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1); nor[o] = X * l; nor[o + 1] = Y * l; nor[o + 2] = Z * l; }
+      if (U) { uv[(vo + i) * 2] = U[i * 2]; uv[(vo + i) * 2 + 1] = U[i * 2 + 1]; }
     }
-    if (I) for (let i = 0; i < I.count; i++) idx[io + i] = I.getX(i) + vo;
-    else for (let i = 0; i < P.count; i++) idx[io + i] = i + vo;
-    vo += P.count; io += I ? I.count : P.count;
+    const c = I ? I.length : n; for (let i = 0; i < c; i++) idx[io + i] = (I ? I[i] : i) + vo;
+    vo += n; io += c;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -80,48 +79,16 @@ function bakeUnit(unit, stops) {
     m.userData.baked = true; unit.add(m);
   }
 }
-/* (V7.1) 최적화 모드: the baked meshes of one moving part that differ only in colour become one, the colours written into its
-   corners (a body: about half the draw calls). Made the first time a body is seen in 최적화 모드; the meshes it stands for are hidden. */
-function liteUnits(f) {
-  const own = new Set(f.mats), mats = new Map(), out = [], one = new THREE.Matrix4();
-  for (const u of f.units) {
-    const groups = new Map();
-    for (const c of u.children) {
-      const m = c.material;
-      if (!c.userData.baked || !own.has(m) || m.map || m.transparent || !c.visible) continue;
-      const k = m.gradientMap.uuid;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(c);
-    }
-    for (const [k, L] of groups) {
-      if (L.length < 2) continue;
-      if (!mats.has(k)) mats.set(k, f.mat(0xffffff, { side: THREE.DoubleSide, gradientMap: L[0].material.gradientMap, vertexColors: true }));
-      const g = mergeParts(L.map(c => ({ geo: c.geometry, m: one })));
-      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
-      const mesh = new THREE.Mesh(g, mats.get(k)); mesh.userData.baked = true; mesh.scale.copy(L[0].scale); u.add(mesh);
-      out.push({ mesh, from: L });
-    }
-  }
-  paintLite(out);
-  return out;
-}
-// the merged corners take the colours of the materials they stand for (again whenever a body changes colour: 조바오's 폭식 모드)
-function paintLite(parts) {
-  for (const { mesh, from } of parts) {
-    const at = mesh.geometry.attributes.color, col = at.array;
-    let v = 0;
-    for (const c of from) { const q = c.material.color; for (let i = c.geometry.attributes.position.count; i > 0; i--) { col[v++] = q.r; col[v++] = q.g; col[v++] = q.b; } }
-    at.needsUpdate = true;
-  }
-}
 const limb = (r0, r1, len, seg) => { const g = new THREE.CylinderGeometry(r0, r1, len, seg || 9); g.translate(0, -len / 2, 0); return g; };
 
-const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'lSh', 'lEl', 'lHa', 'rSh', 'rEl', 'rHa', 'lHip', 'lKn', 'lAn', 'rHip', 'rKn', 'rAn'];
-function fullPose(p) { const o = {}; for (const j of JOINTS) o[j] = p && p[j] ? p[j].slice() : [0, 0, 0]; return o; }
+const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'lSh', 'lEl', 'lHa', 'rSh', 'rEl', 'rHa', 'lHip', 'lKn', 'lAn', 'rHip', 'rKn', 'rAn', 'lF', 'rF', 'lW', 'rW']; // (V7.2) the last four: the fingers' curl and the palms' turn (rig.js HANDS)
+function fullPose(p) { const o = {}; for (const j of JOINTS) o[j] = p && p[j] ? p[j].slice() : [0, 0, 0]; handPose(o, p); return o; }
 function mirror(p) {
   const o = {};
   for (const j of Object.keys(p)) {
     const v = p[j];
+    if (j === 'hl' || j === 'hr') { o[j === 'hl' ? 'hr' : 'hl'] = v; continue; }
+    if (HAND_CH.includes(j)) { o[(j[0] === 'l' ? 'r' : 'l') + j.slice(1)] = v.slice(); continue; }
     const m = j === 'lHip' ? 'rHip' : j === 'rHip' ? 'lHip' : j[0] === 'l' ? 'r' + j.slice(1) : j[0] === 'r' ? 'l' + j.slice(1) : j;
     o[m] = [v[0], -v[1], -v[2]];
   }

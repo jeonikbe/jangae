@@ -2,7 +2,7 @@
 /* ---------- 홍림: the small one (고함, 점프 어퍼컷, 우유 원샷 거인, 163의 분노) ---------- */
 // 「내려다보지 마」: a shout so loud the rings of it knock the target stiff
 async function doSpeech(A, D, e) {
-  A.hold = true; A.face = D.pos; A.to(P.speak, 200); A.expr('shout', 900);
+  A.hold = true; A.face = D.pos; flow(A, [['shoutW', 70, EASE.inOut, { q: 1 }], ['shoutF', 60, null, { lean: 1.4, q: -0.6 }], ['shoutF', 260], ['huff', 220, EASE.inOut]]); A.expr('shout', 900);
   rangedCam(A, D);
   callout('見下すな', '「내려다보지 마」', '#c49bff');
   snd('zap');
@@ -32,10 +32,10 @@ async function doRika(A, D, e) {
   callout('跳躍', '점프 어퍼컷', '#c49bff', true);
   A.hold = true; A.face = D.pos;
   meleeCam(A, D);
-  await approach(A, D, e.blocked ? 1.3 : 0.85, 200, { ghost: 0xc49bff });
-  A.to(P.crouchPower, 140); snd('charge', 0.3); await wait(150);
+  await approach(A, D, e.blocked ? 1.6 : A.giant ? 1.2 : 0.85, 200, { ghost: 0xc49bff, wind: 'spring' });
+  flow(A, [['upW', 135, EASE.inOut, { q: -1.4 }]]); snd('charge', 0.3); await wait(150);
   ring(new V3(A.pos.x, 0.04, A.pos.z), 0xc49bff, 0.2, 1.4, 300); dust(A.pos, 8, 0.8);
-  A.to(P.uppercut, 110); snd('whoosh');
+  flow(A, [['upF', 90, null, { q: 1.8 }], ['upF', 210], ['reach', 110, EASE.inOut], ['brake', 110, null, { q: -1.2 }]]); snd('whoosh');
   const h = A.giant ? 0.6 : 1.1;
   go(tween(420, p => { A.pos.y = Math.sin(p * Math.PI) * h; }).then(() => { A.pos.y = 0; }));
   await wait(120);
@@ -44,7 +44,7 @@ async function doRika(A, D, e) {
   shock(at, 0xc49bff, 1.8, 360); ring(at, 0xffffff, 0.1, 1.3, 280, UPV);
   emit(ADD, { at, n: 30, speed: [2, 6], dir: UPV, cone: 0.5, color: [0xd8c4ff, 0xffffff], size: [0.05, 0.14], life: [0.2, 0.5], drag: 3 });
   impact({ at, blur: 0.5, chroma: 0.018, ms: 380 });
-  await landHit(A, D, e, { at, color: 0xd8c4ff, kd: 1.2, lift: 1.1 });
+  await landHit(A, D, e, { at, color: 0xd8c4ff, how: 'up', kd: 1.2, lift: 1.1 });
   await wait(260); camFree(4.5);
   await hopBack(A, D, 4.6, 340);
 }
@@ -55,11 +55,11 @@ async function doBeam(A, D, e) {
   const d = dirFrom(A, D);
   A.hold = true; A.face = D.pos; A.expr('shout', 1600);
   shotFit(A.pos.clone().lerp(D.pos, 0.35).add(new V3(0, 1.6, 0)), d.clone().multiplyScalar(-0.7).addScaledVector(sideOf(d), 0.75), 0.12, [A.pos, D.pos, { x: A.pos.x, z: A.pos.z, h: 4.2 }], { k: 3, fov: 52 });
-  A.to(P.stompUp, 420); snd('charge', 0.9);
+  flow(A, [['huff', 170, EASE.inOut, { q: -0.6 }], ['stompUp', 260, EASE.inOut, { q: 0.9 }]]); snd('charge', 0.9);
   num(A.headPos().add(new V3(0, 0.6, 0)), '163!', 'big');
   await tween(700, p => { if (Math.random() < 0.3) emit(ADD, { at: A.pos.clone().add(new V3(rnd(-1, 1), 0.1, rnd(-1, 1))), n: 2, speed: [0.5, 2], dir: UPV, cone: 0.3, color: [0xc49bff, 0xffffff], size: [0.06, 0.14], life: [0.3, 0.6], grav: -1 }); if (Math.random() < 0.12) camShake(0.15 + p * 0.25); });
   callout('百六十三', '163의 분노', '#c49bff');
-  A.to(P.stompDown, 90); await wait(80);
+  flow(A, [['stompDown', 70, EASE.in2, { q: -2 }], ['stompDown', 240], ['shoutF', 260, EASE.inOut]]); await wait(80);
   hitstop(150); screenFlash('w'); snd('boom'); snd('heavy');
   const foot = new V3(A.pos.x, 0, A.pos.z).addScaledVector(d, 0.6);
   footprint(foot, A.B.h * 0.9); dust(foot, 30, 2.2); shock(foot.clone().setY(0.4), 0xc49bff, 3, 500);
@@ -81,6 +81,7 @@ async function doBeam(A, D, e) {
 async function doCopy(A, D, e) {
   callout('模倣', '따라 하기 · ' + META[e.src].kr, '#c49bff');
   A.flash(0xc49bff, 0.8);
+  flow(A, [[D.base, 200, EASE.inOut], [D.base, 60], ['spring', 100, EASE.inOut]]); // the other one's stance first
   emit(ADD, { at: A.headPos(), n: 30, speed: [0.5, 2], color: [0xd8c4ff, 0xffffff], size: [0.05, 0.12], life: [0.4, 0.7], drag: 2 });
   if (A.giant) tag(A, '거인 크기로 따라 했다', '#d8c4ff', 52);
   await wait(380);
