@@ -44,7 +44,7 @@ async function doCounter(A, D, e) {
 }
 // 두뇌 가속 (was 브레인 악셀): he saw it coming — the technique never happens
 async function doBrain(e) {
-  const A = F[e.a], D = F[e.d];
+  const A = F[e.a], D = (e.shk && shikiBody(e.shk)) || F[e.d]; // (V7.1) 최홍림's blow read: it is 최홍림 who stops
   if (!A || !A.on) { hud(e); return wait(200); }
   hudTurn(e.a);
   callout('加速', '두뇌 가속', CSSC.koyun, true); snd('zap');

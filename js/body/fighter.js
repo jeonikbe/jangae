@@ -19,7 +19,7 @@ class Fighter {
     if (this.kind === 'spirit') this.buildSpirit(); else this.build();
     // merge the static pieces of each moving part
     const units = Object.values(this.j).concat(this.skirt ? [this.skirt] : [], this.tails || []);
-    const stops = new Set(units);
+    const stops = new Set(units); this.units = units; this.liteOn = false;
     for (const u of units) bakeUnit(u, stops);
     OUTM = OUT;
     this.height = (this.kind === 'spirit' ? 2.15 : 2.02) * this.B.h;
@@ -44,6 +44,13 @@ class Fighter {
     if (this.s.prop) this.setProp(this.s.prop);
   }
   mat(c, extra) { const m = toonRim(c, extra); this.mats.push(m); return m; } // (V5.3) with the rim light
+  // (V7.1) 최적화 모드 draws the merged meshes (kit.js liteUnits), the rest of the game the ones they were made of
+  setLiteBody(on) {
+    this.liteOn = on;
+    if (on && !this.liteParts) this.liteParts = liteUnits(this);
+    for (const p of this.liteParts || []) { p.mesh.visible = on; for (const c of p.from) c.visible = !on; }
+    const a = this.alpha; if (a < 0.999) { this.alpha = -1; this.setAlpha(a); } // caught half faded: the new material too
+  }
   G(name, parent, x, y, z) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); this.j[name] = g; return g; }
   get pos() { return this.root.position; }
   chestPos(out) { return this.j.chest.getWorldPosition(out || new V3()).add(new V3(0, 0.16 * this.B.h, 0)); }
@@ -178,6 +185,7 @@ class Fighter {
   }
   update(dt, rt) {
     if (!this.root.visible) return;
+    if (this.liteOn !== LITE) this.setLiteBody(LITE);
     if (this.anim) {
       const a = this.anim; a.t += dt;
       const p = Math.min(1, a.t / a.d), chain = !REDUCE && a.d > 0.03;
@@ -319,7 +327,7 @@ class Fighter {
       if (pk > 0) {
         this.root.updateMatrixWorld(true);
         let min = Infinity;
-        for (const m of this.marks) { m.getWorldPosition(tmpV); if (tmpV.y < min) min = tmpV.y; }
+        for (const m of this.marks) { tmpV.setFromMatrixPosition(m.matrixWorld); if (tmpV.y < min) min = tmpV.y; }
         this.plantOff = (this.root.position.y - min) / this.B.h * pk;
         H.position.y += this.plantOff;
       } else this.plantOff = 0;
@@ -347,7 +355,7 @@ class Fighter {
     if (this.jit > 0) { this.body.position.x = rnd(-1, 1) * this.jit * 0.06; this.body.position.z = rnd(-1, 1) * this.jit * 0.06; this.jit = Math.max(0, this.jit - dt * 4); if (!this.jit) this.body.position.set(0, 0, 0); }
     const eg = clamp(this.glowEyes + (this.kind === 'human' ? 0 : 1) + (this.eyeBase || 0), 0, 2);
     this.eyeMat.opacity = eg * 0.45 * (0.85 + Math.sin(rt * 5) * 0.15);
-    for (const sp of this.eyeGlows) sp.scale.set((0.07 + eg * 0.05) * (this.kind === 'human' ? 1 : 1.3), (0.07 + eg * 0.05) * (this.kind === 'human' ? 1 : 0.7), 1);
+    for (const sp of this.eyeGlows) { sp.visible = eg > 0.01; if (!eg) continue; sp.scale.set((0.07 + eg * 0.05) * (this.kind === 'human' ? 1 : 1.3), (0.07 + eg * 0.05) * (this.kind === 'human' ? 1 : 0.7), 1); }
     if (this.exprT > 0) { this.exprT -= dt; if (this.exprT <= 0 && !this.down && this.faceMat) { this.faceMat.map = this.faceTex.normal; if (this.photoMat) this.photoMat.color.set(0xffffff); } }
     const y = Math.max(0, this.root.position.y - this.hover);
     this.shadow.position.set(this.root.position.x, 0.015, this.root.position.z);

@@ -445,8 +445,10 @@ function skipToEnd() {
   }
   const end = battle.ev[battle.ev.length - 1];
   const last = battle.ev[battle.ev.length - 2] || end;
+  setPause(false);
   clearFx(); letterbox(false); cutEl.hidden = true; dropSimple();
   setTheme(envBase);
+  for (const id of battle.L.flat()) { const f = F[id]; if (id === 'jaegyu') f.hover = 0; f.root.position.y = f.hover; } // (V7.1) caught in the air (the drop-in, a jump, AURA +무한's float): on the floor
   camFree(); clock.slow = 1; clock.stopUntil = 0;
   syncWorld(last.s, true);
   hudSet(end.s, end.n);
@@ -465,14 +467,16 @@ $('bSpeed').addEventListener('click', () => {
   $('bSpeed').textContent = clock.speed + '×';
   store.set('speed', clock.speed);
 });
-function togglePause() { clock.paused = !clock.paused; $('bPause').textContent = clock.paused ? '계속' : '멈춤'; $('bPause').setAttribute('aria-pressed', String(clock.paused)); document.body.classList.toggle('paused', clock.paused); }
+// (V7.1) the pause ends with the fight it was put on (결과로, 나가기, a new fight): 한 판 더 after 멈춤 → 결과로 began frozen
+function setPause(on) { clock.paused = on; $('bPause').textContent = clock.paused ? '계속' : '멈춤'; $('bPause').setAttribute('aria-pressed', String(clock.paused)); document.body.classList.toggle('paused', clock.paused); }
+const togglePause = () => setPause(!clock.paused);
 $('bPause').addEventListener('click', togglePause);
 $('bSkip').addEventListener('click', skipToEnd);
 function leaveBattle(to) {
   abortAll(); cancelPick();
   battle = null; ST.live = false;
   clearStage(); bgm(false);
-  clock.paused = false; $('bPause').textContent = '멈춤'; $('bPause').setAttribute('aria-pressed', 'false'); document.body.classList.remove('paused');
+  setPause(false);
   resultEl.hidden = true;
   inkWipe();
   showScreen(to || mode.back || 'home');

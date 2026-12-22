@@ -80,6 +80,32 @@ function bakeUnit(unit, stops) {
     m.userData.baked = true; unit.add(m);
   }
 }
+/* (V7.1) 최적화 모드: the baked meshes of one moving part that differ only in colour become one, the colours written into its
+   corners (a body: about half the draw calls). Made the first time a body is seen in 최적화 모드; the meshes it stands for are hidden. */
+function liteUnits(f) {
+  const own = new Set(f.mats), mats = new Map(), out = [], one = new THREE.Matrix4();
+  for (const u of f.units) {
+    const groups = new Map();
+    for (const c of u.children) {
+      const m = c.material;
+      if (!c.userData.baked || !own.has(m) || m.map || m.transparent || !c.visible) continue;
+      const k = m.gradientMap.uuid;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(c);
+    }
+    for (const [k, L] of groups) {
+      if (L.length < 2) continue;
+      if (!mats.has(k)) mats.set(k, f.mat(0xffffff, { side: THREE.DoubleSide, gradientMap: L[0].material.gradientMap, vertexColors: true }));
+      const g = mergeParts(L.map(c => ({ geo: c.geometry, m: one }))), col = new Float32Array(g.attributes.position.count * 3);
+      let v = 0;
+      for (const c of L) { const q = c.material.color; for (let i = c.geometry.attributes.position.count; i > 0; i--) { col[v++] = q.r; col[v++] = q.g; col[v++] = q.b; } }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const mesh = new THREE.Mesh(g, mats.get(k)); mesh.userData.baked = true; mesh.scale.copy(L[0].scale); u.add(mesh);
+      out.push({ mesh, from: L });
+    }
+  }
+  return out;
+}
 const limb = (r0, r1, len, seg) => { const g = new THREE.CylinderGeometry(r0, r1, len, seg || 9); g.translate(0, -len / 2, 0); return g; };
 
 const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'lSh', 'lEl', 'lHa', 'rSh', 'rEl', 'rHa', 'lHip', 'lKn', 'lAn', 'rHip', 'rKn', 'rAn'];

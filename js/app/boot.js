@@ -88,7 +88,7 @@ $('adm').addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAdmin
 // own, so one that fails cannot leave the switch half done.
 const perf = { ema: 1 / 60, slow: 0, step: 0, lite: 0 }; // (the automatic step-down below, for slow devices that never asked)
 // (V7) 최적화 모드 steps down too, when one pixel per CSS pixel is still too much for the device
-const LITE_PR = [1, 0.8, 0.65];
+const LITE_PR = [1, 0.8, 0.65, 0.5]; // (V7.1) one step more, for the slowest
 const pixelRatio = () => (LITE ? LITE_PR[perf.lite] : perf.step >= 2 ? 1 : PR);
 function setLite(on) {
   on = !!on;
@@ -96,6 +96,7 @@ function setLite(on) {
   try { localStorage.setItem('jjk3d:lite', on ? '1' : '0'); } catch (err) { /* storage unavailable */ }
   const part = f => { try { f(); } catch (err) { console.error(err); } };
   part(() => setInk(!on));
+  if (GL_OK) part(() => setLamps(!on));
   part(clearImpacts);
   part(endOneShots); // (V64) the wipe left over from 나가기 would otherwise stay over the whole screen
   if (GL_OK) {
@@ -142,7 +143,7 @@ function boot() {
       perf.step++; perf.slow = 0; perf.ema = 1 / 60;
       if (perf.step === 1) dropBloom();
       else { renderer.setPixelRatio(pixelRatio()); resize(); }
-    } else if (LITE && perf.slow > 1.5 && perf.lite < LITE_PR.length - 1) {
+    } else if (LITE && perf.slow > 1 && perf.lite < LITE_PR.length - 1) {
       perf.lite++; perf.slow = 0; perf.ema = 1 / 60;
       renderer.setPixelRatio(pixelRatio()); resize();
     }

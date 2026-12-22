@@ -351,7 +351,7 @@ function replyNote(e, ctx) {
   if (e.natural) text += fmt(' {D}, 대충 막았는데 막아졌다. 피해 ' + Math.round(TUNE.talentDefCut * 100) + '% 감소.', ctx);
   if (e.mirror) text += fmt(' 하지만 ' + (e.mirrorBy ? jo(names[e.mirrorBy], '의') + ' 거울이 대신 받아' : '{D의} 거울에 비쳐') + ' 피해가 ' + Math.round(TUNE.mirrorCut * (e.mirrorK || 1) * 100) + '% 줄고, ' + (e.mirrorSub ? '최홍림' : '{A}') + '에게 ' + e.mirror + '의 피해가 되돌아갔다!' + (e.mirrorCe ? ' {D}, 인생 각을 건졌다. (주력 +' + e.mirrorCe + ')' : '') + (e.mirrorKo ? ' {A}, 자기 공격에 쓰러졌다!' : ''), ctx);
   if (e.shield !== undefined) text += fmt(' 하지만 {D의} 뱃속 덩어리 하나가 튀어나와 막아 피해가 ' + Math.round(TUNE.getoCut * 100) + '% 줄었다. (뱃속 ' + e.shield + ')', ctx);
-  if (e.back) text += fmt(e.d === 'nobara' && !e.sub ? ' 하지만 뾰족한 광대에 찔려 {A}도 ' + e.back + '의 피해를 입었다.' : ' 하지만 광대지옥 안이라 {A}도 ' + e.back + '의 피해를 입었다.', ctx);
+  if (e.back) text += fmt(e.d === 'nobara' && !e.sub ? ' 하지만 뾰족한 광대에 찔려 ' + (e.backSub ? '최홍림' : '{A}') + '도 ' + e.back + '의 피해를 입었다.' : ' 하지만 광대지옥 안이라 ' + (e.backSub ? '최홍림' : '{A}') + '도 ' + e.back + '의 피해를 입었다.', ctx);
   return text;
 }
 function describe(e) {
@@ -528,7 +528,7 @@ function describe(e) {
     case 'outEnd':
       return { who: e.a, title: '덩어리 회수', line: fmt('뱉어 놨던 덩어리를 {A}, 다시 주워 먹는다. (뱃속 ' + e.stock + ')', ctx) };
     case 'brain': // (V77) 코윤 read the technique: it never happens
-      return { who: e.a, title: '두뇌 가속', line: fmt('{A}, {D의} 「' + META[e.mv].ko + '」을 미리 읽었다! 기술은 나오지 않고 (주력은 그대로 쓰였다), 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
+      return { who: e.a, title: '두뇌 가속', line: fmt('{A}, ' + (e.shk ? '최홍림의' : '{D의}') + ' 「' + META[e.mv].ko + '」을 미리 읽었다! 기술은 나오지 않고' + (e.shk || !MOVES[e.mv].cost ? '' : ' (주력은 그대로 쓰였다)') + ', 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
     case 'aura': { // (V77) 규언's turn: AURA up or down
       const pa = Math.round(e.aura * TUNE.auraAtkK * 100), pd = Math.round(e.aura * TUNE.auraDefK * 100), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = ±1% atk, ±1% def
       return { who: e.a, title: 'AURA ' + (e.n >= 0 ? '+' : '−') + Math.abs(e.n), line: (e.n >= 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%)', amt: (e.n >= 0 ? '+' : '−') + Math.abs(e.n), amtKind: e.n >= 0 ? 'crit' : 'block' };

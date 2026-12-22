@@ -134,7 +134,7 @@ function backFx(A, back, s, by) {
 function replyFx(A, D, e, at, d, t) {
   if (e.swat) { t('블록슛 · 피해 −' + Math.round(TUNE.swatCut * 100) + '%', CSSC.hochang); emit(ADD, { at: at.clone().addScaledVector(d, -0.5), n: 16, speed: [1, 3], color: [0xffb070, 0xffffff], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 }); }
   if (e.natural) t('대충 막음 · 피해 −' + Math.round(TUNE.talentDefCut * 100) + '%', CSSC.chaeho);
-  if (e.back) backFx(A, e.back, e.s, e.sub ? null : e.d);
+  if (e.back) backFx((e.backSub && shikiBody(e.backSub)) || A, e.back, e.s, e.sub ? null : e.d);
   if (e.mirror) { // 거울 셀카: part of the blow flies back at whoever threw it
     const back = e.mirrorSub ? shikiBody(e.mirrorSub) || A : A;
     beam(at, back.chestPos(), 0xf5b3f0, 0.08, 320); camFlash(at, 0.8);

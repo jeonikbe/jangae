@@ -129,7 +129,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>아으</b><span class="ab-meta">평타 · 피해 {{d('mstrike')}}</span></div><p>귀찮다는 듯 손바닥으로 때려요.</p></li>
           <li><div class="ab-head"><b>안궁금해</b><span class="ab-meta">능력1 · 주력 {{c('nocare')}} · 피해 {{d('nocare')}} · {{p('nocareP')}}% 기본 공격만 {{t('nocareBurn')}}번 · {{t('nocareCd')}}턴 쉼</span></div><p>“안궁금해.” 한마디로 상대의 기운을 빼요. 대도에게는 안 통해요.</p></li>
           <li><div class="ab-head"><b>스카ㄱㄱ</b><span class="ab-meta">능력2 · 주력 {{c('pcbang')}} · 피해 {{d('pcbang')}} · 정지 {{p('pcbangP')}}% · {{t('pcbangCd')}}턴 쉼</span></div><p>스터디카페에 가자며 PC방으로 데려가요.</p></li>
-          <li><div class="ab-head"><b>가스라이팅</b><span class="ab-meta">능력3 · 주력 {{c('gaslight')}} · 체력 {{t('gaslightAt')}} 이하 · 한 판에 1번 · {{t('gaslightTurns')}}턴</span></div><p>최홍림(체력 {{sk('mahoraga', 'hp')}}, 피해 {{d('mahoraga')}})을 불러 대신 싸우게 해요. 그동안 익배는 쉬고, 익배를 노린 공격은 모두 최홍림이 받아요.</p></li>
+          <li><div class="ab-head"><b>가스라이팅</b><span class="ab-meta">능력3 · 주력 {{c('gaslight')}} · 체력 {{t('gaslightAt')}} 이하 · 한 판에 1번 · {{t('gaslightTurns')}}턴</span></div><p>최홍림(체력 {{sk('mahoraga', 'hp')}}, 피해 {{d('mahoraga')}})을 불러 대신 싸우게 해요. 그동안 익배는 쉬고, 익배를 노린 공격은 모두 최홍림이 받아요. 최홍림의 공격은 상대 방어력을 {{p('mahoPierce')}}% 무시해요.</p></li>
         </ul>
       </article>
       <article class="fighter-card" id="card-panda" aria-labelledby="codexName-panda">
@@ -137,15 +137,15 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h3 id="codexName-panda">조바오</h3>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>탱커</b><span class="ab-meta">팀전 · 체력 {{p('tankAt')}}% 넘게 남았을 때 대신 맞음 · 행동 불가에 안 걸림</span></div><p>팀전에서 한 명을 노린 공격은 조바오가 대신 맞아요. 정지·기본 공격만·고함에도 안 걸려요(영역의 효과는 받아요).</p></li>
-          <li><div class="ab-head"><b>먹방</b><span class="ab-meta">때리면 상대 남은 체력의 {{p('pandaEat')}}% 회복 · 최대 {{t('pandaEatMax')}}</span></div><p>때릴 때마다 먹어 치워 회복해요.</p></li>
+          <li><div class="ab-head"><b>탱커</b><span class="ab-meta">팀전 · 체력 {{p('tankAt')}}% 넘게 남았을 때 대신 맞음 · 행동 불가에 안 걸림</span></div><p>팀전에서 한 명을 노린 공격은 조바오가 대신 맞아요. 정지·기본 공격만·고함에도 안 걸려요. 스카ㄱㄱ에는 끌려가요(영역의 효과는 받아요).</p></li>
+          <li><div class="ab-head"><b>먹방</b><span class="ab-meta">때리면 상대 남은 체력의 {{p('pandaEat')}}% 회복 · 최대 {{t('pandaEatMax')}}</span></div><p>때릴 때마다 먹어 치워 회복해요. 최홍림은 못 먹어요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>드럼통 던지기</b><span class="ab-meta">평타 · 피해 {{d('paw')}}</span></div><p>드럼통을 던져요.</p></li>
           <li><div class="ab-head"><b>드럼통 가두기</b><span class="ab-meta">능력1 · 주력 {{c('belly')}} · 피해 {{d('belly')}} · 정지 {{p('bellyStun')}}% · {{t('bellyCd')}}턴 쉼</span></div><p>드럼통을 씌워 가둬요.</p></li>
           <li><div class="ab-head"><b>폭식 모드</b><span class="ab-meta">능력2 · 주력 {{c('gorilla')}} · {{t('gorillaTurns') + 1}}턴 · 공격력 +{{round((TUNE.gorillaDmg - 1) * 100)}}% · 끝나고 {{t('gorillaCd')}}턴 쉼</span></div><p>다 먹어 치우고 바로 드럼통을 던져요. 그동안 드럼통 폭탄을 쓸 수 있어요.</p></li>
-          <li><div class="ab-head"><b>드럼통 폭탄</b><span class="ab-meta">능력3 · 폭식 모드 전용 · 주력 {{c('drum')}} · 피해 {{d('drum')}} · 방어력 무시 · {{t('drumCd')}}턴 쉼</span></div><p>불붙인 드럼통을 터뜨려요.</p></li>
+          <li><div class="ab-head"><b>드럼통 폭탄</b><span class="ab-meta">능력3 · 폭식 모드 전용 · 주력 {{c('drum')}} · 피해 {{d('drum')}} · 방어력 무시 · {{t('drumCd')}}턴 쉼</span></div><p>불붙인 드럼통을 터뜨려요. 코윤과 은우의 방어력은 못 뚫어요.</p></li>
           <li><div class="ab-head"><b>치킨 한 마리</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('rctHeal')}} · 한 판에 {{ch('panda', 'rctMax')}}번</span></div><p>치킨을 뼈째 먹고 회복해요.</p></li>
         </ul>
       </article>
@@ -172,7 +172,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h3 id="codexName-koyun">코윤</h3>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적 행동 {{t('brainEvery')}}번마다 충전 · 기술 1번 취소 · 카운터 {{d('counter')}}</span></div><p>코윤을 노린 기술을 미리 읽고 없앤 뒤 왼손으로 받아쳐요. 기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격, 소환수의 공격은 못 읽어요.</p></li>
+          <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적 행동 {{t('brainEvery')}}번마다 충전 · 기술 1번 취소 · 카운터 {{d('counter')}}</span></div><p>코윤을 노린 기술을 미리 읽고 없앤 뒤 왼손으로 받아쳐요. 최홍림의 공격도 읽어요. 기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격은 못 읽어요.</p></li>
           <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>우파(한길·홍림·조바오·은우<span class="ur">·채호·앤드류·관현</span>)와 싸울 때 강해져요. 드럼통 가두기에 안 갇히고, 드럼통 폭탄도 코윤의 방어력을 못 뚫어요.</p></li>
           <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">은우와 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}% · 좌익·우익 꺼짐</span></div><p>은우와 1대1이면 둘 다 극단으로 치달아요.</p></li>
         </ul>

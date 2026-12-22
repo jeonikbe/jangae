@@ -1,8 +1,8 @@
-// node fuzz58.js <siteDir> <N> — random fights with every engine option mixed (sizes 1–3, awakened, hp/atk/ce ×, no domain/rct/bf/rest,
+// node fuzz58.js <siteDir> <N> [seed: parts run side by side take different ones] — random fights with every engine option mixed (sizes 1–3, awakened, hp/atk/ce ×, no domain/rct/bf/rest,
 // bfRate, 주력 무한, who goes first, short turn caps, careless/sharp AI): exceptions, NaN, HP/주력 out of bounds, numbers not ×5,
 // endings that don't add up (no end, a winner with nobody standing, a loser still standing before the cap), light ≠ full
 const E = require(require('path').resolve(process.argv[2]) + '/js/engine.js'); const N = +process.argv[3] || 5000;
-const ids = E.CHAR_IDS; let seed = 12345; const r = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
+const ids = E.CHAR_IDS; const OFF = +process.argv[4] || 0; let seed = 12345 + OFF; const r = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 4294967296; };
 const pick = a => a[Math.floor(r() * a.length)];
 const bad = new Map(); const note = (k, v) => { bad.set(k, (bad.get(k) || { n: 0, ex: v })); bad.get(k).n++; };
 const kinds = new Set(); let caps = 0, fights = 0;
@@ -18,7 +18,7 @@ for (let k = 0; k < N; k++) {
   if (r() < 0.1) o.turnCap = 5 + Math.floor(r() * 40);
   if (r() < 0.15) o.aiErr = { team: r() < 0.5 ? 0 : 1, p: 0.25 };
   if (r() < 0.15) o.aiSharp = r() < 0.5 ? 0 : 1;
-  const sd = (k * 2654435761 + 7) >>> 0; let full, light;
+  const sd = ((k + OFF) * 2654435761 + 7) >>> 0; let full, light;
   try { full = E.simulate(sd, false, L, o); light = E.simulate(sd, true, L, o); } catch (err) { note('THROW ' + err.message, JSON.stringify([L, o])); continue; }
   fights++;
   const ev = full.ev, end = ev[ev.length - 1];

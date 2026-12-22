@@ -28,6 +28,28 @@ label in a saved game into the new one):
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 
+V7.1 (the user's list, 2026.12.22):
+- Asked for: 자연회복 `restCd` 3 → 4; 코윤 탄핵 `impeachP` 0.35 → 0.25, 재산몰수 `seizeCe` 15 → 10, 두뇌 가속's `counter` 70–90 → 55–70; 규언 strong only once transformed: AURA +무한 `auraInfAtk` 3 → 4, `auraInfDef` 0.5 → 0.7 (transformed he wins about 85% against 2급 and below, 67% against 1급; he transforms in about half his fights).
+- Matchups one passive decided, 2급 and below (1:1, domains off, before → after). Found by switching one rule off at a time:
+  - 조바오–은우 99 → 49: 드럼통 폭탄 no longer cuts past 우익 (`DRUM_PROOF`: 코윤, 은우).
+  - 조바오–익배 99 → 14, now 익배's: 스카ㄱㄱ stops 조바오 (`pcLure`), 먹방 takes nothing from 최홍림.
+  - 익배–코윤 95 → 53: 두뇌 가속 reads 최홍림's blows.
+  - 은우–익배 91 → 57: 최홍림's blow goes past 40% of the target's own defence (`mahoPierce`).
+  - Left: 자홈–규언 90 and 재원–규언 91 (they finish him before AURA fills: the user wants him weak until then), 호창–은우 38 → 14 (the longer 자연회복 wait did it), 익배–조바오 86.
+- Balance, 1급 and below (released only, domains off, 4000 a pair; targets as in V7): 예성 55.8 · 대도 55.5 | 제웅 42.2 | 자홈 37.6 · 호창 37.4 · 조바오 36.1 | 코윤 33.6 · 은우 32.5 · 익배 32.3 · 재원 31.7 · 규언 31.2; 특급 (not touched) 한길 93.8 · 홍림 91.8 · 야동 88.6. 은우 vs 코윤 52.
+- Domains on (PRE, released only): 한길 98.7 · 야동 89.8 · 홍림 87.0 | 대도 55.6 · 예성 55.2 | 제웅 42.4 | 호창 37.5 · 자홈 37.3 · 조바오 36.2 | 코윤 33.4 · 은우 32.5 · 익배 32.3 · 재원 31.5 · 규언 30.6.
+- Damage moved for it: 익배 mstrike 55–75 → 50–70, nocare 85–100 → 80–95, pcbang 115–130 → 110–125; 조바오 belly 65–80 → 65–85, drum 105–120 → 110–125; 예성 thunder 120–145 → 115–140, pimple 130–160 → 125–155; 코윤 impeach 120–140 → 125–145; 호창 dunk 140–155 → 135–150.
+- Engine bugs fixed:
+  1. A technique 두뇌 가속 read did not wait when its wait is set where the blow lands (덩크, 드럼통 폭탄, 스카ㄱㄱ, 대도's tools, 드릴·미사일 …): 대도 threw 구름 again at once 91% of the time.
+  2. 재원's 완벽한 패스 costs nothing, so 두뇌 가속 and the mirror took it for a basic strike (`isTech`).
+  3. 뾰족한 광대 and 광대지옥 pricked 익배 for a blow 최홍림 threw (`backSub`: 최홍림 now).
+  4. AI: techniques wasted on 재원 during 세리머니; 탄핵 overvalued against 은우 (극단주의자 is not stripped).
+- Screen bugs fixed (all from 결과로, `skipToEnd`): pressed during the drop-in the fighters hung seven units up; pressed while paused, 한 판 더 began frozen (`setPause`); 규언 felled in AURA +무한 lay in the air.
+- Known and left: after 결과로 the AI playing the rest of the player's side does not raise 간이영역 for a teammate when a clash is lost (changing it could make a saved fight replay differently).
+- 최적화 모드: the baked meshes of a joint that differ only in colour become one with the colours in its corners (kit.js `liteUnits`, made the first time a body is seen): 3대3 224 → 158 draw calls, the picture the same to a handful of pixels; no point lamps (`setLamps`); one more step of pixel density (0.5) and quicker to take it. Eye glows that are off are not drawn in either mode.
+- `tools/fuzz58.js` takes a seed, so its parts can run side by side.
+- golden `4820 fights 82fb03fe2f648b1b`, manual `120 manual fights, 2422 stops f1aa791610d90f64`, fuzz 1500 no problems.
+
 V7 (the user's list, 2026.12.20; development moved from the cloud to the user's own computer):
 - 예성 여드름 폭탄 (`pimple`) only during 사춘기 대폭발 (`ready`, `legal`).
 - 업적 only in 대전 1인 (`checkFeats`: `mode.kind === 'play'`, not `pvp`); 한길잡기: one to three fighters of 1급 or below against 한길 alone. The old counters (`featWatch`, `featSim`, `featChamp`, `featWins`, `checkCounters`) are gone.

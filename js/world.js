@@ -58,6 +58,9 @@ const flashLight = new THREE.PointLight(0xffffff, 0, 22, 2); scene.add(flashLigh
 // coloured light that follows whoever is powering up (one per side is enough)
 const rims = [new THREE.PointLight(0xffffff, 0, 14, 2), new THREE.PointLight(0xffffff, 0, 14, 2)];
 for (const r of rims) scene.add(r);
+// (V7.1) 최적화 모드: only the sky's light and the sun. The three lamps cost every pixel of every body their share, lit or not
+function setLamps(on) { flashLight.visible = on; for (const r of rims) r.visible = on; }
+setLamps(!LITE);
 
 /* ---------- the floor: one disc, one painted texture per arena ---------- */
 const groundMat = toon(0xffffff); // setTheme() paints it
