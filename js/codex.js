@@ -172,7 +172,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h3 id="codexName-koyun">코윤</h3>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적 행동 {{t('brainEvery')}}번마다 충전 · 기술 1번 취소 · 카운터 {{d('counter')}}</span></div><p>코윤을 노린 기술을 미리 읽고 없앤 뒤 왼손으로 받아쳐요. 최홍림의 공격도 읽어요. 기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격은 못 읽어요.</p></li>
+          <li><div class="ab-head"><b>두뇌 가속</b><span class="ab-meta">적 행동 {{t('brainEvery')}}번마다 충전(팀전은 적 한 명당 {{t('brainEvery')}}번) · 기술 1번 취소 · 카운터 {{d('counter')}}</span></div><p>코윤을 노린 기술을 미리 읽고 없앤 뒤 왼손으로 받아쳐요. 최홍림의 공격도 읽어요. 기본 공격, 한길의 공격, 영역을 펼친 쪽의 공격은 못 읽어요.</p></li>
           <li><div class="ab-head"><b>좌익</b><span class="ab-meta">우파 상대 · 공격력 +{{p('leftAtk')}}% · 방어력 +{{p('leftDef')}}%</span></div><p>우파(한길·홍림·조바오·은우<span class="ur">·채호·앤드류·관현</span>)와 싸울 때 강해져요. 드럼통 가두기에 안 갇히고, 드럼통 폭탄도 코윤의 방어력을 못 뚫어요.</p></li>
           <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">은우와 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}% · 좌익·우익 꺼짐</span></div><p>은우와 1대1이면 둘 다 극단으로 치달아요.</p></li>
         </ul>

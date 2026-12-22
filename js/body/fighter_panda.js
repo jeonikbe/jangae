@@ -69,6 +69,7 @@ Object.assign(Fighter.prototype, {
     P.fur.color.set(g ? 0x0e0d12 : this.s.fur);
     P.belly.color.set(g ? 0x6c6a74 : this.s.belly);
     P.cuff.color.set(g ? 0xff5fa2 : this.s.cuff);
+    if (this.liteParts) paintLite(this.liteParts);
     const k = g ? 1.16 : 1;
     for (const jn of ['chest', 'spine']) for (const c of this.j[jn].children) if (c.userData.baked) c.scale.set(k, g ? 1.06 : 1, k);
     for (const sd of ['lSh', 'rSh']) this.j[sd].scale.setScalar(g ? 1.2 : 1);

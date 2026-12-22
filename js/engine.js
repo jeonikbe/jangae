@@ -73,16 +73,16 @@ const MOVES = {
   gaslight:   { cost: 30, min: 0,   max: 0 },
   mahoraga:   { cost: 0,  min: 130, max: 170, block: 0.40 },
   // 조바오 (돌연변이 주해): 판다 핵 by default, 고릴라 핵 for a few turns, and a spare core that gets him back up once
-  paw:        { cost: 0,  min: 40,  max: 60,  block: 0.40, bf: true },
-  belly:      { cost: 15, min: 65, max: 85, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
+  paw:        { cost: 0,  min: 45,  max: 65,  block: 0.40, bf: true },
+  belly:      { cost: 15, min: 70, max: 90, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
   gorilla:    { cost: 20, min: 0,   max: 0 },                  // 고릴라 핵: switch cores, then a punch at once
-  drum:       { cost: 35, min: 110, max: 125, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
+  drum:       { cost: 35, min: 125, max: 140, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
   // 카시모 하예성: his cursed energy carries a charge — 여의봉 leaves 전하 in what it hits, 방전 follows it home
   rod:        { cost: 0,  min: 45,  max: 60,  block: 0.40, bf: true }, // 여의봉: a landed blow leaves 1 전하 (3 at most)
   bolt:       { cost: 30, min: 45,  max: 70, block: 0.30 },   // 방전: +boltPer for every 전하 in the target (all used up); a full charge stops it a turn; 천여주박 can't slip it
-  thunder:    { cost: 30, min: 115, max: 140, block: 0.10 },   // 뇌격 (환수호박 only): as fast as light — 육안 can't read it, 무하한 can't slow it, nobody slips it
-  wave:       { cost: 20, min: 95, max: 110, block: 0.20 },   // 전자파: every enemy, 1 전하 each (V6.4, the user: before 환수호박 too)
-  pimple:     { cost: 30, min: 125, max: 155, block: 0.10 },   // (V6.4) 여드름 폭탄: 능력4, pimpleCharge 전하 on the target, pimpleCd; (V7) 대폭발 only
+  thunder:    { cost: 30, min: 110, max: 135, block: 0.10 },   // 뇌격 (환수호박 only): as fast as light — 육안 can't read it, 무하한 can't slow it, nobody slips it
+  wave:       { cost: 20, min: 90, max: 105, block: 0.20 },   // 전자파: every enemy, 1 전하 each (V6.4, the user: before 환수호박 too)
+  pimple:     { cost: 30, min: 120, max: 150, block: 0.10 },   // (V6.4) 여드름 폭탄: 능력4, pimpleCharge 전하 on the target, pimpleCd; (V7) 대폭발 only
   // 동연 스구루 (주령조술): curses swallowed earlier come out to fight; some shield him
   gfist:      { cost: 0,  min: 30,  max: 45, block: 0.40, bf: true }, // 체술
   curse:      { cost: 15, min: 45, max: 60, block: 0.30 },   // 주령 방출: one curse from his stock — it strikes, then stays out and keeps biting
@@ -118,7 +118,7 @@ const MOVES = {
   jab:        { cost: 0,  min: 45, max: 60,  block: 0.40, bf: true },
   seize:      { cost: 10, min: 70, max: 85, block: 0.30 },
   lefthook:   { cost: 20, min: 85, max: 100, block: 0.20 },   // (V5.9) 좌파 드래프트 (was 좌파 레프트): past the target's own defence; hookCd
-  impeach:    { cost: 30, min: 125, max: 145, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
+  impeach:    { cost: 30, min: 130, max: 150, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
   counter:    { cost: 0,  min: 55, max: 70 }, // (V7.1, the user) 두뇌 가속's counter 70–90 → 55–70
   // (V77) 재규: 규언's (G) and 재원's (J) version of each move
   liftG:      { cost: 0,  min: 25, max: 40,  block: 0.40, bf: true },   // 리프팅: 0개 or 5개, liftP each (V7): AURA −liftLow / +liftHigh
@@ -135,10 +135,10 @@ const MOVES = {
   ramja:      { cost: 30, min: 105, max: 120, block: 0.20 },            // 람자홈자홈자홈: the song stuck in their head (ramjaStun), 흥 +1
   zerotwo:    { cost: 25, min: 120, max: 135, block: 0.10 },            // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
   // (V6.1) 은우: 확성기 (basic), 멸공, 애국 행진 (marchBurn: 기본 공격만), 계엄령 (martialStun: a turn stopped)
-  megaphone:  { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
-  anticom:    { cost: 15, min: 75, max: 90,  block: 0.30 },
-  march:      { cost: 25, min: 110, max: 125, block: 0.20 },
-  martial:    { cost: 35, min: 145, max: 160, block: 0.10 },
+  megaphone:  { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
+  anticom:    { cost: 15, min: 80, max: 95,  block: 0.30 },
+  march:      { cost: 25, min: 115, max: 130, block: 0.20 },
+  martial:    { cost: 35, min: 155, max: 170, block: 0.10 },
   // (V6.1) 관현 · 중민: stand-in kits until their concepts are decided
   gPunch:     { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   gKick:      { cost: 10, min: 80, max: 95,  block: 0.30 },
@@ -221,7 +221,7 @@ const TUNE = {
   // 먹방 (each blow he lands eats pandaEat of the target's HP back for him; his move numbers are already halved for it);
   // 폭식 모드 (switch + 4 more of his turns) hits harder and opens 드럼통 폭탄. 드럼통 가두기 stops the target some of the time
   tankAt: 0.5, // V50.5: 탱커 holds only while 조바오 has more than tankAt of his HP (before: always)
-  pandaEat: 0.1, pandaEatMax: 75, gorillaTurns: 4, gorillaDmg: 1.4, gorillaCd: 2, drumCd: 2, bellyStun: 0.2, bellyCd: 4,
+  pandaEat: 0.1, pandaEatMax: 45, gorillaTurns: 4, gorillaDmg: 1.4, gorillaCd: 2, drumCd: 2, bellyStun: 0.2, bellyCd: 4,
   // 카시모 하예성: 전하 (3 at most in one body), 방전's bonus per 전하; a 방전 that cashes in boltStunAt or more stops the target.
   // 사춘기 대폭발: the switch turn + amberTurns more of his own; amberHeal HP back, amberActs actions a turn, 주력 무제한 (full, and nothing costs any),
   // nothing can stop him. When it ends his body breaks apart: he falls. 리즈시절: lizP of his turns his attacks hit ×lizMult
@@ -263,14 +263,14 @@ const TUNE = {
   // (V5.7) 좌익: against leftFoes 코윤 deals leftAtk more and takes leftDef less; 조바오's 드럼통 doesn't work on him (드럼통 가두기 never shuts
   // him in, 드럼통 폭탄 doesn't cut past his defence).
   // 「사회주의」 (engine id social): socialHits blows on every enemy; while it is open every enemy attack and defence increase is gone, and 코윤 has socialSelfDef
-  leftAtk: 0.15, leftDef: 0.15, socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
+  leftAtk: 0.1, leftDef: 0.1, socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
   auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.7, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500)
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
-  rightAt: 0.5, rightDef: 0.65, extremeAtk: 1, extremeDef: 0.5, tempAtk: 0.4, tempDef: 0.2, // (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1) 관현·중민's stand-in passive; (V6.1 결집 is gone) (a stack at each of his turns); 관현·중민's stand-in passive
+  rightAt: 0.5, rightDef: 0.58, extremeAtk: 1, extremeDef: 0.4, tempAtk: 0.4, tempDef: 0.2, // (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1) 관현·중민's stand-in passive; (V6.1 결집 is gone) (a stack at each of his turns); 관현·중민's stand-in passive
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
   // (V6.1: 4 / 3, and every other 능력 at least minCd) (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
   hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 15, liftHigh: 30, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh)
@@ -421,7 +421,7 @@ function newFighter(id, team, slot, o) {
     study: id === 'hyungjin' ? TUNE.studyStart : 0, examCd: 0, examFresh: false, dunkCd: 0, dunkFresh: false,
     sawTech: false, mirror: 0, mirrorNew: false, mirrorCd: 0, mirrorFresh: false, shotCd: 0, shotFresh: false, prodigyCd: 0, prodigyFresh: false,
     // (V77) 야동's 뽀뽀 wait; 코윤: 브레인 악셀's count (enemy actions seen), 좌파 레프트's wait; 규언's AURA, 재원's 신남
-    kissCd: 0, kissFresh: false, brain: 0, hookCd: 0, hookFresh: false, impeach: 0, impeachCd: 0, impeachFresh: false, shootCd: 0, shootFresh: false,
+    kissCd: 0, kissFresh: false, brain: 0, brainAt: 0, hookCd: 0, hookFresh: false, impeach: 0, impeachCd: 0, impeachFresh: false, shootCd: 0, shootFresh: false,
     aura: 0, auraInf: false, hype: 0, groove: 0, zerotwoCd: 0, zerotwoFresh: false, // (V5.7) 자홈's 흥 and 제로투's wait
     // the waits of every other 능력 (CD_KEYS). Written out here, not added in a loop: an object grown key by key turns into a slow hash table
     crossCd: 0, crossFresh: false, flashCd: 0, flashFresh: false, eruptCd: 0, eruptFresh: false, ramjaCd: 0, ramjaFresh: false, heelCd: 0, heelFresh: false,
@@ -565,6 +565,7 @@ function simulate(seed, light, lineup, opts) {
     return teams[side][rot[side][ptr[side]]];
   };
   let turn = 0, winner = null, finisher = null, finBy = null;
+  for (const f of all) if (f.id === 'koyun') f.brainAt = TUNE.brainEvery * enemiesOf(f).length; // (V7.1) 두뇌 가속 charged two or three times as fast in a team fight
   // 실험실 「극단적인 능력」: each fighter's power pushed to the limit from the first turn
   for (const f of all) if (f.awake) {
     if (f.id === 'nanami') f.dress = TUNE.dressMax; // 극단적인 능력: a full 여장괴물 from the first turn
@@ -572,7 +573,7 @@ function simulate(seed, light, lineup, opts) {
     if (f.id === 'geto') f.spirits = TUNE.getoMax + 4;
     if (f.id === 'hyungjin') f.study = TUNE.studyMax; // 공부 100단계부터
     if (f.id === 'hongchan') f.mirror = 1;            // 거울의 방: a mirror that never breaks (it is never used up)
-    if (f.id === 'koyun') f.brain = TUNE.brainEvery;  // (V77) 다 읽히는 상대: 브레인 악셀 charged again after every enemy action
+    if (f.id === 'koyun') f.brain = f.brainAt;        // (V77) 다 읽히는 상대: 브레인 악셀 charged again after every enemy action
     if (f.id === 'jaegyu') { f.aura = TUNE.auraInf + 5; f.auraInf = true; } // (V77) AURA +무한 from the first turn
     if (f.id === 'jaegyuJ') f.hype = 9999;              // (V5.7) 끝없는 신남
     if (f.id === 'jahom') f.groove = TUNE.grooveMax;     // (V5.7) 흥 폭발: 흥 always full, 제로투 without a wait
@@ -742,7 +743,7 @@ function simulate(seed, light, lineup, opts) {
   // (V77) 브레인 악셀 (코윤): after brainEvery enemy actions he reads the next technique aimed at him — it never happens (its 주력 is spent),
   // and his left hand answers at once. Not 한길's (최강) nor any sure hit, not a curse's bite
   function brainOn(op, me, mv, opt) {
-    if (!op || op.id !== 'koyun' || op.hp <= 0 || op.stun > 0 || op.brain < TUNE.brainEvery || opt.minion || opt.counter) return false;
+    if (!op || op.id !== 'koyun' || op.hp <= 0 || op.stun > 0 || op.brain < op.brainAt || opt.minion || opt.counter) return false;
     if (!(opt.shk || isTech(me.id, mv)) || sureOn(me, op)) return false; // (V7.1) 최홍림's blows too: untouched by it, 가스라이팅 alone won 익배 95% of his fights against 코윤
     op.brain = 0; stats.brain++;
     if (!OWN_CD[mv] && !me.awake) { const c = CD_FIELD[mv]; if (c && TUNE[c]) { me[c] = TUNE[c]; me[c.slice(0, -2) + 'Fresh'] = true; } } // (V7.1) a technique that was read waits like one that landed (덩크, 콜파머 슛, 대도's tools … came straight back)
@@ -1791,7 +1792,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.mirror > 0 && alive(me) && !me.awake) { if (me.mirrorNew) me.mirrorNew = false; else if (--me.mirror === 0) push({ t: 'mirrorEnd', a: me.id }); }
     if (me.dom > 0) { if (me.domFresh) me.domFresh = false; else if (--me.dom === 0) closeDomain(me, 'time'); }
     // (V77) 브레인 악셀 counts every enemy action; 신남 wears off
-    if (acted && alive(me)) for (const k of enemiesOf(me)) if (k.id === 'koyun') k.brain = Math.min(TUNE.brainEvery, k.brain + (k.awake ? TUNE.brainEvery : 1));
+    if (acted && alive(me)) for (const k of enemiesOf(me)) if (k.id === 'koyun') k.brain = Math.min(k.brainAt, k.brain + (k.awake ? k.brainAt : 1));
     if (me.impeach > 0) me.impeach--; // (V5.9) 탄핵 wears off a turn at a time
   }
   while (turn < turnCap) {

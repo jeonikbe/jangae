@@ -96,15 +96,23 @@ function liteUnits(f) {
     for (const [k, L] of groups) {
       if (L.length < 2) continue;
       if (!mats.has(k)) mats.set(k, f.mat(0xffffff, { side: THREE.DoubleSide, gradientMap: L[0].material.gradientMap, vertexColors: true }));
-      const g = mergeParts(L.map(c => ({ geo: c.geometry, m: one }))), col = new Float32Array(g.attributes.position.count * 3);
-      let v = 0;
-      for (const c of L) { const q = c.material.color; for (let i = c.geometry.attributes.position.count; i > 0; i--) { col[v++] = q.r; col[v++] = q.g; col[v++] = q.b; } }
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const g = mergeParts(L.map(c => ({ geo: c.geometry, m: one })));
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
       const mesh = new THREE.Mesh(g, mats.get(k)); mesh.userData.baked = true; mesh.scale.copy(L[0].scale); u.add(mesh);
       out.push({ mesh, from: L });
     }
   }
+  paintLite(out);
   return out;
+}
+// the merged corners take the colours of the materials they stand for (again whenever a body changes colour: 조바오's 폭식 모드)
+function paintLite(parts) {
+  for (const { mesh, from } of parts) {
+    const at = mesh.geometry.attributes.color, col = at.array;
+    let v = 0;
+    for (const c of from) { const q = c.material.color; for (let i = c.geometry.attributes.position.count; i > 0; i--) { col[v++] = q.r; col[v++] = q.g; col[v++] = q.b; } }
+    at.needsUpdate = true;
+  }
 }
 const limb = (r0, r1, len, seg) => { const g = new THREE.CylinderGeometry(r0, r1, len, seg || 9); g.translate(0, -len / 2, 0); return g; };
 

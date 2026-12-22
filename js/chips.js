@@ -46,7 +46,7 @@ function chipsFor(id, f, s) {
   else if (id === 'geto' && f.spirits) out.push(['덩어리 ×' + f.spirits, 'on']);
   else if (id === 'hyungjin' && f.study) out.push(['공부 ' + f.study + '/' + TUNE.studyMax, f.study >= TUNE.studyMax ? 'hot' : 'on']);
   else if (id === 'hongchan' && f.mirror > 0) out.push(['거울 준비', 'hot']);
-  else if (id === 'koyun' && f.brain >= TUNE.brainEvery) out.push(['두뇌 가속 준비', 'hot']);
+  else if (id === 'koyun' && f.brain >= f.brainAt) out.push(['두뇌 가속 준비', 'hot']);
   if (id === 'koyun' && !f.extreme && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && LEFT_FOES.has(x))) out.push(['좌익', 'hot']); // (V5.7)
   else if (id === 'jaegyu') out.push([f.auraInf ? 'AURA +무한' : 'AURA ' + (f.aura || 0), f.auraInf || (f.aura || 0) > 0 ? 'hot' : (f.aura || 0) < 0 ? 'warn' : '']); // (V5.7) 규언
   else if (id === 'jaegyuJ' && f.hype > 0) out.push(['신남', 'hot']); // (V5.7) 재원

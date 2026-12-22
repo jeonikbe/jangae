@@ -318,8 +318,8 @@ Object.assign(Fighter.prototype, {
       const bootM = s.boots ? this.mat(s.boots) : null;
       part(capsule(0.072 * legK * (baggy ? 1.2 : 1), 0.056 * legK * (baggy ? 1.3 : 1), 0.42, 16), bootM || (s.shorts ? skin : legM), kn, 0, 0, 0, 0.011);
       if (s.shorts) { // basketball shorts end just over the knee; tall white socks
-        part(lathe([[0.1 * legK, 0.06], [0.104 * legK, -0.04]], 16), legM, kn, 0, 0, 0, 0.008);
-        part(lathe([[0.06 * legK, -0.3], [0.058 * legK, -0.42]], 16), this.mat(0xf2f2f2), kn, 0, 0, 0, 0.006);
+        part(lathe([[0.104 * legK, -0.04], [0.1 * legK, 0.06]], 16), legM, kn, 0, 0, 0, 0.008);
+        part(lathe([[0.058 * legK, -0.42], [0.06 * legK, -0.3]], 16), this.mat(0xf2f2f2), kn, 0, 0, 0, 0.006);
       }
       if (baggy && !s.wraps) part(lathe([[0.085 * legK, -0.43], [0.08 * legK, -0.36], [0.07 * legK, -0.3]], 16), legM, kn, 0, 0, 0, 0.009); // the hem gathered at the ankle
       if (s.wraps) {

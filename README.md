@@ -32,10 +32,10 @@ V7.1 (the user's list, 2026.12.22):
 - Asked for: 자연회복 `restCd` 3 → 4; 코윤 탄핵 `impeachP` 0.35 → 0.25, 재산몰수 `seizeCe` 15 → 10, 두뇌 가속's `counter` 70–90 → 55–70; 규언 strong only once transformed: AURA +무한 `auraInfAtk` 3 → 4, `auraInfDef` 0.5 → 0.7 (transformed he wins about 85% against 2급 and below, 67% against 1급; he transforms in about half his fights).
 - Matchups one passive decided, 2급 and below (1:1, domains off, before → after). Found by switching one rule off at a time:
   - 조바오–은우 99 → 49: 드럼통 폭탄 no longer cuts past 우익 (`DRUM_PROOF`: 코윤, 은우).
-  - 조바오–익배 99 → 14, now 익배's: 스카ㄱㄱ stops 조바오 (`pcLure`), 먹방 takes nothing from 최홍림.
+  - 조바오–익배 99 → 87, still 조바오's (77 after the second pass below): 스카ㄱㄱ stops 조바오 (`pcLure`), 먹방 takes nothing from 최홍림.
   - 익배–코윤 95 → 53: 두뇌 가속 reads 최홍림's blows.
   - 은우–익배 91 → 57: 최홍림's blow goes past 40% of the target's own defence (`mahoPierce`).
-  - Left: 자홈–규언 90 and 재원–규언 91 (they finish him before AURA fills: the user wants him weak until then), 호창–은우 38 → 14 (the longer 자연회복 wait did it), 익배–조바오 86.
+  - Left: 자홈–규언 90 and 재원–규언 90 (they finish him before AURA fills: the user wants him weak until then); 흥 0.15 → 0.1 was tried and only moved the tilt (제웅 and 익배 87% against 자홈).
 - Balance, 1급 and below (released only, domains off, 4000 a pair; targets as in V7): 예성 55.8 · 대도 55.5 | 제웅 42.2 | 자홈 37.6 · 호창 37.4 · 조바오 36.1 | 코윤 33.6 · 은우 32.5 · 익배 32.3 · 재원 31.7 · 규언 31.2; 특급 (not touched) 한길 93.8 · 홍림 91.8 · 야동 88.6. 은우 vs 코윤 52.
 - Domains on (PRE, released only): 한길 98.7 · 야동 89.8 · 홍림 87.0 | 대도 55.6 · 예성 55.2 | 제웅 42.4 | 호창 37.5 · 자홈 37.3 · 조바오 36.2 | 코윤 33.4 · 은우 32.5 · 익배 32.3 · 재원 31.5 · 규언 30.6.
 - Damage moved for it: 익배 mstrike 55–75 → 50–70, nocare 85–100 → 80–95, pcbang 115–130 → 110–125; 조바오 belly 65–80 → 65–85, drum 105–120 → 110–125; 예성 thunder 120–145 → 115–140, pimple 130–160 → 125–155; 코윤 impeach 120–140 → 125–145; 호창 dunk 140–155 → 135–150.
@@ -48,7 +48,17 @@ V7.1 (the user's list, 2026.12.22):
 - Known and left: after 결과로 the AI playing the rest of the player's side does not raise 간이영역 for a teammate when a clash is lost (changing it could make a saved fight replay differently).
 - 최적화 모드: the baked meshes of a joint that differ only in colour become one with the colours in its corners (kit.js `liteUnits`, made the first time a body is seen): 3대3 224 → 158 draw calls, the picture the same to a handful of pixels; no point lamps (`setLamps`); one more step of pixel density (0.5) and quicker to take it. Eye glows that are off are not drawn in either mode.
 - `tools/fuzz58.js` takes a seed, so its parts can run side by side.
-- golden `4820 fights 82fb03fe2f648b1b`, manual `120 manual fights, 2422 stops f1aa791610d90f64`, fuzz 1500 no problems.
+- Second pass, after an inspection (the numbers above are the first pass's). A matchup is "winner–loser, the winner's %", domains on (PRE), before → after:
+  - 먹방 `pandaEatMax` 75 → 45, 조바오's damage up for it: paw 40–60 → 45–65, belly 65–85 → 70–90, drum 110–125 → 125–140. 조바오–익배 87 → 77, 코윤–조바오 82 → 74.
+  - 우익 `rightDef` 0.65 → 0.58, 은우's damage up: megaphone 55–70 → 60–75, anticom 75–90 → 80–95, march 110–125 → 115–130, martial 145–160 → 155–170. 은우–호창 86 → 77, and hardly a fight of his goes to turn 90 now.
+  - 좌익 `leftAtk`, `leftDef` 0.15 → 0.1; impeach 125–145 → 130–150. 극단주의자 `extremeDef` 0.5 → 0.4 (only 코윤 against 은우; 은우 would have won 72, now about 55).
+  - 두뇌 가속 in a team fight takes `brainEvery` actions for every enemy there was at the start (`brainAt`): it charged two or three times as fast there. 코윤's share in random 3v3 without 특급: 71 → 42 (2v2 67 → 40).
+  - 예성 (he gained from 은우's change): wave 95–110 → 90–105, thunder 115–140 → 110–135, pimple 125–155 → 120–150.
+  - Fights that end at turn 90: 3v3 27% → 18%, 2v2 6% → 3%.
+  - PRE, released only: 한길 98.7 · 야동 89.9 · 홍림 87.0 | 대도 56.6 · 예성 54.2 | 제웅 42.3 | 호창 38.5 · 자홈 38.1 · 조바오 37.2 | 익배 34.3 · 코윤 34.1 · 재원 30.8 · 은우 29.2 · 규언 29.0.
+  - Screen: 조바오's 폭식 모드 kept his everyday colours in 최적화 모드 (`paintLite`); the hems and socks of 호창 and 재원 were lathed top to bottom, so inside out: a black band, no socks.
+  - Left: 예성–코윤 near 100 (사춘기 대폭발; 7 without it), 대도–은우 96, 대도–익배 95, 자홈–규언 and 재원–규언 90.
+- golden `4820 fights b1d5527619468804`, manual `120 manual fights, 2349 stops daf1205b1fc391aa`, fuzz 1500 no problems.
 
 V7 (the user's list, 2026.12.20; development moved from the cloud to the user's own computer):
 - 예성 여드름 폭탄 (`pimple`) only during 사춘기 대폭발 (`ready`, `legal`).
