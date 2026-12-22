@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- 축구부 규언 and 재원 (V77–V5.6 the two halves of 재규; V5.7 two fighters, F.jaegyu and F.jaegyuJ) —
-   규언 (리프팅 0~5개, 삑사리 패스, 어어? 드리블, 소녀 슛, AURA) and 재원 (리프팅 10~100개, 완벽한 패스, 슈슈슉 드리블, 콜파머 슛, 신남). ---------- */
+   규언 (리프팅 0~5개, 삑사리 패스, 어어? 드리블, 소녀 슛, AURA) and 재원 (리프팅, 완벽한 패스, 슈슈슉 드리블, 콜파머 슛, 신남). ---------- */
 const JG = 0x2457d6, JGH = 0xa8c0ff;
 const kickTo = (b, from, to, ms, arc, spin) => throwMesh(b, from, to, ms, arc, spin); // (the same ball, kicked again: V78 throwMesh hands it over)
 const goalAt = (A, D, e) => (e.blocked ? D.chestPos().addScaledVector(dirFrom(D, A), 0.95) : D.chestPos());
@@ -131,20 +131,20 @@ async function doAura(e) {
   const A = F[e.a];
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
   hudTurn(e.a);
-  const up = e.n >= 0;
+  const up = e.step >= 0;
   A.hold = true; flow(A, up ? [['hug', 110, EASE.inOut, { q: -0.6 }], ['auraFeel', 190]] : [['auraFeel', 110], ['daze', 230, EASE.inOut, { q: -0.7 }]]);
   // (V5.9) easy to read: a big number, arrows of light going up (or grey ones dripping down), more the higher the AURA already is
   const lvl = clamp(Math.abs(e.aura) / TUNE.auraInf, 0, 1), gnd = new V3(A.pos.x, 0.05, A.pos.z);
-  num(A.headPos(), 'AURA ' + (up ? '▲ +' : '▼ −') + Math.abs(e.n), up ? 'heal' : 'self', -30);
+  num(A.headPos(), 'AURA ' + (!e.step ? '그대로' : (up ? '▲ +' : '▼ −') + Math.abs(e.step)), up ? 'heal' : 'self', -30);
   if (up) {
     emit(ADD, { at: A.pos.clone().add(new V3(0, 0.3, 0)), n: 30 + Math.round(50 * lvl), speed: [0.8, 2.6 + 2 * lvl], dir: UPV, cone: 0.45, color: [0xa8c0ff, 0xffffff, 0x2457d6], size: [0.05, 0.15], life: [0.5, 1.1], drag: 1, grav: -1.5 });
     ring(gnd, 0xa8c0ff, 0.3, 1.2 + 1.4 * lvl, 420); if (lvl > 0.5) pillar(A.pos, 0xa8c0ff, 2.6 + 2 * lvl, 0.55, 700);
     snd('charge', 0.3 + 0.3 * lvl); A.squash(0.4);
   } else {
     emit(DUST, { at: A.headPos(), n: 18, speed: [0.3, 1.2], dir: new V3(0, -1, 0), cone: 0.6, color: [0x8a8fa0, 0x5a5f70], size: [0.06, 0.14], life: [0.6, 1.0], grav: 2.5 });
-    ring(gnd, 0x5a5f70, 1.4, 0.3, 420); A.flash(0x5a5f70, 0.4); sayBubble(() => A.headPos(), '…현타', 0.38, 800);
+    ring(gnd, 0x5a5f70, 1.4, 0.3, 420); A.flash(0x5a5f70, 0.4); sayBubble(() => A.headPos(), '…현타', 0.38, 800, null, 0.3);
   }
-  tag(A, 'AURA ' + (up ? '+' : '−') + Math.abs(e.n) + ' → ' + e.aura + ' (공격력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraAtkK * 100) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraDefK * 100) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
+  tag(A, 'AURA ' + (e.step ? (up ? '+' : '−') + Math.abs(e.step) : '그대로') + ' → ' + e.aura + ' (공격력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraAtkK * 100) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraDefK * 100) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
   hud(e);
   await wait(650);
   A.hold = false; go(A.stance(300));

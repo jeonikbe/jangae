@@ -63,7 +63,7 @@ async function doMeteor(A, D, e) {
   if (!e.copied) await cutinOnce(A.id, 'meteor', '重量', '바벨 낙하');
   A.hold = true; A.face = D.pos; flow(A, [['grab', 130, EASE.inOut, { q: -1.4 }], ['holdUp', 230, null, { q: 1.4 }]]); A.expr('shout', 2400);
   impact({ vig: 0.8, ms: 2200, hold: 0.7 });
-  const hit = e.dodged || e.evaded ? D.pos.clone().addScaledVector(sideOf(d), 1.4) : D.pos.clone();
+  const hit = e.evaded ? D.pos.clone().addScaledVector(sideOf(d), 1.4) : D.pos.clone();
   const bar = barbellMesh(0.55); bar.rotation.y = Math.atan2(d.x, d.z); // (V7.2) across him, from hand to hand
   const held = () => A.handPos('l').lerp(A.handPos('r'), 0.5); // (V7.2) in his hands from the floor up
   addFx(bar, 1500, () => { if (!bar.userData.thrown) bar.position.copy(held()); }); // (V85) thrown away afterwards (it stayed in memory)

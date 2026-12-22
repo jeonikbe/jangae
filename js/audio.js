@@ -68,6 +68,7 @@ const SND = {
   zap() { tone('square', jit(900), 120, 0.18, 0.12); hiss(0.18, 0.4, 'highpass', 3000, 6000); tone('sawtooth', 2400, 300, 0.1, 0.05); },
   land() { tone('sine', 110, 40, 0.2, 0.6); hiss(0.2, 0.32, 'lowpass', 900, 180); },
   cut() { hiss(0.3, 0.3, 'bandpass', 600, 5000, 0, 1.5); tone('triangle', 220, 880, 0.18, 0.12); },
+  gavel() { hiss(0.04, 0.6, 'highpass', 3200, 1500); tone('triangle', jit(620), 210, 0.09, 0.55); tone('sine', jit(300), 120, 0.16, 0.75); hiss(jit(0.12), 0.35, 'bandpass', 900, 300, 0, 1.6); }, // (V7.4) wood on wood: 탕!
   tick() { tone('triangle', 880, 1320, 0.08, 0.18); tone('sine', 1760, 1760, 0.05, 0.05, 0.02); },
   turn() { tone('sine', 523, 523, 0.22, 0.14); tone('sine', 784, 784, 0.34, 0.12, 0.09); tone('triangle', 1046, 1046, 0.3, 0.05, 0.16); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.7 - i * 0.05, 0.2, i * 0.09)); tone('sine', 1568, 1568, 0.9, 0.06, 0.36); },

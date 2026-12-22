@@ -58,27 +58,50 @@ async function doBrain(e) {
   hud(e);
   await wait(700);
 }
-// (V5.9) 탄핵: a huge gavel drops out of the sky on the target; for a while its increases count for nothing
+// (V7.4, the user) a judge's gavel, held level: the handle runs along +z from the wrist end, the head stands across its far end
+const GAVEL_L = 1.9;
+function gavelMesh() {
+  const g = new THREE.Group(), wood = gagMat(0x7a4420), dark = gagMat(0x4a2814), gold = gagMat(0xd4a23a), add = (geo, m, y, z, k) => { const p = outlined(geo, m, k || 1.05); p.position.set(0, y, z); g.add(p); return p; };
+  add(new THREE.CylinderGeometry(0.075, 0.1, GAVEL_L, 12), dark, 0, GAVEL_L / 2, 1.08).rotation.x = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.4, 0.4, 0.72, 22), wood, 0, GAVEL_L);
+  for (const y of [-0.46, 0.46]) add(new THREE.CylinderGeometry(0.46, 0.46, 0.2, 22), wood, y, GAVEL_L); // the two striking faces
+  for (const y of [-0.33, 0, 0.33]) add(new THREE.CylinderGeometry(0.43, 0.43, 0.06, 22), gold, y, GAVEL_L, 1.02);
+  g.rotation.order = 'YXZ';
+  return g;
+}
+// (V5.9; V7.4) 탄핵: "탄핵합니다." — a judge's gavel over their head comes down three times, 탕 탕 탕, and the third is the sentence.
+// For a while the target's increases count for nothing
 async function doImpeach(A, D, e) {
   if (!e.copied) await cutinOnce(A.id, 'impeach', '弾劾', '탄핵');
-  callout('弾劾', '탄핵', CSSC.koyun);
-  A.hold = true; A.face = D.pos; rangedCam(A, D, 4.2);
-  flow(A, [['pokeWL', 80, EASE.inOut], ['pokeL', 90, EASE.back], ['pokeL', 40], ['bonkWL', 105, EASE.inOut]]); snd('tick');
+  callout('弾劾', '탄핵', CSSC.koyun, true);
+  A.hold = true; A.face = D.pos;
+  const d = dirFrom(A, D), s = sideOf(d), H = D.height || 2, clean = !e.blocked && !e.evaded;
+  shotFit(D.pos.clone().addScaledVector(d, -1).setY(H * 0.95), s.clone().multiplyScalar(cam.side > 0 ? 1 : -1).addScaledVector(d, -0.55), 0.08, [boxOf(A), { x: D.pos.x, z: D.pos.z, h: H + 2.5 }], { k: 4.5, fov: 46 });
+  flow(A, [['pokeWL', 80, EASE.inOut], ['pokeL', 90, EASE.back], ['pokeL', 60], ['bonkWL', 110, EASE.inOut]]); snd('tick');
   sayBubble(() => A.headPos(), '탄핵합니다.', 0.44, 1000);
-  await wait(320);
-  const g = new THREE.Group(), head = outlined(new THREE.CylinderGeometry(0.42, 0.42, 1.2, 18), gagMat(0x6b3a1e), 1.06), band = outlined(new THREE.CylinderGeometry(0.44, 0.44, 0.16, 18), gagMat(0xd4a23a), 1.04), grip = outlined(new THREE.CylinderGeometry(0.08, 0.1, 1.5, 10), gagMat(0x4a2814), 1.06);
-  head.rotation.z = Math.PI / 2; band.rotation.z = Math.PI / 2; grip.position.y = 0.8; g.add(head, band, grip);
-  const top = D.pos.clone().add(new V3(0, D.height + 4.5, 0)), hit = D.pos.clone().add(new V3(0, D.height + 0.35, 0));
-  flow(A, [['bonkWL', 130, null, { q: 1 }], ['bonkL', 110, EASE.in2, { q: -1.4 }], ['bonkL', 200], ['receive', 220, EASE.inOut]]); snd('whoosh'); // his arm brings it down
-  await throwMesh(g, top, hit, 260, 0, 0);
-  const at = D.chestPos();
-  if (!e.blocked && !e.evaded) {
-    ring(new V3(D.pos.x, 0.05, D.pos.z), 0xd4a23a, 0.4, 2.6, 420); shock(at, KY, 1.4, 320); sparks(at, 0xffd36b, 14, 1);
-    impact({ at, blur: 0.35, chroma: 0.018, ms: 300 }); camShake(0.55); snd('heavy');
+  const g = gavelMesh(), hitY = H + 0.62, UP = -1.05; // level, its lower face is on their head
+  g.position.copy(D.pos).addScaledVector(d, -GAVEL_L).setY(hitY); g.rotation.set(UP, Math.atan2(d.x, d.z), 0);
+  if (e.blocked) g.position.addScaledVector(d, -0.95); // (off the shield)
+  const fx = addFx(g, 8000, (p, dt, f) => { g.scale.setScalar(Math.min(1, 0.05 + f.t / 0.16)); }); // (it is there until the last blow is done)
+  snd('whoosh'); if (clean && !D.down && !D.trance) flow(D, [['hurtUp', 130, EASE.inOut], ['cover', 170]]); // (sees it coming)
+  await wait(380);
+  const top = () => D.pos.clone().setY(H + 0.1);
+  for (let i = 0; i < 3; i++) {
+    const last = i === 2;
+    flow(A, [['bonkWL', last ? 130 : 85, EASE.inOut], ['bonkL', 70, EASE.in2, { q: -1 }], ['bonkL', 90]]); // his left hand beats time
+    const from = g.rotation.x, up = last ? UP - 0.25 : UP * 0.8;
+    await tween(last ? 170 : 110, p => { g.rotation.x = lerp(from, up, p); }, EASE.out2);
+    await tween(last ? 85 : 75, p => { g.rotation.x = lerp(up, 0, p); }, EASE.in2);
+    snd('gavel'); sayBubble(() => g.position.clone().addScaledVector(d, GAVEL_L).setY(hitY + 0.75), '탕!', last ? 0.62 : 0.46, last ? 700 : 340);
+    ring(top(), 0xffd36b, 0.2, last ? 2.4 : 1.4, last ? 420 : 280); sparks(top(), 0xffd36b, last ? 18 : 8, last ? 1.1 : 0.6); camShake(last ? 0.55 : 0.22);
+    if (clean) { D.squash(last ? -2.2 : -1.3); D.jit = 0.2; if (!last && !D.down && !D.trance) flow(D, [['hurtDown', 45], ['cover', 120, EASE.inOut]]); }
+    if (!last) { hitstop(40); await wait(70); }
   }
-  g.visible = false;
-  await landHit(A, D, e, { at, how: 'down', color: KY, kd: 0.6 });
+  if (clean) { shock(D.chestPos(), KY, 1.4, 320); impact({ at: D.chestPos(), blur: 0.35, chroma: 0.018, ms: 300 }); ring(new V3(D.pos.x, 0.05, D.pos.z), 0xd4a23a, 0.4, 2.6, 420); snd('heavy'); }
+  go(wait(200).then(() => tween(180, p => { g.rotation.x = lerp(0, UP, p); g.scale.setScalar(Math.max(0.01, 1 - p)); }, EASE.in2)).then(() => { fx.life = fx.t; })); // lifted off and gone
+  fx.update = null;
+  await landHit(A, D, e, { at: e.blocked ? goalAt(A, D, e) : D.chestPos(), how: 'down', color: KY, kd: 0.6 });
   if (e.impeach) { tag(D, '탄핵 · ' + e.impeach + '턴 증가 무효', '#ff9ac8', 26); D.jit = 0.25; }
-  await wait(240); camFree(4.5);
+  await wait(280); camFree(4.5);
   go(A.stance(260)); A.hold = false;
 }

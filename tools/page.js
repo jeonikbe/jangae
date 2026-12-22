@@ -1,0 +1,12 @@
+// a page of the game on a clock of its own (graphics card), for ui_leak.js and ui_monkey.js: const { page, errs, close } = await open(site, { w, h, lite })
+const http = require('http'), fs = require('fs'), path = require('path'); process.env.GPU = process.env.GPU === undefined ? '1' : process.env.GPU;
+exports.open = async (ROOT, o) => { o = o || {}; const { launch } = require(path.resolve(ROOT, 'tools/browser.js')), NPM = path.resolve(ROOT, 'lib/three') + '/';
+  const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.jpg': 'image/jpeg' };
+  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const b = await launch(), page = await b.newPage({ viewport: { width: o.w || 1280, height: o.h || 720 } });
+  await page.route(/three(\.js\/r128|@0\.128\.0)/, r => { const u = r.request().url(); r.fulfill({ path: u.includes('three.min') ? NPM + 'build/three.min.js' : NPM + 'examples/js/' + u.split('/examples/js/')[1], contentType: 'text/javascript' }); });
+  await page.route(/fonts\.g/, r => r.abort()); const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); page.on('console', m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text().slice(0, 300)));
+  await page.addInitScript(lite => { try { if (!sessionStorage.getItem('x')) { localStorage.clear(); sessionStorage.setItem('x', '1'); if (lite) localStorage.setItem('jjk3d:lite', '1'); } } catch (e) {} window.__raf = []; window.__now = 1000; window.requestAnimationFrame = cb => { window.__raf.push(cb); return 1; };
+    window.__step = (n, dt) => { for (let i = 0; i < n; i++) { window.__now += dt; const q = window.__raf; window.__raf = []; for (const cb of q) cb(window.__now); } }; performance.now = () => window.__now; }, !!o.lite);
+  await page.goto('http://127.0.0.1:' + srv.address().port + '/', { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(500); await page.evaluate(() => window.__step(10, 33));
+  return { page, errs, close: async () => { await b.close(); srv.close(); } }; };

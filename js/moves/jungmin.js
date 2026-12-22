@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- (V7.3) 중민 (축구부 서포터): 토킥 (doMelee), 스루패스 (어시스트), 마법 스프레이 (doSpray, an event of its own), 택배 크로스 ---------- */
+/* ---------- (V7.3) 중민 (축구부 서포터): 리프팅 (doMelee), 스루패스 (어시스트), 쿨링 브레이크 (doSpray, an event of its own), 택배 크로스 ---------- */
 const JM = 0x6f45b8, JMH = 0xd3bdf2;
 // the ball that comes off the enemy and runs on: to the teammate who moves next, or back to 중민 himself
 async function assistBall(A, D, e) {
@@ -69,11 +69,11 @@ async function doJmCross(A, D, e) {
   await wait(300); camFree(4.5); A.setProp(A.s.prop || null);
   go(A.stance(260)); A.hold = false;
 }
-// 마법 스프레이: he runs over (or bends down to his own knee), a white cloud of it, and it doesn't hurt any more
+// 쿨링 브레이크 (V7.4; was 마법 스프레이): he runs over (or bends down to his own knee), a white cloud of it, and it doesn't hurt any more
 async function doSpray(e) {
   const A = F[e.a], D = F[e.d] || A, self = D === A;
   if (!A || !A.on || A.down) { hud(e); return wait(100); }
-  hudTurn(e.a); callout('', '마법 스프레이', CSSC.jungmin, true);
+  hudTurn(e.a); callout('', '쿨링 브레이크', CSSC.jungmin, true);
   A.hold = true;
   try {
     if (!self) {

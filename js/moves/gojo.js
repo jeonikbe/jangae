@@ -100,7 +100,7 @@ async function doPurple(A, D, e) {
   shock(at, 0x5ff0e6, 3.2, 500); ring(new V3(at.x, 0.05, at.z), 0x9ff8f0, 0.4, 4.2, 600);
   if (!e.blocked && !e.evaded) { cubeBurst(at, ['diamond', 'stone'], 14, 1.4); debris(at, 12, 1.4); }
   impact({ at, blur: 1.1, chroma: 0.03, ms: 600 }); camShake(1.1); lightPulse(at, 0x5ff0e6, 7, 600);
-  await landHit(A, D, e, { at, color: 0x9ff8f0, kd: e.grazed ? 1.4 : 3.8, lift: e.grazed ? 0.35 : 1.2 });
+  await landHit(A, D, e, { at, color: 0x9ff8f0, kd: 3.8, lift: 1.2 });
   letterbox(false);
   await wait(320); camFree(4.5);
   await hopBack(A, D, 4.6, 360);

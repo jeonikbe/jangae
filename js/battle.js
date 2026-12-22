@@ -95,7 +95,7 @@ const UTIL_MV = new Set(['rct', 'rest']);
 // a shorter name where the full one won't fit on a talisman (the full name stays in its label)
 const CARD_NAME = { blue: '용암', red: '피스톤', selfPurple: '폭탄 블록', slash: '정강이', speech: '고함', rika: '어퍼컷', blunt: '립스틱',
   pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', 
-  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '스프레이' };
+  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '쿨링' };
 const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기본 공격', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
   blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', 
   speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', 

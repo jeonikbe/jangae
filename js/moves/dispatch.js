@@ -24,7 +24,7 @@ const ACT_FX = {
   // (V6.1) 은우 · 관현 (관현 on the plain blow until his concept comes)
   megaphone: doMelee, anticom: doAnticom, march: doMarch, martial: doMartial,
   gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee,
-  // (V7.3) 중민 (마법 스프레이 is an event of its own: doSpray)
+  // (V7.3) 중민 (쿨링 브레이크 is an event of its own: doSpray)
   jmToe: doMelee, jmPass: doJmPass, jmCross: doJmCross
 };
 const BIG_SIDE = new Set(['jmCross', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);

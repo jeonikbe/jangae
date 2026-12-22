@@ -335,7 +335,7 @@ const STRIKE = {
   gKick: { gap: 1.4, wind: 'guard', b: [[['chamber', 94, IO]], [['kick', 58, null, { lean: 0.6 }]], [['rhW', 80, IO]], [['rh', 58]]], how: ['push', 'r'], after: [['rhF', 120], ['guard', 170, IO]] },
   gShoulder: { gap: 1.05, wind: 'spring', b: [[['shldW', 94, IO, { q: -0.8 }]], [['shld', 58, null, { lean: 1.4 }]], [['elbowWL', 80, IO]], [['elbowL', 58]]], how: ['push', 'l'], after: [['elbowFL', 110], ['guard', 170, IO]] },
   gFlying: { gap: 1.4, wind: 'spring', b: [[['spring', 94, IO, { q: -1 }]], [['flyKick', 58, null, { hop: [0.45, 190] }]], [['chamberL', 80, IO]], [['flyKickL', 58, null, { hop: [0.55, 240] }]]], how: ['push', 'push'], after: [['reach', 100], ['brake', 130, null, { q: -1 }]] },
-  jmToe: { gap: 1.45, wind: 'settle', b: [[['juggle', 64]], [['settle', 30], ['kickW', 34, IO]], [['kick', 62, null, { lean: 0.9, q: 0.4 }]]], how: ['gut', 'gut'], after: [['kickF', 110], ['passF', 170, IO]] } // (V7.3) 중민
+  jmToe: { gap: 1.45, wind: 'settle', b: [[['juggleL', 61]], [['settle', 49]], [['juggle', 61]], [['settle', 24], ['kickW', 25, IO]], [['kick', 62, null, { lean: 0.9, q: 0.4 }]]], how: ['gut', 'gut', 'gut'], after: [['kickF', 110], ['passF', 170, IO]] } // (V7.3) 중민
 };
 // how each of them gets away again: in the air, and coming down (the rest: hopAway, brake)
 const HOP = { panda: ['spread', 'land'], nanami: ['sassy', 'land'], yuta: ['huff', 'brake'], chaeho: ['pockets', 'settle'], jaegyuJ: ['settle', 'settle'], jogo: ['flex', 'land'], geto: ['spread', 'land'], jahom: ['hairW', 'brake'], hongchan: ['selfie', 'land'] };

@@ -186,7 +186,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>왼손 잽</b><span class="ab-meta">평타 · 피해 {{d('jab')}}</span></div><p>왼손으로 빠르게 잽을 날려요.</p></li>
           <li><div class="ab-head"><b>재산몰수</b><span class="ab-meta">능력1 · 주력 {{c('seize')}} · 피해 {{d('seize')}} · 상대 주력 −{{t('seizeCe')}} (코윤이 가져감) · {{t('minCd')}}턴 쉼</span></div><p>“재산몰수!” 후려치고 주력을 빼앗아요.</p></li>
           <li><div class="ab-head"><b>좌파 드래프트</b><span class="ab-meta">능력2 · 주력 {{c('lefthook')}} · 피해 {{d('lefthook')}} · 방어력 무시 · {{t('hookCd')}}턴 쉼</span></div><p>크게 휘두르는 레프트 훅이에요.</p></li>
-          <li><div class="ab-head"><b>탄핵</b><span class="ab-meta">능력3 · 주력 {{c('impeach')}} · 피해 {{d('impeach')}} · {{p('impeachP')}}% 증가 무효 {{t('impeachTurns')}}턴 · {{t('impeachCd')}}턴 쉼</span></div><p>“탄핵합니다.” 맞은 상대의 공격력·방어력 증가가 잠시 사라져요.</p></li>
+          <li><div class="ab-head"><b>탄핵</b><span class="ab-meta">능력3 · 주력 {{c('impeach')}} · 피해 {{d('impeach')}} · {{p('impeachP')}}% 증가 무효 {{t('impeachTurns')}}턴 · {{t('impeachCd')}}턴 쉼</span></div><p>판사봉을 탕, 탕, 탕! 맞은 상대의 공격력·방어력 증가가 잠시 사라져요.</p></li>
           <li><div class="ab-head"><b>해독제</b><span class="ab-meta">반전술식 · 주력 {{RCT_COST}} · 회복 {{r('rctHeal')}} · 한 판에 {{ch('koyun', 'rctMax')}}번</span></div><p>해독제를 들이켜 회복해요.</p></li>
         </ul>
       </article>
@@ -217,7 +217,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>리프팅 (10~100개)</b><span class="ab-meta">평타 · 피해 {{d('liftJ')}}</span></div><p>공을 계속 띄우다 그대로 차 넣어요.</p></li>
+          <li><div class="ab-head"><b>리프팅</b><span class="ab-meta">평타 · 피해 {{d('liftJ')}}</span></div><p>공을 계속 띄우다 그대로 차 넣어요.</p></li>
           <li><div class="ab-head"><b>완벽한 패스</b><span class="ab-meta">능력1 · 주력 {{c('passJ')}} · 피해 {{d('passJ')}} · 같은 팀 규언 AURA +{{t('passAura')}} · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞히고, 튕긴 공이 규언에게 가요.</p></li>
           <li><div class="ab-head"><b>슈슈슉 드리블</b><span class="ab-meta">능력2 · 주력 {{c('dribJ')}} · 피해 {{d('dribJ')}} · 방어력 무시 · {{t('minCd')}}턴 쉼</span></div><p>좌우로 제치고 들어가요.</p></li>
           <li><div class="ab-head"><b>콜파머 슛</b><span class="ab-meta">능력4 · 주력 {{c('shootJ')}} · 피해 {{d('shootJ')}} · {{t('shootCd')}}턴 쉼</span></div><p>침착하게 감아 차는 필살 슛이에요.</p></li>
@@ -347,7 +347,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>확성기</b><span class="ab-meta">평타 · 피해 {{d('megaphone')}}</span></div><p>확성기로 그대로 때려요.</p></li>
           <li><div class="ab-head"><b>멸공</b><span class="ab-meta">능력1 · 주력 {{c('anticom')}} · 피해 {{d('anticom')}} · {{t('minCd')}}턴 쉼</span></div><p>“멸공!” 외치며 주먹을 내질러요.</p></li>
           <li><div class="ab-head"><b>애국 행진</b><span class="ab-meta">능력2 · 주력 {{c('march')}} · 피해 {{d('march')}} · {{p('marchBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>행진 대열이 상대를 휩쓸어요.</p></li>
-          <li><div class="ab-head"><b>계엄령</b><span class="ab-meta">능력3 · 주력 {{c('martial')}} · 피해 {{d('martial')}} · 정지 {{p('martialStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>확성기로 계엄령을 선포해요.</p></li>
+          <li><div class="ab-head"><b>계엄령</b><span class="ab-meta">능력3 · 주력 {{c('martial')}} · 피해 {{d('martial')}} · 정지 {{p('martialStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>국회의사당 앞에서 확성기로 계엄령을 선포해요.</p></li>
         </ul>
       </article>
       <article class="fighter-card" id="card-gwanhyun" aria-labelledby="codexName-gwanhyun">
@@ -377,9 +377,9 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>토킥</b><span class="ab-meta">평타 · 피해 {{d('jmToe')}}</span></div><p>발끝으로 공을 콕 찔러 차요.</p></li>
+          <li><div class="ab-head"><b>리프팅</b><span class="ab-meta">평타 · 피해 {{d('jmToe')}}</span></div><p>공을 톡톡 띄우다 그대로 차요.</p></li>
           <li><div class="ab-head"><b>스루패스</b><span class="ab-meta">능력1 · 주력 {{c('jmPass')}} · 피해 {{d('jmPass')}} · 다음 차례 동료에게 어시스트 · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞고 흐른 공이 동료에게 가요. <b>어시스트</b>를 받으면 다음 공격 한 번이 공격력 +{{p('assistAtk')}}%. 규언은 AURA +{{t('assistAura')}}, 재원은 바로 신남이에요. 동료가 없으면 자기가 받아요.</p></li>
-          <li><div class="ab-head"><b>마법 스프레이</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>우리 팀에서 체력이 가장 적게 남은 한 명을 고쳐요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
+          <li><div class="ab-head"><b>쿨링 브레이크</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>스프레이로 우리 팀에서 체력이 가장 적게 남은 한 명을 식혀 줘요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
           <li><div class="ab-head"><b>택배 크로스</b><span class="ab-meta">능력3 · 주력 {{c('jmCross')}} · 피해 {{d('jmCross')}} · 우리 팀 모두 주력 +{{t('crossCe')}} · {{t('jmCrossCd')}}턴 쉼</span></div><p>상대 머리 위로 정확히 배달하는 크로스예요.</p></li>
         </ul>
       </article>

@@ -28,6 +28,19 @@ label in a saved game into the new one):
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 
+V7.4 (the user's list, 2026.12.23):
+- 「재원's 완벽한 패스 raises an enemy 규언's AURA」: the engine never did (0 of 978 passes); the screen said so. `push()` writes the turn number into every event's `n`, and the `aura` event kept its step in `n` too, so it was always told as a rise, by the turn number, even when it fell. The step is `e.step` now (11,105 events: what is told is what changed). `n` and `s` belong to every event: nothing of an event's own may go there.
+- 재원 콜파머 슛 185–205 → 200–220 (asked), 주력 25 → 30 and 슈슈슉 드리블 85–100 → 75–90 for it (it is 44% of his actions: +10 alone is worth 6 points). 리프팅 (10~100개) is just 리프팅, without the count in the narration.
+- 중민 nerf: 쿨링 브레이크 (was 마법 스프레이, the user: a football name) heals 100–150 → 80–130. 토킥 is 리프팅 (the id stays `jmToe`), foot to foot, then on to them.
+- 코윤 nerf: 탄핵 130–150 → 125–145.
+- 은우 계엄령: 국회의사당 (`assemblyMesh`: steps, eight columns, the roof, the green dome) rises behind the target and sinks again. 코윤 탄핵: a judge's gavel (`gavelMesh`) comes down three times, 탕 탕 탕 (sound `gavel`), the third is the blow.
+- 규언's AI: `rest` 0.45 → 0.6. He wins 80% once AURA +무한 is reached and 0% before, so every turn he lasts counts, and more damage only makes the fights shorter (attack ×1.5 gave 2 points). 29.5 → 33.9 with none of the user's numbers touched.
+- Balance, 3급 and below only: 은우 anticom 80–95 → 75–90, march 115–130 → 110–125 (은우–코윤 57 → 52).
+- PRE (10000 a pair, released only): 한길 98.8 · 야동 90.6 · 홍림 87.8 | 대도 56.7 · 예성 55.5 | 제웅 45.3 | 조바오 39.6 · 호창 39.5 · 자홈 38.9 | 재원 34.9 · 규언 34.1 · 익배 33.9 · 은우 32.4 · 코윤 31.6 · 중민 30.6 (the last two nerfed on request). 1급 and 2급 not touched. Pairs past 80, all from passives: 예성–코윤 100, 대도–은우 95, 대도–익배 94, 대도–중민 91, 자홈–규언 88, 재원–규언 86, 대도–제웅 82, 예성–호창 81, 제웅–자홈 81.
+- Checked: every move's line in the 도감 (주력, 피해, 쉬는 턴, chances: 89 moves) against what really happens in the fights; about 4,900 presses of whatever button is on the screen (`tools/ui_monkey.js`); fights on fast forward looking for what an event leaves behind (`tools/ui_leak.js`). `tools/sweep.js` tries many balance changes at once. The two moves that waited for a value no event has (`e.grazed`, `e.dodged`) lost it.
+- Known and left for the user: in a team fight a stop runs out on the side's clock, so in 3v3 a third of the 「1턴 정지」 cost the target no turn (2v2 a fifth).
+- golden `4820 fights d65c5aeee5545405`, manual `120 manual fights, 2369 stops d6879422805c0182`, fuzz 2000 no problems.
+
 V7.3 (the user, 2026.12.23: 중민 released, a supporter who likes football like 재원 and 규언, 4급; balance of 1급 and below; bugs):
 - 중민 (`jungmin`, 4급, 1000 HP, 주력 80/100; the stand-in kit is gone). The kit is ours, made to the user's concept:
   - 팀워크 (`f.crew`): while he and at least one teammate stand, everyone on his side (himself too) has `crewAtk` +10% attack and `crewDef` +5% defence. It goes when he falls (`crewSet`).

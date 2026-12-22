@@ -155,7 +155,7 @@ const META = {
   march: { kr: '애국 행진', jp: '', ko: '애국 행진' },
   martial: { kr: '계엄령', jp: '', ko: '계엄령' },
   gPunch: { kr: '주먹', jp: '', ko: '주먹' }, gKick: { kr: '발차기', jp: '', ko: '발차기' }, gShoulder: { kr: '어깨치기', jp: '', ko: '어깨치기' }, gFlying: { kr: '날아차기', jp: '', ko: '날아차기' },
-  jmToe: { kr: '토킥', jp: '', ko: '토킥' }, jmPass: { kr: '스루패스', jp: '', ko: '스루패스' }, spray: { kr: '마법 스프레이', jp: '', ko: '마법 스프레이' }, jmCross: { kr: '택배 크로스', jp: '', ko: '택배 크로스' }, // (V7.3)
+  jmToe: { kr: '리프팅', jp: '', ko: '리프팅' }, jmPass: { kr: '스루패스', jp: '', ko: '스루패스' }, spray: { kr: '쿨링 브레이크', jp: '', ko: '쿨링 브레이크' }, jmCross: { kr: '택배 크로스', jp: '', ko: '택배 크로스' }, // (V7.3)
   first: { kr: '공부 안 해도 1등', jp: '', ko: '공부 안 해도 1등' },
   prodigy: { kr: '재능 폭발', jp: '', ko: '재능 폭발' },
   // (V77) 코윤
@@ -166,7 +166,7 @@ const META = {
   counter: { kr: '두뇌 가속 · 왼손 반격', jp: '', ko: '왼손 반격' },
   // (V77) 규언 (G) / 재원 (J); (V5.7) two fighters
   liftG: { kr: '리프팅', jp: '', ko: '리프팅' },
-  liftJ: { kr: '리프팅 10~100개', jp: '', ko: '리프팅' },
+  liftJ: { kr: '리프팅', jp: '', ko: '리프팅' },
   passG: { kr: '패스 · 삑사리', jp: '', ko: '삑사리 패스' },
   passJ: { kr: '패스 · 완벽', jp: '', ko: '완벽한 패스' },
   dribG: { kr: '드리블 · 어어?', jp: '', ko: '어어? 드리블' },
@@ -284,7 +284,7 @@ const LINES = {
   gShoulder: ['{A}, 어깨로 {D을} 들이받는다.', '{A의} 어깨치기에 {D}, 뒤로 밀려난다.'],
   gFlying: ['{A}, 뛰어올라 {D}에게 날아차기를 꽂는다.', '높이 뛴 {A}, 그대로 {D을} 걷어찬다.'],
   // (V7.3) 중민
-  jmToe: ['{A}, 공을 세워 놓고 발끝으로 {D}에게 콕 찌른다.', '“공 간다!” {A의} 토킥이 {D}에게 날아간다.'],
+  jmToe: ['{A}, 공을 양발로 톡톡 띄운다. 떨어지는 공을 그대로 {D}에게 찬다.', '“받아!” {A}, 리프팅하던 공을 {D}에게 툭 차 준다.'],
   jmPass: ['{A}, 빈 공간을 보고 스루패스를 찌른다. 공이 {D을} 맞고 흐른다.', '“뛰어!” {A의} 스루패스가 {D을} 맞고 굴러간다.'],
   jmCross: ['“택배 왔습니다!” {A의} 크로스가 {D의} 머리 위로 정확히 배달된다.', '{A}, 공을 높이 감아 올린다. 택배 크로스가 {D의} 머리에 떨어진다.'],
   stunRamja: ['람자홈자홈자홈이 머리에서 떠나지 않는다. {A}, 한 턴 동안 멍하니 따라 부른다.', '{A}, 노래가 귀에 박혀 아무것도 못 한다.'],
@@ -294,7 +294,7 @@ const LINES = {
   jab: ['{A}, 왼손 잽을 툭 날린다. 오른손은 주머니에 넣은 채다.', '“왼손으로 충분해.” {A의} 왼손 잽이 {D의} 턱을 친다.', '{A}, 왼손으로만 {D을} 콕콕 찌른다.'],
   seize: ['“이건 이제 다 같이 나눠 쓰는 거야.” {A}, {D의} 주머니를 뒤져 재산을 몰수한다!', '{A}, 서류 한 장을 내민다. 「재산몰수」. {D의} 주력이 빠져나간다.'],
   lefthook: ['{A}, 몸을 크게 비틀어 왼손 훅을 꽂는다. 「좌파 드래프트」! 바람이 {D의} 방어를 뚫고 지나간다.', '“왼쪽으로 기울어라.” {A의} 드래프트가 {D의} 옆구리를 파고든다!'],
-  impeach: ['“탄핵합니다.” {A}, 거대한 의사봉을 {D}에게 내리친다! 쾅!', '{A}, 탄핵 소추안을 펼친다. 하늘에서 의사봉이 {D} 위로 떨어진다!'],
+  impeach: ['“탄핵합니다.” {A}, 판사봉을 {D의} 머리 위로 내리친다. 탕! 탕! 탕!', '{A}, 판결문을 읽는다. “주문, {D을} 파면한다.” 탕! 탕! 탕!'],
   counter: ['읽어 둔 그대로다. {A의} 왼손이 빈틈으로 바로 꽂힌다.', '“거기로 올 줄 알았어.” {A}, 왼손으로 받아친다.'],
   // (V77) 규언 · 재원
   liftG: ['규언, 공을 차올린다. 리프팅하던 공을 {D}에게 걷어찬다.', '“봐, 리프팅.” 규언, 공을 튕기다 {D}에게 그대로 찬다.'],
@@ -318,7 +318,7 @@ const DOM = {
 };
 const FIN = { strike: '곡괭이질', claw: '겨드랑이 펀치', blackflash: '크리티컬', blue: '용암 양동이', red: '피스톤 펀치', purple: '다이아 검', selfPurple: '폭탄 블록', dismantle: '방귀', cleave: '발냄새', fuga: '양말 투척', world: '한 달 안 씻은 몸', shrine: '쓰레기장', void: '모루 지옥', swords: '소인국', tool: '코딱지', rope: '손키스', amp: '영역전연', copy: '따라 하기', slash: '정강이 차기', speech: '「내려다보지 마」', rika: '점프 어퍼컷', beam: '163의 분노', blunt: '립스틱 바르기', ratio: '여장하기', collapse: '러시아형 부르기', hammer: '광대뼈 치기', nail: '광대 연타', hairpin: '광대 폭발', resonance: '광대 승천', fist: '돌진', cloud: '학폭 보내기', soul: '돈 훔치기', spear: '이어폰 훔치기', bleed: '출혈', mstrike: '아으', nocare: '안궁금해', pcbang: '스카ㄱㄱ', mahoraga: '최홍림', garden: '밤샘 피시방', paw: '드럼통 던지기', belly: '드럼통 가두기', drum: '드럼통 폭탄', gorilla: '폭식 모드', decision: '판정', rod: '기름 손 펀치', bolt: '여드름 짜기', pimple: '여드름 폭탄', thunder: '고름 레이저', wave: '피지 폭풍', amber: '사춘기 대폭발의 대가', gfist: '뱃살 펀치', curse: '토해 내기', bite: '덩어리의 공격', horde: '폭풍 구토', uzumaki: '「역류」', jfist: '근육 펀치', insects: '드롭킥', erupt: '바닥 내려찍기', meteor: '바벨 낙하', volcano: '헬스장', scald: '근육통',
   angying: '앙잉 추가타', pen: '샤프 찌르기', quiz: '쪽지 시험', book: '문제집 내려치기', exam: '수능 한 방', dribble: '드리블 돌파', cross: '크로스오버', three: '3점슛', dunk: '덩크', court: '농구 코트',
-  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gPunch: '주먹', gKick: '발차기', gShoulder: '어깨치기', gFlying: '날아차기', jmToe: '토킥', jmPass: '스루패스', jmCross: '택배 크로스',
+  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gPunch: '주먹', gKick: '발차기', gShoulder: '어깨치기', gFlying: '날아차기', jmToe: '중민의 리프팅', jmPass: '스루패스', jmCross: '택배 크로스',
   bag: '핸드백 후리기', heel: '하이힐 찍기', kiss: '뽀뽀 세례', twirl: '드레스 회오리', monster: '여장괴물 강림', toilet: '오줌받아라',
   butt: '광대 박치기', poke: '뾰족 광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', hell: '광대지옥',
   jab: '왼손 잽', poison: '독 바르기', seize: '재산몰수', lefthook: '좌파 드래프트', impeach: '탄핵', counter: '두뇌 가속 반격', poisonTick: '독',
@@ -390,7 +390,7 @@ function describe(e) {
         if (e.ceGain) text += ' (속공 · 주력 +' + e.ceGain + ')';
         if (e.selfDmg) text += fmt(' 폭발에 휘말려 {A}도 ' + e.selfDmg + '의 피해를 입었다!', ctx);
         if (e.sure && e.a !== 'gojo') text += ' 영역 안이라 반드시 맞는다.';
-        if (e.mv === 'liftG' || e.mv === 'liftJ') text += ' (리프팅 ' + (e.mv === 'liftG' ? e.lift : 10 + e.v % 91) + '개)';
+        if (e.mv === 'liftG') text += ' (리프팅 ' + e.lift + '개)';
         if (e.liftAura) text += (e.lift ? ' 다섯 개 성공! AURA +' : ' 하나도 못 띄웠다. AURA −') + Math.abs(e.liftAura) + '.';
         if (e.seize) text += fmt(' 재산몰수! {D의} 주력 −' + e.seize + ', 그만큼 {A이} 가져갔다.', ctx);
         if (e.aura !== undefined) text += ' 완벽한 패스를 받은 규언, AURA +' + TUNE.passAura + '. (지금 AURA ' + e.aura + ')';
@@ -441,7 +441,7 @@ function describe(e) {
       return { who: e.a, title: nm, line: RCT_LINE[e.a] ? fmt(RCT_LINE[e.a], ctx) : line('rct', e.v, ctx), amt: '+' + e.heal, amtKind: 'heal' };
     }
     case 'spray': // (V7.3) 중민
-      return { who: e.a, title: '마법 스프레이', line: (e.d === e.a ? fmt(e.v % 2 ? '“칙, 칙—” {A}, 아픈 곳에 스프레이를 뿌린다. 거짓말처럼 안 아프다.' : '{A}, 벌떡 일어나 스프레이를 칙 뿌린다. 다 나았다.', ctx) : fmt(e.v % 2 ? '{A}, {D}에게 달려가 스프레이를 칙 뿌린다. 거짓말처럼 안 아프다.' : '“괜찮아, 뛸 수 있어!” {A}, {D의} 다친 곳에 스프레이를 뿌린다.', ctx)) + (e.clear ? ' 나쁜 상태도 모두 사라졌다.' : ''), amt: '+' + e.heal, amtKind: 'heal' };
+      return { who: e.a, title: '쿨링 브레이크', line: (e.d === e.a ? fmt(e.v % 2 ? '“잠깐, 쿨링 브레이크!” {A}, 아픈 곳에 스프레이를 칙 뿌린다.' : '{A}, 잠깐 숨을 돌리며 스프레이를 칙 뿌린다. 다시 뛸 수 있다.', ctx) : fmt(e.v % 2 ? '“쿨링 브레이크!” {A}, {D}에게 달려가 스프레이를 칙 뿌린다.' : '“괜찮아, 뛸 수 있어!” {A}, {D의} 다친 곳을 스프레이로 식혀 준다.', ctx)) + (e.clear ? ' 나쁜 상태도 모두 사라졌다.' : ''), amt: '+' + e.heal, amtKind: 'heal' };
     case 'stun':
       return { who: e.a, title: '행동 불가', line: line(e.by === 'void' ? 'stun' : e.by === 'blackflash' ? 'stunBf' : e.by === 'pcbang' ? 'stunPcbang' : e.by === 'belly' ? 'stunBelly' : e.by === 'cross' ? 'stunCross' : e.by === 'flash' ? 'stunFlash' : e.by === 'bolt' ? 'stunBolt' : e.by === 'erupt' ? 'stunErupt' : e.by === 'heel' ? 'stunHeel' : e.by === 'twirl' ? 'stunTwirl' : e.by === 'rise' ? 'stunRise' : e.by === 'shootJ' ? 'stunShoot' : e.by === 'ramja' ? 'stunRamja' : e.by === 'martial' ? 'stunMartial' : 'stunTool', e.v, ctx) };
     case 'summon':
@@ -537,7 +537,7 @@ function describe(e) {
       return { who: e.a, title: '두뇌 가속', line: fmt('{A}, ' + (e.shk ? '최홍림의' : '{D의}') + ' 「' + META[e.mv].ko + '」을 미리 읽었다! 기술은 나오지 않고' + (e.shk || !MOVES[e.mv].cost ? '' : ' (주력은 그대로 쓰였다)') + ', 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
     case 'aura': { // (V77) 규언's turn: AURA up or down
       const pa = Math.round(e.aura * TUNE.auraAtkK * 100), pd = Math.round(e.aura * TUNE.auraDefK * 100), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = ±1% atk, ±1% def
-      return { who: e.a, title: 'AURA ' + (e.n >= 0 ? '+' : '−') + Math.abs(e.n), line: (e.n >= 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%)', amt: (e.n >= 0 ? '+' : '−') + Math.abs(e.n), amtKind: e.n >= 0 ? 'crit' : 'block' };
+      return { who: e.a, title: 'AURA ' + (e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '그대로'), line: (!e.step ? '규언, 눈을 감고 AURA를 느껴 본다. 아무 변화도 없다.' : e.step > 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%)', amt: e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '±0', amtKind: e.step >= 0 ? 'crit' : 'block' };
     }
     case 'auraInf':
       return { who: e.a, title: 'AURA +무한', line: '규언의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 규언은 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 더는 AURA가 줄지 않는다.', amt: '∞', amtKind: 'crit' };

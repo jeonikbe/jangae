@@ -289,7 +289,7 @@ const MELEE = {
   liftG: { seq: [['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
     seq0: [['juggle', 150], ['stanceJg', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
   liftJ: { seq: [['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 },
-  jmToe: { seq: [['juggle', 75, 'tap'], ['stanceJm', 75], ['kickR', 75, 'hit']], color: 0xd3bdf2, soccer: 2 } // (V7.3) 중민: up once, then off the toe
+  jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xd3bdf2, soccer: 2 } // (V7.4) 중민's 리프팅: from foot to foot, then on to them
 };
 async function doMelee(A, D, e) {
   await doMeleeNoHop(A, D, e);

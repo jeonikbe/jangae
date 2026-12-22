@@ -25,7 +25,7 @@ const CHAR = {
   jaegyu: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 규언 (V77–V5.6 one half of 재규): AURA
   jaegyuJ: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 재원 (V77–V5.6 the other half of 재규): 신남
   jahom:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 자홈 (짜파게티 머리·람자홈자홈자홈·제로투): 흥
-  // (V6.1) 4급: 은우 (극우청년: 계엄령), 관현 (unreleased, concept to come: a plain stand-in kit), (V7.3) 중민 (축구부 서포터: 어시스트, 마법 스프레이)
+  // (V6.1) 4급: 은우 (극우청년: 계엄령), 관현 (unreleased, concept to come: a plain stand-in kit), (V7.3) 중민 (축구부 서포터: 어시스트, 쿨링 브레이크)
   eunwoo:   { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   gwanhyun: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   jungmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }
@@ -118,17 +118,17 @@ const MOVES = {
   jab:        { cost: 0,  min: 45, max: 60,  block: 0.40, bf: true },
   seize:      { cost: 10, min: 65, max: 80, block: 0.30 },
   lefthook:   { cost: 20, min: 85, max: 100, block: 0.20 },   // (V5.9) 좌파 드래프트 (was 좌파 레프트): past the target's own defence; hookCd
-  impeach:    { cost: 30, min: 130, max: 150, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
+  impeach:    { cost: 30, min: 125, max: 145, block: 0.10 },   // (V5.9) 탄핵: for impeachTurns of the target's turns its attack and defence increases are gone; impeachCd
   counter:    { cost: 0,  min: 55, max: 70 }, // (V7.1, the user) 두뇌 가속's counter 70–90 → 55–70
   // (V77) 재규: 규언's (G) and 재원's (J) version of each move
   liftG:      { cost: 0,  min: 25, max: 40,  block: 0.40, bf: true },   // 리프팅: 0개 or 5개, liftP each (V7): AURA −liftLow / +liftHigh
-  liftJ:      { cost: 0,  min: 30, max: 50,  block: 0.40, bf: true },   // 리프팅 10~100개
+  liftJ:      { cost: 0,  min: 30, max: 50,  block: 0.40, bf: true },   // 리프팅 (V7.4, the user: just that; was 리프팅 10~100개)
   passG:      { cost: 10, min: 50, max: 65,  block: 0.30 },             // 패스: 삑사리
   passJ:      { cost: 0, min: 70, max: 85, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
   dribG:      { cost: 15, min: 80, max: 95, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
-  dribJ:      { cost: 10, min: 85, max: 100, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
+  dribJ:      { cost: 10, min: 75, max: 90, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
   shootG:     { cost: 30, min: 85, max: 100, block: 0.10 },             // 슛: 소녀 슛
-  shootJ:     { cost: 25, min: 185, max: 205, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
+  shootJ:     { cost: 30, min: 200, max: 220, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
   // (V5.7) 자홈: 짜파게티 머리, 람자홈자홈자홈, 제로투. 람자홈 leaves him 흥 (grooveMax at most, kept all fight), and 제로투 hits +grooveK a 흥
   hairWhip:   { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
   sauce:      { cost: 10, min: 70, max: 85, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
@@ -136,15 +136,15 @@ const MOVES = {
   zerotwo:    { cost: 25, min: 120, max: 135, block: 0.10 },            // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
   // (V6.1) 은우: 확성기 (basic), 멸공, 애국 행진 (marchBurn: 기본 공격만), 계엄령 (martialStun: a turn stopped)
   megaphone:  { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
-  anticom:    { cost: 15, min: 80, max: 95,  block: 0.30 },
-  march:      { cost: 25, min: 115, max: 130, block: 0.20 },
+  anticom:    { cost: 15, min: 75, max: 90,  block: 0.30 },
+  march:      { cost: 25, min: 110, max: 125, block: 0.20 },
   martial:    { cost: 35, min: 155, max: 170, block: 0.10 },
   // (V6.1) 관현: a stand-in kit until his concept is decided
   gPunch:     { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   gKick:      { cost: 10, min: 80, max: 95,  block: 0.30 },
   gShoulder:  { cost: 20, min: 110, max: 125, block: 0.20 },
   gFlying:    { cost: 30, min: 140, max: 155, block: 0.10 },
-  // (V7.3) 중민 (축구부 서포터): 토킥, 스루패스 (off the enemy to whoever of his side moves next: 어시스트), 마법 스프레이 (heals and clears one of
+  // (V7.3) 중민 (축구부 서포터): 리프팅 (V7.4; was 토킥, the id stays), 스루패스 (off the enemy to whoever of his side moves next: 어시스트), 쿨링 브레이크 (V7.4; was 마법 스프레이; heals and clears one of
   // his side), 택배 크로스 (주력 for his whole side). Alone, all of it goes to himself
   jmToe:      { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   jmPass:     { cost: 10, min: 80, max: 95,  block: 0.30 },
@@ -275,8 +275,8 @@ const TUNE = {
   rightAt: 0.5, rightDef: 0.59, extremeAtk: 1, extremeDef: 0.4, tempAtk: 0.4, tempDef: 0.2, // (tempAtk, tempDef: 관현's stand-in passive) (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
   // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 1인 2역 (soloAtk, soloDef: when no
   // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
-  // 마법 스프레이 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
-  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.35, soloDef: 0.2, assistAtk: 0.3, sprayHeal: [100, 150], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
+  // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
+  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.35, soloDef: 0.2, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
   // (V6.1: 4 / 3, and every other 능력 at least minCd) (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
   hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 15, liftHigh: 30, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh)
@@ -340,7 +340,7 @@ const AI = {
   hongchan: aiOf({ mirror: 0.98, ce: 2.082, stop: 0.9, kill: 210, rest: 0.45 }),
   chaeho: aiOf({ rest: 0.4, ce: 0.515, burn: 0.42, heal: 0.6 }),
   koyun: aiOf({ ce: 0.5, rest: 0.45 }),
-  jaegyu: aiOf({ ce: 1.21, rest: 0.45, burn: 0.54 }),
+  jaegyu: aiOf({ ce: 1.21, rest: 0.6, burn: 0.54 }), // (V7.4) rest 0.45 → 0.6: every turn he lasts fills AURA, and he hardly ever wins without +무한
   jaegyuJ: aiOf({ ce: 1.21, rest: 0.45, burn: 0.54 }),
   jahom: aiOf({ ce: 1.2, rest: 0.45 }),
   eunwoo: aiOf({ ce: 1.2, rest: 0.45, stop: 1, burn: 0.5 }), gwanhyun: aiOf({ ce: 1.2, rest: 0.45 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, assist: 0.8 })
@@ -539,6 +539,8 @@ function simulate(seed, light, lineup, opts) {
     for (const f of all) { o[f.id] = Object.assign({}, f); if (f.summons.length) o[f.id].summons = f.summons.map(x => Object.assign({}, x)); }
     return o;
   };
+  // (V7.4) n and s belong to every event (the turn, the snapshot): an event may not keep anything of its own there. AURA's step was in n, so the
+  // turn number wrote over it and 규언's AURA was told as rising (by the turn number) even when it fell
   const push = e => { e.n = turn; if (!light) e.s = snap(); ev.push(e); return e; };
   const coin = rng() < 0.5 ? 0 : 1, first = O.first === 0 || O.first === 1 ? O.first : coin;
   // 후공 보정: the side that moves second starts with a little more 주력
@@ -641,7 +643,7 @@ function simulate(seed, light, lineup, opts) {
   const targetsOf = me => { const es = enemiesOf(me), tk = es.find(o => o.id === 'panda' && o.hp > o.maxHp * TUNE.tankAt); return tk ? [tk] : es; };
   // 거울 셀카: the mirror a blow at f runs into — f's own, or (mirrorTeam) a teammate's
   const mirrorFor = f => (f.mirror > 0 ? f : TUNE.mirrorTeam ? alliesOf(f).find(x => x.mirror > 0) || null : null);
-  // (V7.3) 스루패스 and 마법 스프레이 (중민): the 어시스트 goes to whoever of his side moves next; the spray to whoever has the least of its HP left.
+  // (V7.3) 스루패스 and 쿨링 브레이크 (중민): the 어시스트 goes to whoever of his side moves next; the spray to whoever has the least of its HP left.
   // Alone, both are his own. 익배 standing back while 최홍림 fights gets neither
   const nextMate = me => { const T = teams[me.team], R = rot[me.team]; for (let i = 1; i <= R.length; i++) { const m = T[R[(ptr[me.team] + i) % R.length]]; if (m !== me && alive(m) && !m.trance) return m; } return me; };
   const sprayTarget = me => teams[me.team].filter(f => alive(f) && !f.trance && !wet(f) && f.hp < f.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || null;
@@ -1125,7 +1127,7 @@ function simulate(seed, light, lineup, opts) {
     push({ t: 'rct', a: me.id, d: target.id, heal: healed, v: rint(0, 99) });
   }
 
-  // (V7.3) 마법 스프레이 (중민): one of his side gets sprayHeal back, and whatever ails it is gone (all but what an open domain does)
+  // (V7.3) 쿨링 브레이크 (중민): one of his side gets sprayHeal back, and whatever ails it is gone (all but what an open domain does)
   function spray(me) {
     const t = sprayTarget(me) || me;
     me.ce -= costOf(me, MOVES.spray.cost);
@@ -1754,7 +1756,7 @@ function simulate(seed, light, lineup, opts) {
     }
     // (V77) AURA on 규언's turns, 신남 on 재원's (V5.7: two fighters)
     if ((me.id === 'jaegyu' || me.id === 'jaegyuJ') && alive(me)) {
-      if (me.id === 'jaegyu' && !me.auraInf) { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, n: up ? n : -n, aura: me.aura }); gutsCheck(); }
+      if (me.id === 'jaegyu' && !me.auraInf) { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, step: up ? n : -n, aura: me.aura }); gutsCheck(); }
       if (me.id === 'jaegyuJ' && me.hype > 0 && me.hype < 9999) me.hype--; // (V5.9) 신남 lasts until his next turn (the blows he takes in between included)
       if (me.id === 'jaegyuJ' && me.hype === 0 && rng() < TUNE.hypeP) { me.hype = TUNE.hypeTurns; push({ t: 'hype', a: me.id, turns: me.hype }); }
     }
