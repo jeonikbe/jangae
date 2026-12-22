@@ -12,7 +12,7 @@ async function doFlash(A, D, e) {
   if (!e.blocked) { camFlash(D.headPos(), 1.4); screenFlash('w'); }
   flow(A, [['aim', 120], ['winHn', 190, EASE.inOut]]);
   await landHit(A, D, e, { at, how: 'up', color: HNW, flash: 0xffffff, kd: 0.5 });
-  if (e.stunned) { D.dazed = true; setTimeout(() => { D.dazed = false; }, 900); }
+  if (e.stunned) { D.dazed = true; later(900, () => { D.dazed = false; }); }
   await wait(220); camFree(4.5);
   await hopBack(A, D, 4.6, 360);
 }

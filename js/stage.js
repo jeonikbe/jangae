@@ -533,7 +533,15 @@ function setCap(who, title, line) {
   capEl.style.setProperty('--wc', lead && CSSC[lead] ? CSSC[lead] : '#3a3f5c'); // the band's edge takes the speaker's colour
   capEl.querySelector('.ttl').textContent = title || '';
   capEl.querySelector('.txt').textContent = line || '';
+  fitCap();
   capEl.classList.remove('in'); void capEl.offsetWidth; capEl.classList.add('in');
+}
+// (V7.4) the whole line is there to read: one too long for its box is set smaller and in more lines (on a phone one line in eight used to end in 「…」)
+function fitCap() {
+  const t = capEl.querySelector('.txt'); capEl.classList.remove('f1', 'f2');
+  if (t.scrollHeight <= t.clientHeight + 2) return;
+  capEl.classList.add('f1');
+  if (t.scrollHeight > t.clientHeight + 2) capEl.classList.replace('f1', 'f2');
 }
 function capEvent(e) {
   let d;

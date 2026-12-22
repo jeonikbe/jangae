@@ -35,7 +35,7 @@ async function doPass(A, D, e) {
     await kickTo(b, foot, mf, 300, 0.4, 6); snd('tick');
     mate.hold = true; mate.face = D.pos; flow(mate, [['shin', 60], ['kickF', 160]]); sayBubble(() => mate.headPos(), '나이스!', 0.38, 700);
     await kickTo(b, mf, to, 260, 0.3, 8);
-    setTimeout(() => { if (!mate.down) { mate.hold = false; go(mate.stance(260)); } }, 320);
+    later(320, () => { if (!mate.down) { mate.hold = false; go(mate.stance(260)); } });
   } else if (good) await kickTo(b, foot, to, 320, 0.5, 8);
   else {
     const off = A.pos.clone().addScaledVector(d, 1.5).addScaledVector(sideOf(d), 1.7).setY(0.5);

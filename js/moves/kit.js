@@ -200,7 +200,7 @@ async function landHit(A, D, e, o) {
   let dy = 26;
   const t = (txt, c) => { tag(D, txt, c, dy); dy += 26; };
   if (e.burn) t(e.mv === 'spear' ? '이어폰을 도둑맞음 · 다음 행동은 기본 공격만' : e.mv === 'nocare' ? '김빠짐 · 다음 행동은 기본 공격만' : '허둥지둥 · 다음 행동은 기본 공격만', '#ffd36b');
-  if (e.stunned) { t(e.mv === 'pcbang' ? 'PC방에 붙잡힘 · 행동 불가 1턴' : '행동 불가 1턴', '#ffe27a'); if (e.mv !== 'pcbang') { D.dazed = true; setTimeout(() => { D.dazed = false; }, 700); } }
+  if (e.stunned) { t(e.mv === 'pcbang' ? 'PC방에 붙잡힘 · 행동 불가 1턴' : '행동 불가 1턴', '#ffe27a'); if (e.mv !== 'pcbang') { D.dazed = true; later(700, () => { D.dazed = false; }); } }
   if (e.sure && A.id !== 'gojo') t('필중', '#ffffff'); // (한길's 최강 makes every blow sure: no tag for it)
   if (e.gap) t('미세한 틈새 · 모든 방어 무시', CSSC.yuta);
   else if (e.pierceAll) t('모든 방어 무시', '#ffffff');

@@ -1,0 +1,17 @@
+// node moves.js <site> <fights a pair> [ids]: is any move of a kit far too weak or too strong? For every move of the released fighters of 2급 and below (or the ids given):
+// its share of the actions in 1:1 and 3v3, what one use does on average, and what the win rate loses when the move is switched off
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), path = require('path'), os = require('os');
+if (!isMainThread) {
+  const E = require(path.resolve(workerData.site) + '/js/engine.js'), foes = E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x) && E.GRADE_N[x] > 0), OWN = ['rest', 'rct', 'spray', 'core', 'summon', 'mirror'];
+  const moveOf = (e, id) => (e.a !== id || e.counter || e.shk ? null : e.mv || (OWN.includes(e.t) ? e.t : null));
+  parentPort.on('message', j => { if (!j) return process.exit(0); if (j.off) E.MOVES[j.off].off = true; let w = 0, n = 0, a = 0, a3 = 0; const U = {}, U3 = {};
+    for (const f of foes) if (f !== j.id) for (let k = 0; k < workerData.N; k++) { const sw = k & 1, g = E.simulate((k * 2654435761 + f.charCodeAt(0) * 977 + f.length * 31) >>> 0, true, sw ? [[f], [j.id]] : [[j.id], [f]], { first: (k >> 1) & 1, noDomain: true }); if ((g.winner === 0) !== !!sw) w++; n++; if (!j.off) for (const e of g.ev) { const mv = moveOf(e, j.id); if (!mv) continue; a++; const u = U[mv] || (U[mv] = { n: 0, d: 0 }); u.n++; u.d += e.dmg || 0; } }
+    if (!j.off) { let s = 7; const r = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) / 16777216; }; for (let k = 0; k < workerData.N * 2; k++) { const q = foes.filter(x => x !== j.id); for (let i = q.length - 1; i > 0; i--) { const z = Math.floor(r() * (i + 1)); [q[i], q[z]] = [q[z], q[i]]; } for (const e of E.simulate(k * 7919, true, [[j.id, q[0], q[1]], q.slice(2, 5)], {}).ev) { const mv = moveOf(e, j.id); if (mv) { a3++; U3[mv] = (U3[mv] || 0) + 1; } } } }
+    if (j.off) delete E.MOVES[j.off].off; parentPort.postMessage({ i: j.i, w: 100 * w / n, U, U3, a, a3 }); });
+} else {
+  const [, , site, N, only] = process.argv, E = require(path.resolve(site) + '/js/engine.js'), ids = only ? only.split(',') : E.CHAR_IDS.filter(x => !E.UNRELEASED.includes(x) && E.GRADE_N[x] >= 2), jobs = [];
+  for (const id of ids) { jobs.push({ id }); for (const mv of E.SLOTS[id].slice(1)) if (mv) jobs.push({ id, off: mv }); } jobs.forEach((j, i) => { j.i = i; });
+  const W = Math.max(1, Math.min(14, os.cpus().length - 2)); let q = 0, live = W; for (let i = 0; i < W; i++) { const w = new Worker(__filename, { workerData: { site, N: +N } }), next = () => w.postMessage(q < jobs.length ? jobs[q++] : null); w.on('message', r => { Object.assign(jobs[r.i], r); next(); }); w.on('exit', () => { if (!--live) print(); }); next(); }
+  const EV = { gorilla: 'core', gaslight: 'summon' }, pc = (x, y) => (100 * x / y).toFixed(0).padStart(3) + '%';
+  function print() { for (const id of ids) { const b = jobs.find(j => j.id === id && !j.off); console.log(E.GRADE_N[id] + '급 ' + id + ' ' + b.w.toFixed(1)); for (const mv of E.SLOTS[id]) { if (!mv) continue; const k = EV[mv] || mv, u = b.U[k] || { n: 0, d: 0 }, M = E.MOVES[mv], o = jobs.find(j => j.id === id && j.off === mv); console.log('   ' + mv.padEnd(10) + (M.cost + '/' + M.min + '–' + M.max).padEnd(12) + '1:1 ' + pc(u.n, b.a) + '  3v3 ' + pc(b.U3[k] || 0, b.a3) + '  does ' + (u.n ? (u.d / u.n).toFixed(0) : '-').padStart(4) + (o ? '  without it ' + (o.w - b.w >= 0 ? '+' : '') + (o.w - b.w).toFixed(1) : '')); } } }
+}

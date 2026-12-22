@@ -239,6 +239,9 @@ function tween(ms, fn, ease) {
   return new Promise((res, rej) => tweens.push({ t: 0, d: Math.max(0.001, ms / 1000), fn, ease: ease || EASE.inOut, id, res, rej }));
 }
 const go = p => { if (p && p.catch) p.catch(() => {}); return p; }; // fire and forget
+// (V7.4) something a little later, on the game's own clock: it keeps to the speed, waits out a pause, and is dropped when the fight is cut short
+// (setTimeout did none of that: at 3× it let a body go in the middle of its next move, and after 결과로 it broke 규언's winning pose)
+const later = (ms, fn) => go(wait(ms).then(fn));
 function abortAll() {
   runId++;
   for (const x of timers.splice(0)) x.rej(ABORT);

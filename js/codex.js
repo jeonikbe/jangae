@@ -16,7 +16,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
         <h4>영역전개</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>「모루 지옥」</b><span class="ab-meta">주력 {{t('domCost')}} (크리에이티브 {{six(t('domCost'))}}) · 피해 {{dr('voidDmg')}} · 열린 동안 적 정지</span></div><p>모루가 쏟아져 적 모두를 깔아뭉개요. 영역이 열린 동안 맞은 적은 아무것도 못 해요.</p></li>
+          <li><div class="ab-head"><b>「모루 지옥」</b><span class="ab-meta">주력 {{t('domCost')}} (크리에이티브 {{six(t('domCost'))}}) · 피해 {{dr('voidDmg')}} · 적 정지 (최대 {{t('voidStun')}}턴)</span></div><p>모루가 쏟아져 적 모두를 깔아뭉개요. 영역이 열린 동안 맞은 적은 아무것도 못 해요. 팀전에서는 적 팀의 차례 {{t('voidStun')}}번까지예요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -392,7 +392,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <li><div class="ab-head"><b>회복</b><span class="ab-meta">반전술식 주력 {{RCT_COST}} · 자연회복 {{r('restHeal')}} · 쉬고 나면 {{t('restCd')}}턴 못 쉼</span></div><p><b>반전술식</b>은 한 판에 정해진 횟수만큼 크게 회복해요. <b>자연회복</b>은 누구나: 한 턴 쉬면 다음 턴에 회복해요(반전술식을 다 쓴 뒤, 체력 90% 아래일 때만). 젖어 있으면 어떤 회복도 못 해요.</p></li>
         <li><div class="ab-head"><b>공격력 · 방어력</b><span class="ab-meta">±N% · 방어력 최대 {{p('defCap')}}%</span></div><p>공격력 +N%면 주는 피해가 N% 늘고, 방어력 +N%면 받는 피해가 N% 줄어요. 0%가 아니면 캐릭터 이름 아래에 나와요.</p></li>
         <li><div class="ab-head"><b>크리티컬</b><span class="ab-meta">평타 {{p('bfBase')}}% · {{t('bfMult')}}배 · 방어력 무시 · 주력 +{{t('bfCe')}} · 정지 {{p('bfStun')}}%</span></div><p>평타가 가끔 크게 터져요.</p></li>
-        <li><div class="ab-head"><b>정지 · 기본 공격만</b><span class="ab-meta">정지: 1턴 못 함 · 기본 공격만: 다음 행동 1번</span></div><p>기술 줄에 적힌 확률로 걸려요.</p></li>
+        <li><div class="ab-head"><b>정지 · 기본 공격만</b><span class="ab-meta">정지: 자기 차례 1번 놓침 · 기본 공격만: 다음 행동 1번</span></div><p>기술 줄에 적힌 확률로 걸려요. 팀전에서도 똑같이 자기 차례를 한 번 놓쳐요.</p></li>
         <li><div class="ab-head"><b>쉬는 턴</b><span class="ab-meta">정지 기술 {{t('stopCd')}}턴 · 기본 공격만 기술 {{t('basicOnlyCd')}}턴 · 나머지 {{t('minCd')}}턴 이상</span></div><p>능력은 쓰고 나면 자기 턴 몇 번 동안 다시 못 써요(쓴 턴은 빼고). 기술마다 기술 줄에 적혀 있어요.</p></li>
         <li><div class="ab-head"><b>영역전개</b><span class="ab-meta">주력 특급 {{t('domCost')}} · 그 외 {{t('domCostLow')}} · {{t('domFrom')}}턴부터 · {{t('domTurns')}}턴 · 공격력 +{{p('domBuffDmg') - 100}}% · 끝난 뒤 {{t('domCdAfter')}}턴 쉼</span></div><p>한길·홍림·야동의 필살기예요(제웅·익배·코윤의 영역은 잠겨 있어요). 펼치는 순간 적 모두를 치고, 열린 동안 영역마다의 효과가 걸려요. <b>영역의 공격과 효과는 막거나 피할 수 없어요.</b></p></li>
         <li><div class="ab-head"><b>영역 대결</b><span class="ab-meta">즉시 판정 · {{round(TUNE.clashP[0] * 100)}}~{{round(TUNE.clashP[1] * 100)}}% · 세기 한길 {{ch('gojo', 'domStr')}} · 홍림 {{ch('yuta', 'domStr')}} · 야동 {{ch('nanami', 'domStr')}}</span></div><p>상대가 영역을 펼칠 때 나도 펼치면 바로 승패를 가려요. 세기가 높고 주력이 많을수록 유리해요(주력 10마다 +{{round(TUNE.clashCe * 1000)}}%p). 이긴 영역만 열리고, 진 쪽은 주력만 써요.</p></li>

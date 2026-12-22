@@ -194,7 +194,7 @@ async function doClashWin(e) {
   shotFit(W.pos.clone().lerp(L.pos, 0.5).add(new V3(0, 1.2, 0)), sideOf(dirFrom(W, L)), 0.12, [W.pos, L.pos], { k: 30, fov: 46 });
   callout('勝', '영역 대결 승리 · ' + shortOf(W.id), CSSC[W.id], true);
   shards(L.chestPos(), FXC(L.id), 40); screenFlash('w'); snd('boom'); camShake(0.6);
-  if (!L.down) { L.dazed = true; flow(L, [['recoil', 80, null, { lean: -2 }], ['stagger', 160], ['daze', 220, EASE.inOut]]); setTimeout(() => { L.dazed = false; if (!L.down && !L.hold) go(L.stance(300)); }, 800); }
+  if (!L.down) { L.dazed = true; flow(L, [['recoil', 80, null, { lean: -2 }], ['stagger', 160], ['daze', 220, EASE.inOut]]); later(800, () => { L.dazed = false; if (!L.down && !L.hold) go(L.stance(300)); }); }
   if (!W.down) flow(W, [['spread', 120, null, { q: 1.4 }], ['spread', 300], [W.base, 260, EASE.inOut]]);
   tag(L, '영역이 깨졌다', '#ffd36b', 26); // (V77) the callout already names the winner
   setEnv(DOMAIN[W.id], 600);

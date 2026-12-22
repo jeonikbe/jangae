@@ -41,7 +41,7 @@ async function doAoe(e) {
     { const d = dirFrom(A, D); D.hitReact(d, 0.8); if (!D.down && !D.trance) flow(D, [[hurtPose(D, d, 'push'), 60], ['stagger', 200, EASE.inOut], [D.base, 300, EASE.inOut]]); }
     num(at, '−' + h.dmg, h.dmg >= 150 ? 'big' : '');
     if (h.back) backFx(A, h.back, e.s, null); // (V66) 광대지옥
-    if (h.stunned) { tag(D, '행동 불가 1턴', '#ffe27a', 26); D.dazed = true; setTimeout(() => { D.dazed = false; }, 700); }
+    if (h.stunned) { tag(D, '행동 불가 1턴', '#ffe27a', 26); D.dazed = true; later(700, () => { D.dazed = false; }); }
     if (h.sub) tag(D, '최홍림이 대신 맞았다', CSSC.maho, 52);
     hitstop(40); camShake(0.2);
     await wait(140);

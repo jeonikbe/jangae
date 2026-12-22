@@ -95,11 +95,11 @@ const UTIL_MV = new Set(['rct', 'rest']);
 // a shorter name where the full one won't fit on a talisman (the full name stays in its label)
 const CARD_NAME = { blue: '용암', red: '피스톤', selfPurple: '폭탄 블록', slash: '정강이', speech: '고함', rika: '어퍼컷', blunt: '립스틱',
   pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', 
-  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '쿨링' };
+  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '쿨링', ramja: '람자홈' };
 const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기본 공격', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
   blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', 
-  speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 따라 하기', 
-  cloud: '방패·경감 무시', soul: '피해 경감 무시', spear: '기술 봉인', domain: '필중 영역', rct: '체력 회복', rest: '다음 턴 회복', paw: '기본 공격', belly: '정지 ' + Math.round(TUNE.bellyStun * 100) + '%', drum: '방어 관통', gorilla: '변신 + 던지기' , jfist: '기본 공격', insects: '근육통 남김', erupt: '근육통 · 띄우기', meteor: '큰 한 방 · 근육통',
+  speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 복사', 
+  cloud: '방패·경감 무시', soul: '피해 경감 무시', spear: '기술 봉인', domain: '필중 영역', rct: '체력 회복', rest: '다음 턴 회복', paw: '기본 공격', belly: '정지 ' + Math.round(TUNE.bellyStun * 100) + '%', drum: '방어 관통', gorilla: '변신 공격', jfist: '기본 공격', insects: '근육통 남김', erupt: '근육통 · 띄우기', meteor: '큰 한 방 · 근육통',
   pen: '기본 공격', quiz: '허둥대게', book: '묵직한 한 방', exam: '큰 한 방', dribble: '기본 공격', cross: '정지 ' + Math.round(TUNE.crossStun * 100) + '%', three: '클린슛 ×' + TUNE.threeMult, dunk: '큰 한 방',
   stick: '기본 공격', flash: '정지 ' + Math.round(TUNE.flashStun * 100) + '%', mirror: '공격 반사', shot: '큰 한 방', tap: '기본 공격', copycat: '따라 하기', first: '허둥대게', prodigy: '큰 한 방',
   heel: '정지 ' + Math.round(TUNE.heelStun * 100) + '%', kiss: '흡수 ' + Math.round(TUNE.kissDrain * 100) + '%', twirl: '전체 · 정지 ' + Math.round(TUNE.twirlStun * 100) + '%', monster: '피해 감소 무시',
@@ -156,6 +156,7 @@ function renderSkills(p) {
   skillsEl.classList.remove('picked');
   skillsEl.classList.toggle('wait', !p);
   dockEl.classList.toggle('wait', !p); // (V5.2) off my turn the hand is hidden and the narration takes its place (it keeps its space, so nothing moves)
+  fitCap(); // (V7.4) its box has just changed
   if (!p) {
     // face down while the other side moves (invisible: they only hold the hand's height)
     $('skWho').textContent = battle && battle.pvp ? '곧 다음 차례예요' : '상대의 차례'; $('skSub').textContent = '부적을 길게 누르면 설명이 나와요'; // (V6.3) 2인 has no AI side
@@ -167,7 +168,7 @@ function renderSkills(p) {
   }
   lastFace = me;
   skillsEl.classList.remove('myturn'); void skillsEl.offsetWidth; skillsEl.classList.add('myturn'); // the hand opens: its header lights up for a beat
-  const snap = battle.ev[battle.ev.length - 1].s, s = snap[me];
+  const snap = p.s || battle.ev[battle.ev.length - 1].s, s = snap[me];
   // only the basic strike left: why (고함 locks it too)
   const forced = p.opts.length !== 1 ? '' : s.bind > 0 ? '고함에 눌려 이번엔 기본 공격만 쓸 수 있어요' : s.burnout > 0 ? '허둥대서 이번엔 기본 공격만 쓸 수 있어요' : '이번엔 기본 공격만 쓸 수 있어요';
   $('skFace').dataset.c = me;
@@ -176,7 +177,7 @@ function renderSkills(p) {
   $('skSub').textContent = p.reply ? (p.opts.length > 2 ? '영역전개 · 간이영역 · 무시 중에 골라요' : '간이영역 · 무시 중에 골라요') : forced || 'HP ' + Math.max(0, Math.round(s.hp)) + (CHAR[me].ceMax ? ' · 주력 ' + Math.round(s.ce) : ''); // (short, so a phone keeps the 주력 in view)
   skillsEl.style.setProperty('--c', CSSC[me]);
   // who to aim at (not picked by hand): drawn once for this hand, weighted by how much of its HP each enemy has left (aimFoe); its ring shows it
-  pickFoe = aimFoe(p.foes, battle.ev[battle.ev.length - 1].s);
+  pickFoe = aimFoe(p.foes, snap);
   // techniques as talismans; healing and resting as small tags beside them
   const cards = [], tags = [];
   for (const o of p.opts) (UTIL_MV.has(o.mv) ? tags : cards).push(o);
@@ -290,6 +291,7 @@ function askPick(p) {
     pickResolve = res;
     pickCancel = () => { pickResolve = null; res(null); };
     if (battle.pvp) battle.side = teamOfFighter(p.who); // (V6.3) 2인: the side picking now is "mine" for the hand and the rings
+    if (p.s) hudSet(p.s, p.turn); // (V7.4) the plates as things stand now: a 신남 that has just run out, a 기본 공격만 already served and the 주력 that came back used to show as they were at the last event
     renderSkills(p);
     hudTurn(p.who);
     for (const id of ST.on) F[id].ringOn = id === p.who ? 1 : teamOfFighter(id) === battle.side ? 0.35 : 0;

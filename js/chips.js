@@ -25,7 +25,7 @@ function chipsFor(id, f, s) {
   if (f.peeD > 0) more *= 1 + TUNE.peeDef * f.peeD;
   if (f.wound > 0) more *= 1 + TUNE.drillCut;
   if (id === 'gojo' && !eq) cut += (1 - TUNE.infinityGuard) + (f.sixEyes && !f.burnout ? TUNE.sixEyesCut : 0); // (V6.4) the 방패 stays on under 기본 공격만
-  const A = Math.round((atk - 1) * 100), D = Math.round(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more) * 100); // whole percents
+  const A = wholePct(atk - 1), D = wholePct(Math.min(TUNE.defCap || 0.9, 1 - (1 - Math.min(0.9, cut)) * (1 - Math.min(0.9, own)) * more)); // whole percents, rounded as in the narration
   // (V6) both totals are shown (V6.2: unless 0%)
   // (V6.2) two chips, one under the other (stage.js fillChips puts them in their own two-line block)
   const sg = v => (v < 0 ? '−' : '+') + Math.abs(v) + '%';
@@ -33,7 +33,7 @@ function chipsFor(id, f, s) {
   if (A) out.push(['공격력 ' + sg(A), A < 0 ? 'warn' : 'hot', 'stat']);
   if (D) out.push(['방어력 ' + sg(D), D < 0 ? 'warn' : 'on', 'stat']);
   if (f.hp <= 0) { out.push(['전투 불능', 'warn']); return out; }
-  if (best > 0) out.push(['최강 · 상대 공격력 +' + Math.round(best * 100) + '% 복사', 'hot']);
+  if (best > 0) out.push(['최강 · 상대 공격력 +' + wholePct(best) + '% 복사', 'hot']);
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
   if (simpleOn(f, s)) out.push(['간이영역', 'hot']);
