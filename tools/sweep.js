@@ -1,6 +1,6 @@
 // node sweep.js <site> <N> <configs.json | inline [{ name, TUNE, MOVES: { mv: [min, max, cost] }, AI, only: [ids], pairs: ['a-b'], opt, brief }]>: 1:1 win rates of the released for many tries at once, one pool of workers
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), path = require('path'), fs = require('fs');
-const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', megumi: '익배', hochang: '호창', jogo: '주환', geto: '동연', koyun: '코윤', chaeho: '채호', hongchan: '홍찬', hyungjin: '앤드류', gwanhyun: '관현', jungmin: '중민' };
+const NM = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', panda: '조바오', kashimo: '예성', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', megumi: '익배', hochang: '호창', jogo: '주환', geto: '동연', koyun: '코윤', chaeho: '채호', hongchan: '홍찬', hyungjin: '앤드류', gwanhyun: '관현', jungmin: '중민', yongmin: '용민' };
 if (!isMainThread) {
   const E = require(path.resolve(workerData.site) + '/js/engine.js'), T0 = JSON.parse(JSON.stringify(E.TUNE)), M0 = JSON.parse(JSON.stringify(E.MOVES)), A0 = JSON.parse(JSON.stringify(E.AI)); let last = -1;
   parentPort.on('message', j => { if (!j) return process.exit(0); const c = workerData.cfg[j.c];

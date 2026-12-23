@@ -367,8 +367,8 @@ async function doRest(e) {
 }
 async function doRestHeal(e) {
   const A = F[e.a];
-  healFx(A, 0x7dffb2); snd('heal');
-  num(A.chestPos(), '+' + e.heal, 'heal');
+  if (e.wet) { num(A.chestPos(), '회복 불가', 'blk'); tag(A, '젖어서 회복하지 못했다', '#f2d43a', 26); snd('block'); } // (V7.5)
+  else { healFx(A, 0x7dffb2); snd('heal'); if (e.heal) num(A.chestPos(), '+' + e.heal, 'heal'); }
   hud(e);
   if (!A.down) flow(A, [['spring', 160, EASE.inOut], ['heal', 200, null, { q: 1.2 }]]);
   await wait(450); go(A.stance(320)); A.hold = false;
@@ -699,6 +699,7 @@ async function doScald(e) {
 async function perform(e, mine) {
   if (e.n) { const t = $('turn'), v = e.n + '턴'; if (t.textContent !== v) { t.textContent = v; t.classList.remove('tick'); void t.offsetWidth; t.classList.add('tick'); } }
   capEvent(e);
+  if (e.s && e.s.yongmin && !e.s.yongmin.early && CAST.includes('yongmin') && F.yongmin.st) F.yongmin.st.early = false; // (V7.5) back at school: the birds are off before his move, not after it
   switch (e.t) {
     case 'intro': await doIntro(); break;
     case 'act': await doAct(e); break;
@@ -743,6 +744,7 @@ async function perform(e, mine) {
     case 'brain': await doBrain(e); break; // (V77) moves/koyun.js
     case 'aura': await doAura(e); break; // (V77) moves/jaegyu.js
     case 'auraInf': await doAuraInf(e); break;
+    case 'auraBreak': await doAuraBreak(e); break; // (V7.5)
     case 'hype': await doHype(e); break;
     case 'goal': await doGoal(e); break; // (V6.4) 재원's 세리머니
     case 'goalEnd': hud(e); break;

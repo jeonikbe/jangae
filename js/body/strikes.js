@@ -238,6 +238,18 @@ pose('passF', { hips: [0, 0.55, 0], spine: [0.1, 0, 0], chest: [0.02, 0.1, 0], h
 pose('sprayT', LG.mid, { spine: [0.2, 0.05, 0], chest: [0.08, 0.2, 0], head: [0, -0.25, 0], rSh: [-1.3, 0, 0.05], rEl: [-0.35, 0, 0], rHa: [0.1, 0, 0], lSh: [-0.7, -0.3, 0.3], lEl: [-1.5, 0, 0], hl: 'open', hr: 'grip' });
 pose('sprayS', LG.wide, { spine: [0.5, 0, 0], chest: [0.2, -0.1, 0], head: [0.15, 0.1, 0], rSh: [-0.75, 0.2, -0.1], rEl: [-0.6, 0, 0], rHa: [0.3, 0, 0], lSh: [-0.5, -0.1, 0.2], lEl: [-0.35, 0, 0], hl: 'open', hr: 'grip' });
 pose('nut', LG.fwd, { hips: [0, 0.1, 0], spine: [0.5, 0, 0], chest: [0.22, 0, 0], neck: [0.2, 0, 0], head: [0.4, 0, 0], lSh: [-1.35, 0, -0.05], lEl: [-1.6, 0, 0], rSh: [-1.35, 0, 0.05], rEl: [-1.6, 0, 0], hl: 'grip', hr: 'grip' });
+// 용민: the bag swung wide and brought down; the slip held out; a cough into his fist; waving the homework down; off home with a wave
+pose('bagW', LG.back, { hips: [0, -0.3, 0], spine: [0.05, -0.2, -0.05], chest: [-0.04, -0.65, 0], head: [0, 0.85, 0], rSh: [0.55, -0.3, -0.95], rEl: [-0.25, 0, 0], lSh: [-1.0, 0, 0.35], lEl: [-1.1, 0, 0], hl: 'open', hr: 'fist' });
+pose('bagS', LG.fwd, { spine: [0.16, 0.2, 0.06], chest: [0.02, 0.55, 0], head: [-0.1, -0.7, 0], rSh: [-1.35, 0.35, -0.5], rEl: [-0.08, 0, 0], rHa: [-0.2, 0, 0], lSh: [0.4, 0, 0.6], lEl: [-1.2, 0, 0], hl: 'open', hr: 'fist' });
+pose('bagUp', LG.mid, { hips: [0, -0.1, 0], spine: [-0.15, -0.05, 0], chest: [-0.15, -0.15, 0], head: [0.05, 0.2, 0], rSh: [-2.75, 0, -0.25], rEl: [-0.5, 0, 0], rHa: [-0.35, 0, 0], lSh: [-1.3, 0, 0.25], lEl: [-0.5, 0, 0], hl: 'open', hr: 'fist' });
+pose('bagD', LG.deep, { spine: [0.42, 0.1, 0], chest: [0.15, 0.35, 0], head: [-0.4, -0.5, 0], rSh: [-1.45, 0, -0.2], rEl: [-0.06, 0, 0], rHa: [0.15, 0, 0], lSh: [0.5, 0, 0.55], lEl: [-1.1, 0, 0], hl: 'fist', hr: 'fist' });
+pose('slipW', LG.back, { spine: [0.02, 0.1, 0], chest: [-0.05, 0.4, 0], head: [0, -0.5, 0], lSh: [0.05, 0.5, 1.3], lEl: [-0.6, 0, 0], rSh: [0.1, 0, -0.3], rEl: [-0.3, 0, 0], hl: 'push', hr: 'fist' });
+pose('slipH', LG.mid, { hips: [0, -0.35, 0], spine: [0.12, -0.12, 0], chest: [0, -0.35, 0], head: [-0.05, 0.5, 0], lSh: [-1.72, 0, 0.3], lEl: [-0.1, 0, 0], lHa: [-0.5, 0, 0], rSh: [0.35, 0, -0.35], rEl: [-0.4, 0, 0], hl: 'push', hr: 'fist' });
+pose('coughW', LG.tall, { spine: [-0.12, 0, 0], chest: [-0.18, 0, 0], head: [-0.22, 0, 0], lSh: [-1.05, -0.45, 0.35], lEl: [-2.15, 0, 0], lHa: [0, 0, 0], rSh: [0.05, 0, -0.25], rEl: [-0.3, 0, 0], hl: 'fist', hr: 'fist' });
+pose('coughF', LG.mid, { spine: [0.42, 0, 0], chest: [0.2, 0, 0], head: [-0.25, 0, 0], lSh: [-0.75, -0.3, 0.5], lEl: [-1.9, 0, 0], lHa: [0, 0, 0], rSh: [0.25, 0, -0.35], rEl: [-0.4, 0, 0], hl: 'fist', hr: 'fist' });
+pose('dropW', LG.tall, { spine: [-0.1, 0, 0], chest: [-0.12, 0.05, 0], head: [-0.25, 0, 0], lSh: [-2.75, 0, 0.25], lEl: [-0.25, 0, 0], lHa: [0.2, 0, 0], rSh: [0.1, 0, -0.3], rEl: [-0.3, 0, 0], hl: 'point', hr: 'fist' });
+pose('dropD', LG.fwd, { hips: [0, -0.2, 0], spine: [0.22, -0.1, 0], chest: [0.05, -0.25, 0], head: [-0.15, 0.35, 0], lSh: [-1.25, 0, 0.2], lEl: [-0.1, 0, 0], lHa: [0.2, 0, 0], rSh: [0.4, 0, -0.4], rEl: [-0.5, 0, 0], hl: 'point', hr: 'fist' });
+P.byeYm = Object.assign({}, P.winYm, { hips: [0, 0.6, 0], chest: [-0.05, 0.3, 0], head: [-0.05, -0.75, 0.05] });
 // 규언 · 재원: the ball on the other knee, between two touches, and how each of them ends a kick
 P.juggleL = mirror(P.juggle);
 pose('settle', LG.tall, { spine: [0.1, 0, 0], chest: [0.04, 0, 0], neck: [0.12, 0, 0], head: [0.28, 0, 0], lSh: [-0.3, 0, 0.6], lEl: [-0.6, 0, 0], rSh: [-0.3, 0, -0.6], rEl: [-0.6, 0, 0], lKn: [0.35, 0, 0], rKn: [0.35, 0, 0], hl: 'open', hr: 'open' });
@@ -335,7 +347,8 @@ const STRIKE = {
   gKick: { gap: 1.4, wind: 'guard', b: [[['chamber', 94, IO]], [['kick', 58, null, { lean: 0.6 }]], [['rhW', 80, IO]], [['rh', 58]]], how: ['push', 'r'], after: [['rhF', 120], ['guard', 170, IO]] },
   gShoulder: { gap: 1.05, wind: 'spring', b: [[['shldW', 94, IO, { q: -0.8 }]], [['shld', 58, null, { lean: 1.4 }]], [['elbowWL', 80, IO]], [['elbowL', 58]]], how: ['push', 'l'], after: [['elbowFL', 110], ['guard', 170, IO]] },
   gFlying: { gap: 1.4, wind: 'spring', b: [[['spring', 94, IO, { q: -1 }]], [['flyKick', 58, null, { hop: [0.45, 190] }]], [['chamberL', 80, IO]], [['flyKickL', 58, null, { hop: [0.55, 240] }]]], how: ['push', 'push'], after: [['reach', 100], ['brake', 130, null, { q: -1 }]] },
-  jmToe: { gap: 1.45, wind: 'settle', b: [[['juggleL', 61]], [['settle', 49]], [['juggle', 61]], [['settle', 24], ['kickW', 25, IO]], [['kick', 62, null, { lean: 0.9, q: 0.4 }]]], how: ['gut', 'gut', 'gut'], after: [['kickF', 110], ['passF', 170, IO]] } // (V7.3) 중민
+  jmToe: { gap: 1.45, wind: 'settle', b: [[['juggleL', 61]], [['settle', 49]], [['juggle', 61]], [['settle', 24], ['kickW', 25, IO]], [['kick', 62, null, { lean: 0.9, q: 0.4 }]]], how: ['gut', 'gut', 'gut'], after: [['kickF', 110], ['passF', 170, IO]] }, // (V7.3) 중민
+  ymBag: { gap: 1.5, wind: 'bagW', b: [[['bagW', 85, IO, { tw: -1.5 }]], [['bagS', 58, null, { lean: 0.6, tw: 2 }]], [['bagUp', 94, IO, { q: 0.6 }]], [['bagD', 62, null, { q: -0.8, lean: 0.6 }]]], how: ['r', 'down'], after: [['bagD', 110], ['stanceYm', 180, IO]] } // (V7.5) 용민
 };
 // how each of them gets away again: in the air, and coming down (the rest: hopAway, brake)
 const HOP = { panda: ['spread', 'land'], nanami: ['sassy', 'land'], yuta: ['huff', 'brake'], chaeho: ['pockets', 'settle'], jaegyuJ: ['settle', 'settle'], jogo: ['flex', 'land'], geto: ['spread', 'land'], jahom: ['hairW', 'brake'], hongchan: ['selfie', 'land'] };

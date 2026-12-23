@@ -2,7 +2,7 @@
 // Fighters are identified by character id: gojo, yuta, nanami, nobara, toji, megumi, panda, kashimo, geto, jogo,
 // hyungjin, hochang, hongchan, chaeho. Teams are 0 (left) and 1 (right).
 const MAXHP = 1000;
-const CHAR_IDS = ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'koyun', 'jaegyu', 'jaegyuJ', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin'];
+const CHAR_IDS = ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'koyun', 'jaegyu', 'jaegyuJ', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin', 'yongmin'];
 // (V77) not out yet: only 관리자 모드 can pick them (the engine plays them like anyone else)
 const UNRELEASED = ['gwanhyun', 'jogo', 'geto', 'chaeho', 'hongchan', 'hyungjin']; // (V78) 코윤 too, (V80) 익배 too, (V5.4) 익배 released, (V5.7) 코윤 released, (V5.8) 자홈 released, (V6) 호창 released, (V6.2) 은우 released, (V7.3) 중민 released
 const CHAR = {
@@ -28,7 +28,8 @@ const CHAR = {
   // (V6.1) 4급: 은우 (극우청년: 계엄령), 관현 (unreleased, concept to come: a plain stand-in kit), (V7.3) 중민 (축구부 서포터: 어시스트, 쿨링 브레이크)
   eunwoo:   { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   gwanhyun: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
-  jungmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }
+  jungmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
+  yongmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }  // (V7.5) 용민 (학교째기: he is hardly ever there to be hit)
 };
 // block = 방패's chance to stop the move when it is aimed at 한길 (V79: set by slot below SLOTS — V5.6: 평타 40%, 능력1 30%, 능력2 20%, 능력3·능력4 10%).
 // Every non-domain technique and basic strike can be blocked while 방패 stands (a domain's own hits and the sure hits inside one can't).
@@ -128,7 +129,7 @@ const MOVES = {
   dribG:      { cost: 15, min: 80, max: 95, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
   dribJ:      { cost: 10, min: 75, max: 90, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
   shootG:     { cost: 30, min: 85, max: 100, block: 0.10 },             // 슛: 소녀 슛
-  shootJ:     { cost: 30, min: 200, max: 220, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
+  shootJ:     { cost: 30, min: 210, max: 230, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
   // (V5.7) 자홈: 짜파게티 머리, 람자홈자홈자홈, 제로투. 람자홈 leaves him 흥 (grooveMax at most, kept all fight), and 제로투 hits +grooveK a 흥
   hairWhip:   { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
   sauce:      { cost: 10, min: 70, max: 85, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
@@ -149,7 +150,13 @@ const MOVES = {
   jmToe:      { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   jmPass:     { cost: 10, min: 80, max: 95,  block: 0.30 },
   spray:      { cost: 20, min: 0,   max: 0 },
-  jmCross:    { cost: 30, min: 140, max: 155, block: 0.10 }
+  jmCross:    { cost: 30, min: 140, max: 155, block: 0.10 },
+  // (V7.5) 용민 (학교째기): 책가방 휘두르기, 조퇴 (a blow on his way out: until his next turn he is even harder to find), 병결 (the cold he stayed home with, passed on:
+  // 감기), 최소성취보장 (a heap of make-up work; below reachAt of his HP it also brings him up to it, once a fight)
+  ymBag:      { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
+  ymEarly:    { cost: 10, min: 85, max: 100,  block: 0.30 },
+  ymSick:     { cost: 20, min: 105, max: 120, block: 0.20 },
+  ymMin:      { cost: 30, min: 155, max: 170, block: 0.10 }
 };
 const SHIKI = {
   // 대하율 (익배's 가스라이팅): a summon with its own HP that acts after 익배 every turn while it is out; threat: how keen an enemy is to go after it
@@ -273,10 +280,13 @@ const TUNE = {
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: 0.5, rightDef: 0.59, extremeAtk: 1, extremeDef: 0.4, tempAtk: 0.4, tempDef: 0.2, // (tempAtk, tempDef: 관현's stand-in passive) (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
-  // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 1인 2역 (soloAtk, soloDef: when no
+  // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 도사병 (soloAtk, soloDef: when no
   // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
   crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.35, soloDef: 0.15, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
+  // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
+  // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
+  skipP: 0.15, earlyP: 0.35, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1,
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
   // (V6.1: 4 / 3, and every other 능력 at least minCd) (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
   hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 15, liftHigh: 30, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh)
@@ -286,14 +296,14 @@ const RCT_COST = 20;
 // GRADE_N is each fighter's grade as a number (0 = 특급). SLOT_CAP[grade][slot] is the most a slot's own roll may be (MOVES max); 특급 (grade 0) has no limit. Damage boosts don't count,
 // and what a move collects on top (여드름, 덩어리, 광대 자국) doesn't either — GRADE_CAP only keeps that total from running away.
 // 특급 한길·홍림·야동, 1급 예성·대도, 2급 조바오·제웅, 3급 익배·재규·앤드류·호창, 4급 코윤·주환·동연·채호·홍찬
-const GRADE_N = { gojo: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 3, nobara: 2, megumi: 4, jaegyu: 4, jaegyuJ: 4, jahom: 3, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4, eunwoo: 4, gwanhyun: 4, jungmin: 4 }; // (V77) the user's grades, (V81) 앤드류 3급, (V87) 호창 3급, (V6) 익배 4급 · 자홈 3급 · 조바오 3급
+const GRADE_N = { gojo: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 3, nobara: 2, megumi: 4, jaegyu: 4, jaegyuJ: 4, jahom: 3, hochang: 3, koyun: 4, hyungjin: 3, jogo: 4, geto: 4, chaeho: 4, hongchan: 4, eunwoo: 4, gwanhyun: 4, jungmin: 4, yongmin: 4 }; // (V77) the user's grades, (V81) 앤드류 3급, (V87) 호창 3급, (V6) 익배 4급 · 자홈 3급 · 조바오 3급
 // (V5.8) a domain that exists but can't be used for now (the user: 코윤's 「사회주의」 locked); CHAR[id].domain is null meanwhile
 const DOMAIN_LOCKED = { koyun: 'social', nobara: 'hell', megumi: 'garden' }; // (V5.8) 제웅's 「광대지옥」 and 익배's 「밤샘 피시방」 too
 const DRUM_PROOF = new Set(['koyun', 'eunwoo']); // (V7.1) 드럼통 폭탄 doesn't cut past 좌익's or 우익's defence (it alone won 조바오 99% against 은우)
 const LEFT_FOES = new Set(['gojo', 'yuta', 'panda', 'chaeho', 'hyungjin', 'gwanhyun', 'eunwoo']); // (V5.7) 코윤's 좌익: 우파 only (V6.1): 한길·홍림·조바오·채호·앤드류·관현·은우
 const SLOTS = {
   gojo: ['strike', 'blue', 'red', 'purple', 'selfPurple'], yuta: ['slash', 'speech', 'rika', 'beam', 'copy'],
-  kashimo: ['rod', 'bolt', 'wave', 'thunder', 'pimple'], koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', null, 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'], eunwoo: ['megaphone', 'anticom', 'march', 'martial'], gwanhyun: ['gPunch', 'gKick', 'gShoulder', 'gFlying'], jungmin: ['jmToe', 'jmPass', 'spray', 'jmCross'], megumi: ['mstrike', 'nocare', 'pcbang', 'gaslight'], jogo: ['jfist', 'insects', 'erupt', 'meteor'],
+  kashimo: ['rod', 'bolt', 'wave', 'thunder', 'pimple'], koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', null, 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'], eunwoo: ['megaphone', 'anticom', 'march', 'martial'], gwanhyun: ['gPunch', 'gKick', 'gShoulder', 'gFlying'], jungmin: ['jmToe', 'jmPass', 'spray', 'jmCross'], yongmin: ['ymBag', 'ymEarly', 'ymSick', 'ymMin'], megumi: ['mstrike', 'nocare', 'pcbang', 'gaslight'], jogo: ['jfist', 'insects', 'erupt', 'meteor'],
   geto: ['gfist', 'curse', 'horde', 'uzumaki'], hyungjin: ['pen', 'quiz', 'book', 'exam'], toji: ['fist', 'soul', 'spear', 'cloud'],
   panda: ['paw', 'belly', 'gorilla', 'drum'], hochang: ['dribble', 'cross', 'three', 'dunk'], hongchan: ['stick', 'flash', 'mirror', 'shot'],
   chaeho: ['tap', 'copycat', 'first', 'prodigy'], nobara: ['butt', 'poke', 'drill', 'rise', 'missile'], nanami: ['blunt', 'heel', 'kiss', 'twirl', 'monster']
@@ -343,7 +353,8 @@ const AI = {
   jaegyu: aiOf({ ce: 2, rest: 0.4, burn: 0.54, baffle: 15, aura: 2 }),
   jaegyuJ: aiOf({ ce: 1.21, rest: 0.45, burn: 0.54, hot: 60, calm: 80, shot: 30, idle: 50 }),
   jahom: aiOf({ ce: 2.2, rest: 0.5, stop: 0.7, idle: 10, up: 40, calm: 45 }),
-  eunwoo: aiOf({ ce: 0.9, rest: 0.7, stop: 1, burn: 0.6, dug: 70, push: 20 }), gwanhyun: aiOf({ ce: 1.2, rest: 0.45 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, heal: 0.7, assist: 0.7, finish: 150, keep: 75, idle: 30, setup: 15 })
+  eunwoo: aiOf({ ce: 0.9, rest: 0.7, stop: 1, burn: 0.6, dug: 70, push: 20 }), gwanhyun: aiOf({ ce: 1.2, rest: 0.45 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, heal: 0.7, assist: 0.7, finish: 150, keep: 75, idle: 30, setup: 15 }),
+  yongmin: aiOf({ ce: 1.2, rest: 0.8, heal: 0.6, skip: 1, cold: 0.5, hold: 60, save: 260 })
 };
 /* (V7.4, the user) 캐릭터별 맞춤 AI. chooseAI weighs every option in HP points the same way for everyone; PLAN adds what each fighter's own game asks
    for on top of it, so each of them plays his own way. The plans come from playing every open option of some 45,000 turns out to the end again and again
@@ -381,6 +392,8 @@ const PLAN = {
   jaegyu: (mv, t, x) => (x.me.auraInf ? (mv === 'rest' ? -80 : mv === 'liftG' ? -30 : 0) : mv === 'dribG' ? -x.A.baffle : 0),
   // 중민: an 어시스트 is never wasted — alone it waits for the 택배 크로스 (he sprays or sits down meanwhile), beside others it goes to whoever hits hardest next
   jungmin: (mv, t, x) => { const cross = x.on('jmCross'), a = x.me.assist > 0; if (a) return mv === 'jmCross' ? x.A.finish : mv === 'jmPass' ? -x.A.finish : mv === 'jmToe' ? -x.A.keep : (mv === 'spray' || mv === 'rest') && !cross ? x.A.keep : 0; return mv === 'jmToe' ? -x.A.idle : mv === 'jmPass' && !x.mates.length && x.soon('jmCross') ? x.A.setup : 0; },
+  // 용민: saves the one 최소성취보장 that fills him up for when it fills up a lot (or he would go down otherwise)
+  yongmin: (mv, t, x) => (mv === 'ymMin' && x.reach > 0 ? (x.reach >= 200 || !x.safe ? x.A.hold : -x.A.save) : 0),
   // 앤드류: studies while it is quiet, never swings a bare pencil when he can afford a lesson, the exam once he has learnt enough
   hyungjin: (mv, t, x) => (mv === 'pen' && (x.on('quiz') || x.on('book')) ? -60 : mv === 'exam' ? (x.me.study >= 80 ? 40 : x.me.study < 50 ? -40 : 0) : mv === 'rest' && x.me.study < 80 ? 70 : 0),
   // 주환: keeps them sore, and the barbell whenever it is up
@@ -398,7 +411,7 @@ const PLAN = {
 // 술식 소진 (burnout): the fighter's next action is a basic strike only (no techniques, domain or heal).
 // It is consumed on the next turn the fighter actually acts, so a paralysed fighter serves it after the paralysis.
 // where a fighter's own defence comes from (the log names it)
-const DEF_NAME = { yuta: '우유', hyungjin: '공부', jogo: '근육 갑옷', nobara: '단단한 광대', nanami: '여장', jaegyu: 'AURA', jaegyuJ: '신남', koyun: '사회주의', eunwoo: '우익', jungmin: '1인 2역' };
+const DEF_NAME = { yuta: '우유', hyungjin: '공부', jogo: '근육 갑옷', nobara: '단단한 광대', nanami: '여장', jaegyu: 'AURA', jaegyuJ: '신남', koyun: '사회주의', eunwoo: '우익', jungmin: '도사병' };
 const eqOf = f => !!f.socialBy || f.impeach > 0; // (V5.7) 「사회주의」, (V5.9) 탄핵: increases don't count
 function defOf(f) { const d = defOf0(f) + (f.crew ? TUNE.crewDef : 0) - (f.extreme ? TUNE.extremeDef : 0); return eqOf(f) && d > 0 ? 0 : d; } // (V6.2) 극단주의자: defence −extremeDef // (V5.7) 「사회주의」: no defence increase on 코윤's enemies
 function defOf0(f) {
@@ -409,7 +422,7 @@ function defOf0(f) {
   if (f.id === 'jaegyu') return f.auraInf ? TUNE.auraInfDef : f.aura * TUNE.auraDefK; // 규언's AURA (may be below 0)
   if (f.id === 'jaegyuJ') return f.hype > 0 ? TUNE.hypeDef : 0; // 재원's 신남
   if (f.id === 'gwanhyun') return TUNE.tempDef; // (V6.1) stand-in
-  if (f.id === 'jungmin') return f.solo ? TUNE.soloDef : 0; // (V7.3) 1인 2역
+  if (f.id === 'jungmin') return f.solo ? TUNE.soloDef : 0; // (V7.3) 도사병 (V7.5; was 1인 2역)
   if (f.id === 'eunwoo') return !f.extreme && f.hp > 0 && f.hp <= f.maxHp * TUNE.rightAt ? TUNE.rightDef : 0; // (V6.2) 우익 (보수): dug in at half HP or less
   if (f.id === 'koyun') return domOn(f) ? TUNE.socialSelfDef : 0; // (V5.7) 「사회주의」: 코윤 a little more equal than the others
   return 0;
@@ -428,11 +441,13 @@ const domWait = f => Math.max(0, f.domCd - (f.id === 'gojo' && f.sixEyes ? TUNE.
 const defName = f => (f.extreme ? '극단주의자' : f.id === 'jaegyu' ? (f.auraInf ? 'AURA +무한' : 'AURA') : f.id === 'yuta' && domOn(f) ? (f.rika > 0 ? '우유·소인국' : '소인국') : DEF_NAME[f.id] || '방어');
 const rctCostOf = f => costOf(f, RCT_COST);
 // 도둑 체질's slip, 블록슛, 재능
-const evadeOf = f => (f.awake ? 0.7 : TUNE.hrEvade);
+// (V7.5) 용민's 학교째기 too: gone before the blow gets there, all the more after a 조퇴
+const evadeOf = f => (f.hr ? (f.awake ? 0.7 : TUNE.hrEvade) : f.id === 'yongmin' ? TUNE.skipP + (f.early ? TUNE.earlyP : 0) : 0);
+const coldK = f => (f.cold > 0 && !f.trance ? 1 - TUNE.coldAtk : 1); // (V7.5) 감기 (from 용민): a weaker attack (not 최홍림's, who fights for 익배 meanwhile)
 const swatOf = f => TUNE.swatP;
 const talentOf = f => Math.min(1, TUNE.talentP * (f.awake ? 2 : 1)); // a chance: never past 100% (진짜 천재 doubles it)
 const BASIC = { gojo: 'strike', yuta: 'slash', nanami: 'blunt', nobara: 'butt', toji: 'fist', megumi: 'mstrike', panda: 'paw', kashimo: 'rod', geto: 'gfist', jogo: 'jfist',
-  hyungjin: 'pen', hochang: 'dribble', hongchan: 'stick', chaeho: 'tap', koyun: 'jab', jaegyu: 'liftG', jaegyuJ: 'liftJ', jahom: 'hairWhip', eunwoo: 'megaphone', gwanhyun: 'gPunch', jungmin: 'jmToe' };
+  hyungjin: 'pen', hochang: 'dribble', hongchan: 'stick', chaeho: 'tap', koyun: 'jab', jaegyu: 'liftG', jaegyuJ: 'liftJ', jahom: 'hairWhip', eunwoo: 'megaphone', gwanhyun: 'gPunch', jungmin: 'jmToe', yongmin: 'ymBag' };
 const basicOf = f => BASIC[f.id];
 
 function mulberry32(a) {
@@ -489,7 +504,9 @@ function newFighter(id, team, slot, o) {
     copycatCd: 0, copycatFresh: false, anticomCd: 0, anticomFresh: false, marchCd: 0, marchFresh: false, martialCd: 0, martialFresh: false,
     pimpleCd: 0, pimpleFresh: false, gKickCd: 0, gKickFresh: false, gShoulderCd: 0, gShoulderFresh: false, gFlyingCd: 0, gFlyingFresh: false,
     jmPassCd: 0, jmPassFresh: false, sprayCd: 0, sprayFresh: false, jmCrossCd: 0, jmCrossFresh: false,
-    crew: false, solo: false, assist: 0, // (V7.3) 중민's 팀워크 (he stands beside this one); 1인 2역 (중민 with nobody beside him); 어시스트 (1 waiting for the next attack, 2 the attack it goes into)
+    ymEarlyCd: 0, ymEarlyFresh: false, ymSickCd: 0, ymSickFresh: false, ymMinCd: 0, ymMinFresh: false,
+    early: false, reachUsed: false, cold: 0, // (V7.5) 용민: 조퇴 (until his next turn), 최소성취보장's filling up spent; 감기 on anyone (his own turns left)
+    crew: false, solo: false, assist: 0, // (V7.3) 중민's 팀워크 (he stands beside this one); 도사병 (중민 with nobody beside him); 어시스트 (1 waiting for the next attack, 2 the attack it goes into)
     upperCd: 0, upperFresh: false
   };
 }
@@ -509,7 +526,7 @@ function atkBonus(f, id = f.id) {
   if (f.groove > 0 && TUNE.grooveAtk) k *= 1 + TUNE.grooveAtk * f.groove; // (V5.7) 자홈's 흥
   if (id === 'gwanhyun') k *= 1 + TUNE.tempAtk; // (V6.1) stand-in
   if (f.crew) k *= 1 + TUNE.crewAtk;       // (V7.3) 중민's 팀워크
-  if (f.solo) k *= 1 + TUNE.soloAtk;       // (V7.3) 1인 2역
+  if (f.solo) k *= 1 + TUNE.soloAtk;       // (V7.3) 도사병
   if (f.assist > 0) k *= 1 + TUNE.assistAtk; // (V7.3) 어시스트
   if (domOn(f)) k *= TUNE.domBuffDmg * (id === 'yuta' ? 1 + TUNE.swordSelfAtk : 1);
   if (eqOf(f) && k > 1) k = 1; // (V5.7) 「사회주의」: every attack increase of 코윤's enemies is gone
@@ -527,7 +544,7 @@ const OWN_CD = { cross: 'stopCd', flash: 'stopCd', erupt: 'stopCd', ramja: 'stop
   // (V6.1) every other 능력 that had no wait of its own waits minCd
   blue: 'minCd', red: 'minCd', rika: 'minCd', copy: 'minCd', poke: 'minCd', drill: 'minCd', seize: 'minCd', passG: 'minCd', passJ: 'minCd', dribJ: 'minCd',
   insects: 'minCd', curse: 'minCd', book: 'minCd', three: 'minCd', copycat: 'minCd',
-  anticom: 'minCd', march: 'basicOnlyCd', martial: 'stopCd', pimple: 'pimpleCd', gKick: 'minCd', gShoulder: 'minCd', gFlying: 'minCd', jmPass: 'minCd', spray: 'sprayCd', jmCross: 'jmCrossCd' }; // (V6.1) 은우 · 관현, (V7.3) 중민
+  anticom: 'minCd', march: 'basicOnlyCd', martial: 'stopCd', pimple: 'pimpleCd', gKick: 'minCd', gShoulder: 'minCd', gFlying: 'minCd', jmPass: 'minCd', spray: 'sprayCd', jmCross: 'jmCrossCd', ymEarly: 'earlyCd', ymSick: 'sickCd', ymMin: 'reachCd' }; // (V6.1) 은우 · 관현, (V7.3) 중민, (V7.5) 용민
 // the counter a wait is kept in. (V7) 점프 어퍼컷 (engine id rika) has its own: it used rikaCd, 우유 원샷's, so one uppercut cut
 // the giant's wait short, and the uppercut itself stayed sealed as long as the milk did
 const waitKey = mv => (mv === 'rika' ? 'upper' : mv);
@@ -539,7 +556,7 @@ const TOJI_WEAPONS = new Set(['cloud', 'soul', 'spear']);
 const isTech = (id, mv) => MOVES[mv].cost > 0 || TOJI_WEAPONS.has(mv) || handSlot(id, mv) > 0;
 // the techniques 홍림's 따라 하기 can take (not domains or basic strikes)
 const COPYABLE = new Set(['blue', 'red', 'purple', 'selfPurple', 'heel', 'kiss', 'twirl', 'monster', 'poke', 'drill', 'rise', 'missile', 'bolt', 'curse', 'horde', 'uzumaki', 'insects', 'erupt', 'meteor',
-  'quiz', 'book', 'exam', 'cross', 'three', 'dunk', 'flash', 'shot', 'copycat', 'first', 'prodigy', 'seize', 'lefthook', 'impeach', 'passG', 'passJ', 'dribG', 'dribJ', 'shootG', 'shootJ', 'sauce', 'ramja', 'zerotwo', 'anticom', 'march', 'martial', 'pimple', 'gKick', 'gShoulder', 'gFlying', 'jmPass', 'jmCross']); // 환수호박's lightning is his body itself: nothing to copy
+  'quiz', 'book', 'exam', 'cross', 'three', 'dunk', 'flash', 'shot', 'copycat', 'first', 'prodigy', 'seize', 'lefthook', 'impeach', 'passG', 'passJ', 'dribG', 'dribJ', 'shootG', 'shootJ', 'sauce', 'ramja', 'zerotwo', 'anticom', 'march', 'martial', 'pimple', 'gKick', 'gShoulder', 'gFlying', 'jmPass', 'jmCross', 'ymEarly', 'ymSick', 'ymMin']); // 환수호박's lightning is his body itself: nothing to copy
 const SCALD = new Set(['insects', 'erupt', 'meteor']);
 // what a domain's first blow is: [hits, range]
 const DOMAIN_HIT = { void: () => [1, TUNE.voidDmg], swords: () => [TUNE.swordHits, TUNE.swordDmg], garden: () => [TUNE.gardenHits, TUNE.gardenDmg],
@@ -550,10 +567,10 @@ const KIT_HITS = {
   nobara: ['butt', 'poke', 'drill', 'rise', 'missile'], toji: ['fist', 'soul', 'cloud', 'spear'], megumi: ['mstrike', 'nocare', 'pcbang'], panda: ['paw', 'belly', 'drum'], kashimo: ['rod', 'bolt', 'thunder', 'wave', 'pimple'],
   geto: ['gfist', 'curse', 'uzumaki'], jogo: ['jfist', 'insects', 'erupt', 'meteor'], hyungjin: ['pen', 'quiz', 'book', 'exam'], hochang: ['dribble', 'cross', 'three', 'dunk'], hongchan: ['stick', 'flash', 'shot'], chaeho: ['tap', 'copycat', 'first', 'prodigy'],
   koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'],
-  eunwoo: ['megaphone', 'anticom', 'march', 'martial'], gwanhyun: ['gPunch', 'gKick', 'gShoulder', 'gFlying'], jungmin: ['jmToe', 'jmPass', 'jmCross']
+  eunwoo: ['megaphone', 'anticom', 'march', 'martial'], gwanhyun: ['gPunch', 'gKick', 'gShoulder', 'gFlying'], jungmin: ['jmToe', 'jmPass', 'jmCross'], yongmin: ['ymBag', 'ymEarly', 'ymSick', 'ymMin']
 };
 // moves whose side effect is the user's own, whether the blow lands or not (AURA, 흥)
-const SELF_FX = new Set(['liftG', 'zerotwo', 'ramja']);
+const SELF_FX = new Set(['liftG', 'zerotwo', 'ramja', 'ymEarly', 'ymMin']);
 // the field that counts a move's wait (the two big 한길 swords share one)
 const CD_FIELD = { purple: 'purple', selfPurple: 'purple', beam: 'beam', cloud: 'cloud', soul: 'soul', spear: 'spear', pcbang: 'pcbang', drum: 'drum', belly: 'belly', thunder: 'thunder', wave: 'wave', uzumaki: 'uzumaki', meteor: 'meteor', exam: 'exam', dunk: 'dunk', shot: 'shot', prodigy: 'prodigy', nocare: 'nocare', twirl: 'twirl', monster: 'monster', missile: 'missile', kiss: 'kiss', lefthook: 'hook', shootJ: 'shoot', zerotwo: 'zerotwo', impeach: 'impeach' };
 for (const mv of Object.keys(OWN_CD)) CD_FIELD[mv] = waitKey(mv);
@@ -642,8 +659,9 @@ function simulate(seed, light, lineup, opts) {
     if (f.id === 'jaegyuJ') f.hype = 9999;              // (V5.7) 끝없는 신남
     if (f.id === 'jahom') f.groove = TUNE.grooveMax;     // (V5.7) 흥 폭발: 흥 always full, 제로투 without a wait
     if (f.id === 'jungmin') f.assist = 1;                // (V7.3) 어시스트왕: his own 어시스트 is never used up
+    if (f.id === 'yongmin') f.early = true;              // (V7.5) 무단결석: gone home from the start
   }
-  // (V7.3) 중민: 팀워크 for his side while he and at least one other stand; 1인 2역 for him when nobody else does (set again as each one falls: passives)
+  // (V7.3) 중민: 팀워크 for his side while he and at least one other stand; 도사병 for him when nobody else does (set again as each one falls: passives)
   const crewSet = () => { for (const f of all) if (f.id === 'jungmin') { const mates = alliesOf(f).length > 0; f.solo = alive(f) && !mates; for (const m of teams[f.team]) m.crew = alive(f) && mates; } };
   crewSet();
   const fillCe = () => { if (O.ceInf) for (const f of all) if (f.maxCe) f.ce = f.maxCe; };
@@ -727,7 +745,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.extreme) k('극단주의자', 1 + TUNE.extremeAtk); // (V6.2) 코윤 vs 은우, one on one
     if (me.id === 'gwanhyun') k('임시', 1 + TUNE.tempAtk); // (V6.1) stand-in
     if (me.crew) k('팀워크', 1 + TUNE.crewAtk); // (V7.3) 중민 stands beside him
-    if (me.solo) k('1인 2역', 1 + TUNE.soloAtk);
+    if (me.solo) k('도사병', 1 + TUNE.soloAtk);
     if (me.assist === 2) k('어시스트', 1 + TUNE.assistAtk); // (V7.3) (2: this very action; not a counter thrown in somebody else's turn)
     if (me.id === 'koyun' && !me.extreme && LEFT_FOES.has(op.id)) k('좌익', 1 + TUNE.leftAtk); // (V5.7) 코윤's 좌익
     if ((me.id === 'jaegyu' || me.id === 'jaegyuJ') && !e.shk) { const d = duoAtk(me); if (d !== 1) k(me.id === 'jaegyu' ? (me.auraInf ? 'AURA +무한' : 'AURA') : '신남', d); } // (V77)
@@ -736,6 +754,7 @@ function simulate(seed, light, lineup, opts) {
     if (domOn(me)) { e.domBuff = true; k('영역', TUNE.domBuffDmg); } // (V66) 영역전개 +15% while it is open (V77: on everyone)
     if (domOn(me) && me.id === 'yuta') k('소인국', 1 + TUNE.swordSelfAtk); // (V77) 소인국: 홍림 himself +15%
     if (me.peeA > 0) k('젖음', Math.max(0.1, 1 - TUNE.peeAtk * me.peeA));
+    if (me.cold > 0 && !e.shk) k('감기', 1 - TUNE.coldAtk); // (V7.5) from 용민's 병결
     if (me.atkK !== 1) k('설정', me.atkK);
     if (up.length) e.up = up;
     return dmg;
@@ -755,7 +774,7 @@ function simulate(seed, light, lineup, opts) {
     if (op.wound > 0) { dmg *= 1 + TUNE.drillCut; (e.up || (e.up = [])).push(['광대 상처', TUNE.drillCut]); }
     if (e.pierceAll) return r5(dmg); // 손키스·광대 승천·한 달 안 씻은 몸 untie every defence: no block, no cut, no dodge
     // 도둑 체질: any blow that isn't a sure hit can miss him completely
-    if (op.hr && !e.sure && !(TUNE.examSure && mv === 'exam') && rng() < evadeOf(op)) { e.evaded = true; return 0; }
+    if (evadeOf(op) > 0 && !e.sure && !(TUNE.examSure && mv === 'exam') && rng() < evadeOf(op)) { e.evaded = true; return 0; } // (V7.5: 용민's 학교째기 too)
     // 토우지's cursed tools pierce defence: no 무하한, no damage reduction (육안 can't read them either);
     // after 천역모 even his bare fist goes through 무하한 once
     const weapon = TOJI_WEAPONS.has(mv);
@@ -831,7 +850,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.hp > 0) hit(op, me, 'counter', { counter: true });
     return true;
   }
-  // (V77) 재규's AURA (규언): AURA +무한 for good once it passes auraInf
+  // (V77) 재규's AURA (규언): AURA +무한 once it passes auraInf (V7.5: until it breaks, turnStart)
   function auraUp(f, n) {
     if (f.auraInf) return;
     f.aura = Math.max(TUNE.auraMin, f.aura + n);
@@ -952,6 +971,7 @@ function simulate(seed, light, lineup, opts) {
     if (foeDomain(me, 'hell')) back += dmg * TUNE.hellBack;
     if (op && op.id === 'nobara' && !area && TUNE.thorns) back += dmg * TUNE.thorns * (op.awake ? 3 : 1); // 극단적인 능력: three times as sharp
     const mh = e.shk ? mahoOf(me) : null; // (V7.1) 최홍림 threw it: it is 최홍림 that gets pricked, not 익배 standing back
+    if (e.shk && !mh) return 0; // (V7.5) nor when the mirror has just felled 최홍림
     back = Math.min(r5(back), (mh || me).hp - 5); // it hurts, but never fells the thrower (like 고함's throat)
     if (back <= 0) return 0;
     if (mh) { shikiHurt(me, mh, back); e.backSub = e.shk; } else me.hp -= back;
@@ -1063,6 +1083,10 @@ function simulate(seed, light, lineup, opts) {
     if (mv === 'march' && landed && !op.hr && rng() < TUNE.marchBurn && burnOn(op, 1)) e.burn = 1; // (V6.1) 은우's 애국 행진
     if (mv === 'martial' && landed && rng() < (me.awake ? 1 : TUNE.martialStun) && stopOn(op, 1, 'martial')) e.stunned = true; // (V6.1) 계엄령
     if (mv === 'ramja' && !me.awake) { me.groove = Math.min(TUNE.grooveMax, me.groove + 1); e.groove = me.groove; }
+    // (V7.5) 용민: 조퇴 (whether it lands or not he is off home); 병결 leaves 감기; 최소성취보장 fills him up to reachAt of his HP, once a fight
+    if (mv === 'ymEarly' && me.hp > 0) { me.early = true; e.early = true; }
+    if (mv === 'ymSick' && landed) { op.cold = TUNE.coldTurns; e.cold = op.cold; }
+    if (mv === 'ymMin') { const up = reachUp(me); if (up > 0) { me.hp += up; me.reachUsed = true; e.reach = up; } }
     // (V66) 야동: 하이힐 may stop, 뽀뽀 drains, 강림 waits; 제웅: 드릴 wounds, 승천 may stop, 미사일 waits
     if (mv === 'heel' && landed && rng() < TUNE.heelStun && stopOn(op, 1, 'heel')) e.stunned = true;
     if (mv === 'kiss' && dmg > 0 && me.hp > 0 && !wet(me)) { const h = Math.min(me.maxHp - me.hp, r5(dmg * TUNE.kissDrain)); if (h > 0) { me.hp += h; e.drain = h; } }
@@ -1177,6 +1201,9 @@ function simulate(seed, light, lineup, opts) {
     push({ t: 'rct', a: me.id, d: target.id, heal: healed, v: rint(0, 99) });
   }
 
+  // (V7.5) 최소성취보장 (용민): what is missing up to reachAt of his HP, while it is still to be had (once a fight; not while wet, nor in the lab's 회복 금지)
+  const reachUp = f => (f.reachUsed || f.hp <= 0 || O.noRct || wet(f) ? 0 : Math.max(0, r5(f.maxHp * TUNE.reachAt) - f.hp));
+
   // (V7.3) 쿨링 브레이크 (중민): one of his side gets sprayHeal back, and whatever ails it is gone (all but what an open domain does)
   function spray(me) {
     const t = sprayTarget(me) || me;
@@ -1184,11 +1211,11 @@ function simulate(seed, light, lineup, opts) {
     const heal = wet(t) ? 0 : Math.min(t.maxHp - t.hp, roll(TUNE.sprayHeal[0], TUNE.sprayHeal[1])), clear = ails(t);
     t.hp += heal;
     if (t.stunBy !== 'void') t.stun = 0;
-    t.burnout = 0; t.bind = 0; t.wound = 0; t.scald = 0; t.charge = 0; t.impeach = 0;
+    t.burnout = 0; t.bind = 0; t.wound = 0; t.scald = 0; t.charge = 0; t.impeach = 0; t.cold = 0;
     push({ t: 'spray', a: me.id, d: t.id, heal, clear: clear || undefined, v: rint(0, 99) });
   }
   // how many things ail f that a spray would clear
-  const ails = f => (f.stun > 0 && f.stunBy !== 'void' ? 1 : 0) + (f.burnout > 0 || f.bind > 0 ? 1 : 0) + (f.wound > 0 ? 1 : 0) + (f.scald > 0 ? 1 : 0) + (f.charge > 0 ? 1 : 0) + (f.impeach > 0 ? 1 : 0);
+  const ails = f => (f.stun > 0 && f.stunBy !== 'void' ? 1 : 0) + (f.burnout > 0 || f.bind > 0 ? 1 : 0) + (f.wound > 0 ? 1 : 0) + (f.scald > 0 ? 1 : 0) + (f.charge > 0 ? 1 : 0) + (f.impeach > 0 ? 1 : 0) + (f.cold > 0 ? 1 : 0);
 
   // domains hit every living enemy of the owner
   // 간이영역: anyone answers an enemy domain on the spot if they have the 주력 and are free to act (not stopped, burned out, bound or amplifying)
@@ -1214,7 +1241,7 @@ function simulate(seed, light, lineup, opts) {
     const targets = enemiesOf(W), ignored = []; // (V77) nothing slips a domain (천여주박 too)
     const sk = splitOf(targets.length), split = sk < 1 ? sk : undefined;
     // (V78) every attack increase counts on a domain's blow too (우유, 여장, AURA…), 한길's 최강 included
-    const upK = (1 + atkBonus(W)) * (1 + strongest(W)) * (W.peeA > 0 ? Math.max(0.1, 1 - TUNE.peeAtk * W.peeA) : 1);
+    const upK = (1 + atkBonus(W)) * (1 + strongest(W)) * (W.peeA > 0 ? Math.max(0.1, 1 - TUNE.peeAtk * W.peeA) : 1) * coldK(W);
     const boost = h => Math.round(h * TUNE.domDmgK * upK * W.atkK * sk);
     const hits = [], took = new Set();
     for (const L of targets) {
@@ -1370,7 +1397,7 @@ function simulate(seed, light, lineup, opts) {
   const nextOf = team => (teams[team].some(alive) ? teams[team][rot[team][upNext(team)]] : null);
   // what atkMult would multiply by, without rolling anything
   function attackK(me, t) {
-    if (eqOf(me)) return me.atkK * (me.extreme ? 1 + TUNE.extremeAtk : 1) * Math.min(1, duoAtk(me)) * (me.peeA > 0 ? Math.max(0.1, 1 - TUNE.peeAtk * me.peeA) : 1); // (V5.7) 「사회주의」: decreases only
+    if (eqOf(me)) return me.atkK * (me.extreme ? 1 + TUNE.extremeAtk : 1) * Math.min(1, duoAtk(me)) * (me.peeA > 0 ? Math.max(0.1, 1 - TUNE.peeAtk * me.peeA) : 1) * coldK(me); // (V5.7) 「사회주의」: decreases only
     let k = me.atkK;
     if (me.rika > 0) k *= TUNE.rikaDmg;
     if (me.study > 0) k *= 1 + TUNE.studyAtk * me.study;
@@ -1385,6 +1412,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.dress > 0) k *= 1 + TUNE.dressAtk * me.dress;
     if (domOn(me)) k *= TUNE.domBuffDmg * (me.id === 'yuta' ? 1 + TUNE.swordSelfAtk : 1);
     if (me.peeA > 0) k *= Math.max(0.1, 1 - TUNE.peeAtk * me.peeA);
+    k *= coldK(me);
     k *= duoAtk(me) * (1 + strongest(me));
     if (me.id === 'koyun' && !me.extreme && LEFT_FOES.has(t.id)) k *= 1 + TUNE.leftAtk; // (V5.7) 좌익
     return k;
@@ -1404,7 +1432,7 @@ function simulate(seed, light, lineup, opts) {
     d *= attackK(me, t);
     const weapon = TOJI_WEAPONS.has(mv), thru = (mv === 'drum' && !DRUM_PROOF.has(t.id)) || mv === 'monster', tw = me.id === 'jogo' ? TUNE.jogoDefK : 1, eq = eqOf(t);
     let chance = 1;
-    if (t.hr && !sure && !(TUNE.examSure && mv === 'exam')) chance *= 1 - evadeOf(t);
+    if (!sure && !(TUNE.examSure && mv === 'exam')) chance *= 1 - evadeOf(t);
     if (infinityUp(t) && !weapon && me.breach !== t.id) {
       if (M.block && !sure) chance *= 1 - M.block;
       let cut = thru || eq ? 0 : (1 - TUNE.infinityGuard) * tw;
@@ -1497,6 +1525,9 @@ function simulate(seed, light, lineup, opts) {
         case 'dribG': return burnV(t) * TUNE.dribGBurn;
         case 'jmPass': { const m = nextMate(me); return (m.assist > 0 && m !== me ? 0 : TUNE.assistAtk * threat(m, t) * (A.assist || 0)) + (m.id === 'jaegyu' && !m.auraInf ? TUNE.assistAura * 0.6 : 0) + (m.id === 'jaegyuJ' && m.hype === 0 ? TUNE.hypeAtk * threat(m, t) * 0.8 : 0); } // (V7.3)
         case 'jmCross': return teams[me.team].filter(alive).reduce((s, m) => s + (m.maxCe ? cePrice(m) * Math.min(m.maxCe - m.ce, TUNE.crossCe) : 0), 0);
+        case 'ymEarly': return TUNE.earlyP * danger * (A.skip || 0); // (V7.5) 용민
+        case 'ymSick': return Math.max(0, TUNE.coldTurns - t.cold) * TUNE.coldAtk * (t.trance ? 0 : thr[t.id]) * (A.cold || 0);
+        case 'ymMin': return reachUp(me) > 0 ? healV(me, reachUp(me)) * A.heal : 0;
         case 'heel': return stopV(t) * TUNE.heelStun;
         case 'kiss': return Math.min(me.maxHp - me.hp, expHit(me, t, mv) * TUNE.kissDrain) * 0.8;
         case 'drill': return t.wound > 0 ? 0 : TUNE.drillCut * avgMv('poke') * TUNE.drillTurns * 0.5;
@@ -1561,7 +1592,7 @@ function simulate(seed, light, lineup, opts) {
       return v * A.dom;
     };
     // (V7.4) his own game on top (PLAN)
-    const safe = me.hp > reach * 1.15, own = PLAN[me.id], X = { me, A, foes, hp: me.hp / me.maxHp, ce: me.ce, safe, mates: teams[me.team].filter(f => f !== me && alive(f)), foe: t => hpBar(t) / t.maxHp,
+    const safe = me.hp > reach * 1.15, own = PLAN[me.id], X = { me, A, foes, hp: me.hp / me.maxHp, ce: me.ce, safe, reach: me.id === 'yongmin' ? reachUp(me) : 0, mates: teams[me.team].filter(f => f !== me && alive(f)), foe: t => hpBar(t) / t.maxHp,
       on: mv => opts.some(o => o.mv === mv), soon: mv => (me[CD_FIELD[mv]] || 0) <= 1 && me.ce + TUNE.regenLow >= costOf(me, MOVES[mv].cost) };
     let best = null, bv = -1e9;
     const consider = (v, c) => { if (own) v += own(c.mv, c.op, X); v += (rng() - 0.5) * noise; if (v > bv) { bv = v; best = c; } };
@@ -1688,7 +1719,7 @@ function simulate(seed, light, lineup, opts) {
         add('spray', canSpray(me), O.noRct ? '회복 금지' : me.sprayCd > 0 ? cd('spray', me.sprayCd) : !can(me, 'spray') ? '주력 부족' : teams[me.team].some(f => alive(f) && wet(f)) ? '젖어서 회복 불가' : '체력 가득');
         add('jmCross', can(me, 'jmCross'), pay('jmCross'));
         break;
-      case 'eunwoo': case 'gwanhyun': // (V6.1) (each waits by OWN_CD)
+      case 'eunwoo': case 'gwanhyun': case 'yongmin': // (V6.1) (each waits by OWN_CD)
         for (const mv of SLOTS[me.id].slice(1)) add(mv, can(me, mv), pay(mv));
         break;
       case 'chaeho':
@@ -1738,7 +1769,7 @@ function simulate(seed, light, lineup, opts) {
       f.dead = true; f.stun = 0; f.dom = 0; f.trance = false;
       const freed = all.filter(o => o.simpleVs === f.id).map(o => o.id); // a fallen owner's domain takes the 간이영역 with it
       for (const o of all) if (o.simpleVs === f.id) o.simpleVs = null;
-      crewSet(); // (V7.3) 중민's 팀워크 goes with him; the last one left beside him down: 1인 2역
+      crewSet(); // (V7.3) 중민's 팀워크 goes with him; the last one left beside him down: 도사병
       if (f.id === 'kashimo') for (const o of all) o.charge = 0; // nobody left to call the 전하 home
       if (f.summons.length) f.summons = []; // a fallen 익배's 대하율 leaves with him
       push({ t: 'ko', a: f.id, simple: freed.length ? freed : undefined });
@@ -1786,6 +1817,7 @@ function simulate(seed, light, lineup, opts) {
   /* ---------- one turn: what happens before the move (even a stopped one), the move, what follows it, the countdowns ---------- */
   function turnStart(me) {
     if (me.goal > 0) { me.goal = 0; push({ t: 'goalEnd', a: me.id }); } // (V6.4) 세리머니: invincible until his own next turn
+    if (me.early && !me.awake) me.early = false; // (V7.5) 조퇴: back at school (용민)
     for (const f of all) if (f.id === 'yuta') f.gap = TUNE.gapAt.filter(t => turn >= t).length;
     fillCe();
     // (V66) 여장: 야동 goes a stage further every dressEvery game turns (a full 여장괴물 at dressMax)
@@ -1809,7 +1841,9 @@ function simulate(seed, light, lineup, opts) {
     }
     // (V77) AURA on 규언's turns, 신남 on 재원's (V5.7: two fighters)
     if ((me.id === 'jaegyu' || me.id === 'jaegyuJ') && alive(me)) {
-      if (me.id === 'jaegyu' && !me.auraInf) { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, step: up ? n : -n, aura: me.aura }); gutsCheck(); }
+      // (V7.5, the user) AURA +무한 breaks auraBreakP of his turns: back to AURA 0, and that is this turn's AURA (not in the lab's 극단적인 능력)
+      if (me.id === 'jaegyu' && me.auraInf) { if (!me.awake && TUNE.auraBreakP && rng() < TUNE.auraBreakP) { me.auraInf = false; me.aura = 0; push({ t: 'auraBreak', a: me.id }); } }
+      else if (me.id === 'jaegyu') { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, step: up ? n : -n, aura: me.aura }); gutsCheck(); }
       if (me.id === 'jaegyuJ' && me.hype > 0 && me.hype < 9999) me.hype--; // (V5.9) 신남 lasts until his next turn (the blows he takes in between included)
       if (me.id === 'jaegyuJ' && me.hype === 0 && rng() < TUNE.hypeP) { me.hype = TUNE.hypeTurns; push({ t: 'hype', a: me.id, turns: me.hype }); }
     }
@@ -1919,6 +1953,7 @@ function simulate(seed, light, lineup, opts) {
     // (V77) 브레인 악셀 counts every enemy action; 신남 wears off
     if (acted && alive(me)) for (const k of enemiesOf(me)) if (k.id === 'koyun') k.brain = Math.min(k.brainAt, k.brain + (k.awake ? k.brainAt : 1));
     if (me.impeach > 0) me.impeach--; // (V5.9) 탄핵 wears off a turn at a time
+    if (me.cold > 0) me.cold--; // (V7.5) so does 감기
   }
   while (turn < turnCap) {
     turn++;

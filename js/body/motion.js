@@ -11,9 +11,9 @@ const LEAD = { hips: 0.3, lHip: 0.22, rHip: 0.22, lKn: 0.22, rKn: 0.22, lAn: 0.2
 // [stiffness (rad/s), damping ratio, how much of it shows, the most it may trail by (rad)]
 const FOLLOW = { head: [22, 0.45, 0.4, 0.3], lHa: [20, 0.38, 1, 0.6], rHa: [20, 0.38, 1, 0.6] };
 /* (V7.2) whose stance and whose win pose is whose (body/poses.js); they go into SPEC, where everything else looks them up */
-const STANCE = { nanami: 'stanceN', hochang: 'stanceHc', koyun: 'stanceKy', jaegyu: 'stanceJg', jaegyuJ: 'stanceJj', jahom: 'stanceJh', eunwoo: 'stanceEw', gwanhyun: 'stanceGh', jungmin: 'stanceJm', maho: 'stanceMh' };
+const STANCE = { nanami: 'stanceN', hochang: 'stanceHc', koyun: 'stanceKy', jaegyu: 'stanceJg', jaegyuJ: 'stanceJj', jahom: 'stanceJh', eunwoo: 'stanceEw', gwanhyun: 'stanceGh', jungmin: 'stanceJm', yongmin: 'stanceYm', maho: 'stanceMh' };
 const WIN = { gojo: 'winG', yuta: 'winY', nanami: 'winN', nobara: 'winB', toji: 'winT', megumi: 'winM', panda: 'winP', kashimo: 'winK', geto: 'winGe', jogo: 'winJ', hyungjin: 'winHj',
-  hochang: 'winHc', hongchan: 'winHn', chaeho: 'winC', koyun: 'winKy', jaegyu: 'winJg', jaegyuJ: 'coldCeleb', jahom: 'zeroTwoL', eunwoo: 'winEw', gwanhyun: 'winGh', jungmin: 'winJm' };
+  hochang: 'winHc', hongchan: 'winHn', chaeho: 'winC', koyun: 'winKy', jaegyu: 'winJg', jaegyuJ: 'coldCeleb', jahom: 'zeroTwoL', eunwoo: 'winEw', gwanhyun: 'winGh', jungmin: 'winJm', yongmin: 'winYm' };
 for (const id in STANCE) SPEC[id].stance = STANCE[id];
 for (const id in WIN) SPEC[id].win = WIN[id];
 /* How each one stands and walks (anything left out takes the first line's).
@@ -46,6 +46,7 @@ const IDLE_DEF = { bob: 0.012, rate: 2.1, sway: 0.014, hop: 0, turn: 0.02, arms:
   eunwoo: { bob: 0.004, rate: 1.4, sway: 0.004, turn: 0.008, breath: 1.7 },                // at attention, near enough
   gwanhyun: { bob: 0.024, rate: 2.1, sway: 0.016, arms: 0.03, breath: 1.3 },
   jungmin: { bob: 0.024, rate: 2.9, sway: 0.024, hop: 1, arms: 0.06, turn: 0.06 },         // on his toes, looking for who is free
+  yongmin: { bob: 0.007, rate: 1.2, sway: 0.03, turn: 0.04, arms: 0.05, breath: 1.4 },     // would rather be at home
   maho: { bob: 0.024, rate: 4.2, sway: 0.014, hop: 1, arms: 0.05, turn: 0.04 }
 };
 const GAIT_DEF = { step: 1, lift: 1, arm: 1, out: 0.13, guard: 0.35, sway: 1, roll: 0, lean: 1, slump: 0, bob: 1, low: 0, wide: 1, toe: 0.12, nod: 0, thud: 0 }, GAIT = {
@@ -70,6 +71,7 @@ const GAIT_DEF = { step: 1, lift: 1, arm: 1, out: 0.13, guard: 0.35, sway: 1, ro
   eunwoo: { step: 1, arm: 1.7, guard: 0.05, lift: 2.2, lean: -0.6, sway: 0.4, wide: 0.9, toe: 0.02, thud: 0.1 }, // marching
   gwanhyun: { step: 1.1, arm: 0.6, guard: 0.85, low: 0.06, wide: 1.4, bob: 0.4 },
   jungmin: { step: 1.15, arm: 1.1, guard: 0.35, bob: 1.5, lift: 1.4, lean: 1.5 },                                // a midfielder's jog
+  yongmin: { step: 0.92, arm: 0.35, guard: 0.75, slump: 0.1, lift: 0.55, toe: 0.28, lean: 0.4, nod: 0.03 },      // dragging his feet
   maho: { step: 1.35, arm: 1.2, guard: 0.6, lift: 1.7, bob: 1.8, wide: 1.3, toe: -0.1 }                          // a small child's trot
 };
 const idleOf = id => IDLE[id] && IDLE[id].full ? IDLE[id] : (IDLE[id] = Object.assign({ full: true }, IDLE_DEF, IDLE[id])), gaitOf = id => GAIT[id] && GAIT[id].full ? GAIT[id] : (GAIT[id] = Object.assign({ full: true }, GAIT_DEF, GAIT[id]));
@@ -229,6 +231,12 @@ const FIDGET = {
       fx: f => f.expr('shout', 900) },
     { d: [0.3, 1.1, 0.4], pose: { head: [-0.08, 0.3, 0.04], lSh: [-2.35, 0, 0.55], lEl: [-0.7, 0, 0], lHa: [0, 0, 0], lW: [1, 0, 0], hl: 'open' },
       osc: [['lEl', 0, 0.35, 9], ['lSh', 0, 0.12, 9]] }],
+  // 용민: looks at his watch (how many periods left?); looks round for the teacher
+  yongmin: [
+    { d: [0.35, 1.3, 0.45], pose: { head: [0.26, 0.3, 0.04], lSh: [-0.95, -0.35, 0.3], lEl: [-1.7, -0.3, 0], lHa: [0, 0, 0], lW: [1.6, 0, 0], hl: 'fist' },
+      osc: [['head', 0, 0.05, 5]] },
+    { d: [0.35, 1.6, 0.4], pose: { spine: [0.2, 0.04, 0], head: [-0.2, 0.1, 0.02] },
+      osc: [['head', 1, 0.7, 3.4], ['neck', 1, 0.2, 3.4]] }],
   // 최홍림: scratches his head; rubs his eyes
   maho: [
     { d: [0.35, 1.2, 0.45], pose: { head: [-0.05, 0.15, 0.25], rSh: [-1.72, 0.92, -1.41], rEl: [-1.48, 0, 0], rHa: [-0.39, 0.07, -0.34], rW: [-0.07, 0, 0], hr: 'claw' },
@@ -245,7 +253,7 @@ let FIDGET_OK = true;
 const CHEER = { gojo: { s: 'cool' }, yuta: { s: 'hop', t: 0.5, k: 1.25 }, nanami: { s: 'cool', t: 1.6, k: 1.8, hip: 0.07 }, nobara: { s: 'laugh', t: 0.36 }, toji: { s: 'cool', t: 2.4, k: 1.3 }, megumi: { s: 'cool', t: 3.4, k: 1.4 },
   panda: { s: 'pump', t: 1, k: 1 }, kashimo: { s: 'pump', t: 0.62, k: 0.7, both: true }, geto: { s: 'laugh', t: 0.5, k: 1.5 }, jogo: { s: 'flex' }, hyungjin: { s: 'pump', t: 0.95, k: 0.7 }, hochang: { s: 'hop', t: 0.66, k: 1.1 },
   hongchan: { s: 'cool', t: 2, k: 1.6, hip: 0.03 }, chaeho: { s: 'cool', t: 4.2, k: 1.5 }, koyun: { s: 'pump', t: 0.8 }, jaegyu: { s: 'cool', t: 3 }, jaegyuJ: { s: 'shiver' }, jahom: { s: 'dance', t: 0.9 },
-  eunwoo: { s: 'chant', t: 0.9 }, gwanhyun: { s: 'chant', t: 1.2, k: 0.7 }, jungmin: { s: 'hop', t: 0.6, k: 0.9 } };
+  eunwoo: { s: 'chant', t: 0.9 }, gwanhyun: { s: 'chant', t: 1.2, k: 0.7 }, jungmin: { s: 'hop', t: 0.6, k: 0.9 }, yongmin: { s: 'pump', t: 0.7, k: 0.8 } };
 function startCheer(f) {
   if (REDUCE || !f.on || f.down || !f.hold) return;
   const w = P[SPEC[f.id] && SPEC[f.id].win] || {}, c = CHEER[f.id] || { s: 'cool' };

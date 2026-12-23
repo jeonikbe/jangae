@@ -1,13 +1,13 @@
 'use strict';
 /* ======================= the app: screens, menus and modes ======================= */
 // portraits: img/<id>.jpg (the cut-in, the VS screen, every round avatar)
-const IMG = {}; for (const id of ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'koyun', 'jaegyu', 'jaegyuJ', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin']) IMG[id] = 'img/' + id + '.jpg';
+const IMG = {}; for (const id of ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'koyun', 'jaegyu', 'jaegyuJ', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin', 'yongmin']) IMG[id] = 'img/' + id + '.jpg';
 IMG.maho = IMG.yuta; // (V77) 홍씨 가문의 최홍림 wears 홍림's face
 // one stylesheet rule per face: every avatar shares one picture
 (() => {
   const st = document.createElement('style');
   st.textContent = Object.keys(IMG).map(id => '.av[data-c="' + id + '"],.pic[data-c="' + id + '"]{background-image:url("' + IMG[id] + '")}' +
-    (FX[id] ? '.av[data-c="' + id + '"]{background-position:' + FX[id].face + ';--fc:' + FX[id].col + '}' : '')).join('\n') +
+    (FX[id] ? '.av[data-c="' + id + '"]{background-position:' + FX[id].face + ';--fc:' + FX[id].col + '}' : '') + (FX[id] && FX[id].cut ? '#cutin .cimg[data-c="' + id + '"]{background-position:' + FX[id].cut + '}' : '')).join('\n') +
     '';
   document.head.append(st);
 })();
@@ -45,7 +45,8 @@ const TAGLINE = {
   jahom: '짜파게티 같은 머리의 자홈. 람자홈자홈자홈을 부르며 흥을 올리고, 흥이 오르면 제로투 한 번에 크게 때려요.',
   eunwoo: '확성기를 든 극우청년 은우. 멸공을 외치고 애국 행진으로 밀어붙이다가, 계엄령으로 상대를 멈춰 세워요. 몰리면 더 단단히 버텨요.',
   gwanhyun: '컨셉을 준비 중인 관현. 지금은 주먹과 발차기로 싸워요.',
-  jungmin: '골보다 어시스트가 좋은 축구부 서포터 중민. 스루패스로 동료를 돕고, 다치면 쿨링 브레이크로 식혀 줘요. 혼자 남으면 두 사람 몫을 해요.',
+  jungmin: '골보다 어시스트가 좋은 축구부 서포터 중민. 스루패스로 동료를 돕고, 다치면 쿨링 브레이크로 식혀 줘요. 혼자 남으면 도사병이 도져서 더 세져요.',
+  yongmin: '학교째기가 특기인 용민. 때리려고 보면 자리에 없고, 조퇴하면 더 안 맞아요. 감기를 옮기고, 체력 40%는 꼭 보장받아요.',
   jaegyuJ: '그냥 다 잘하는 축구부 재원. 슈슈슉 드리블과 콜파머 슛으로 싸우고, 자주 신나서 더 세져요.',
 };
 const LAB_RULES = [
@@ -54,7 +55,7 @@ const LAB_RULES = [
   { k: 'giant', name: '거인의 싸움', sub: '모두 체력 3배.', i: '거' },
   { k: 'glass', name: '유리 대포', sub: '공격력 2배, 체력 절반.', i: '유' },
   { k: 'seal', name: '영역 봉인', sub: '아무도 영역을 펼칠 수 없어요.', i: '봉' },
-  { k: 'noheal', name: '회복 금지', sub: '반전술식, 자연회복, 쿨링 브레이크를 못 써요.', i: '금' }
+  { k: 'noheal', name: '회복 금지', sub: '반전술식, 자연회복, 쿨링 브레이크를 못 쓰고 최소성취보장도 체력을 못 채워요.', i: '금' }
 ];
 const AWAKE = {
   gojo: ['영원한 크리에이티브', '크리에이티브 모드가 끝까지 남고, 방패가 1.5배 잘 막아요.'],
@@ -72,12 +73,13 @@ const AWAKE = {
   hongchan: ['거울의 방', '거울이 깨지지 않아요. 몇 번이고 되돌려요.'],
   chaeho: ['진짜 천재', '재능이 두 배로 자주 터져요.'],
   koyun: ['다 읽히는 상대', '두뇌 가속이 매번 바로 다시 차서, 날아오는 기술을 거의 다 읽어요.'],
-  jaegyu: ['처음부터 AURA +무한', '규언이 AURA +무한으로 시작해요.'],
+  jaegyu: ['처음부터 AURA +무한', '규언이 AURA +무한으로 시작하고, 끝까지 깨지지 않아요.'],
   jaegyuJ: ['끝없는 신남', '재원이 처음부터 끝까지 신나 있어요.'],
   jahom: ['흥 폭발', '흥이 늘 가득하고, 제로투를 쉬지 않고 출 수 있어요.'],
   eunwoo: ['전국 계엄', '계엄령이 언제나 상대를 멈춰 세워요.'],
   gwanhyun: ['쉬지 않는 관현', '모든 능력을 쉬지 않고 쓸 수 있어요.'],
-  jungmin: ['어시스트왕', '중민의 공격이 언제나 어시스트를 받아요.']
+  jungmin: ['어시스트왕', '중민의 공격이 언제나 어시스트를 받아요.'],
+  yongmin: ['무단결석', '늘 조퇴한 상태라 회피가 ' + Math.round((TUNE.skipP + TUNE.earlyP) * 100) + '%예요.']
 };
 const mahoOpts = o => o; // (the old 익배 giant switch is gone; callers pass options through)
 
@@ -227,9 +229,9 @@ function menuScene(name, fresh) {
 // (V7.2) one of their own each (body/poses.js); the same win poses close a fight (motion.js WIN)
 const WIN_POSE = WIN;
 const SHOW_POSE = { gojo: 'showG', yuta: 'stompUp', nanami: 'kissBlow', nobara: 'showB', toji: 'showT', megumi: 'showM', panda: 'showP', kashimo: 'showK', geto: 'showGe', jogo: 'showJ',
-  hyungjin: 'showHj', hochang: 'showHc', hongchan: 'selfie', chaeho: 'yawn', koyun: 'showKy', jaegyu: 'showJg', jaegyuJ: 'showJj', jahom: 'singFist', eunwoo: 'showEw', gwanhyun: 'showGh', jungmin: 'showJm' };
+  hyungjin: 'showHj', hochang: 'showHc', hongchan: 'selfie', chaeho: 'yawn', koyun: 'showKy', jaegyu: 'showJg', jaegyuJ: 'showJj', jahom: 'singFist', eunwoo: 'showEw', gwanhyun: 'showGh', jungmin: 'showJm', yongmin: 'showYm' };
 const AURA_COL = { gojo: [0x8fe3ff, 0x4d8bff], yuta: [0xc49bff, 0xa66cff], nanami: [0xf5c518, 0xffe27a], nobara: [0xffb98a, 0xff7a2f], toji: [0xa4efbf, 0x35c46a], megumi: [0x19b8c4, 0x9be8ee], panda: [0xff5fa2, 0xffb3d1], kashimo: [0xff6b7a, 0xfff1b0], geto: [0xc27a32, 0xb9c46a], jogo: [0xff6a1f, 0xffc06a],
-  hyungjin: [0x4f9dde, 0xb4d8f5], hochang: [0x7ac943, 0xff9d3a], hongchan: [0xe05ad8, 0xffffff], chaeho: [0x1fbf9f, 0xffe27a], koyun: [0xc2185b, 0x9b4dff], jaegyu: [0x2457d6, 0xa8c0ff], jaegyuJ: [0x2457d6, 0xa8c0ff], jahom: [0xb8742a, 0xecc890], eunwoo: [0x1f3c88, 0xd32f2f], gwanhyun: [0x3f7d5a, 0xa6dcbc], jungmin: [0x7b5aa6, 0xd3bdf2] };
+  hyungjin: [0x4f9dde, 0xb4d8f5], hochang: [0x7ac943, 0xff9d3a], hongchan: [0xe05ad8, 0xffffff], chaeho: [0x1fbf9f, 0xffe27a], koyun: [0xc2185b, 0x9b4dff], jaegyu: [0x2457d6, 0xa8c0ff], jaegyuJ: [0x2457d6, 0xa8c0ff], jahom: [0xb8742a, 0xecc890], eunwoo: [0x1f3c88, 0xd32f2f], gwanhyun: [0x3f7d5a, 0xa6dcbc], jungmin: [0x7b5aa6, 0xd3bdf2], yongmin: [0xff7ac8, 0xc2eaff] };
 // on the menus someone strikes a pose now and then
 function flourish(f) {
   f.to(P[SHOW_POSE[f.id]], 380); f.expr('shout', 900);

@@ -154,6 +154,16 @@ function buildProps(f) {
     for (const sy of [1, -1]) { part(slab(0.004, 0.0015, 0.015, 4), red, g, 0, sy * 0.034, 0.045, 0); part(slab(0.013, 0.0015, 0.0045, 4), red, g, 0, sy * 0.034, 0.045, 0); }
     part(turned([[0, 0.106], [0.0125, 0.107], [0.0125, 0.128], [0.009, 0.133], [0, 0.134]], 14), dark, g, 0, 0, 0, 0.004);
   });
+  // (V7.5) 용민's school bag, held by its loop: it hangs below the fist (−y), flat against the leg; hardly a book in it, a little pink bird on the zip
+  mk('bag', g => {
+    const cloth = f.mat(0x2f4a7c), dk = f.mat(0x22365c), web = f.mat(0x1b2438), pink = f.mat(0xff8fcf), zip = f.mat(0xc9ced8);
+    const flatBox = (y, z, x, n) => loft([[-1, 0.8], [-0.86, 0.95], [-0.5, 1], [0.35, 1], [0.8, 0.95], [1, 0.72]].map(([k, q]) => ({ p: [0, k * y, 0], r: [x * (0.72 + 0.28 * q), z * q], n: n || 4 })), { seg: 20, cap: true });
+    part(strand([[0, -0.115, -0.045], [0, -0.03, -0.03], [0, 0.012, 0], [0, -0.03, 0.03], [0, -0.115, 0.045]], () => [0.0095, 0.004], { rows: 13, seg: 6, up: [1, 0, 0] }), web, g, 0, 0, 0, 0.004);
+    part(flatBox(0.19, 0.15, 0.066), cloth, g, 0, -0.295, 0, 0.008); part(flatBox(0.09, 0.112, 0.028), dk, g, -0.066, -0.37, 0, 0.005);
+    part(strand([[-0.096, -0.3, -0.086], [-0.102, -0.29, 0], [-0.096, -0.3, 0.086]], () => [0.0035, 0.0035], { rows: 7, seg: 5 }), zip, g, 0, 0, 0, 0); part(strand([[-0.066, -0.2, -0.135], [-0.066, -0.135, -0.1], [-0.064, -0.118, 0], [-0.066, -0.135, 0.1], [-0.066, -0.2, 0.135]], () => [0.0035, 0.0035], { rows: 13, seg: 5 }), zip, g, 0, 0, 0, 0);
+    for (const z of [0.08, -0.08]) part(strand([[0.062, -0.14, z], [0.092, -0.2, z], [0.094, -0.34, z * 1.1], [0.064, -0.45, z * 1.2]], () => [0.004, 0.017], { rows: 11, seg: 6, up: [1, 0, 0] }), web, g, 0, 0, 0, 0.004); // the shoulder straps, unused
+    part(ell(0.018, 0.017, 0.027), pink, g, -0.112, -0.335, 0.075, 0.003); part(ell(0.0125, 0.0125, 0.0125), pink, g, -0.112, -0.315, 0.1, 0.003); part(ell(0.004, 0.012, 0.02), pink, g, -0.126, -0.328, 0.066, 0.002); part(new THREE.ConeGeometry(0.004, 0.012, 6), f.mat(0xffc23a), g, -0.112, -0.316, 0.117, 0).rotation.x = Math.PI / 2;
+  });
   // 앤드류's mechanical pencil
   mk('pencil', g => {
     const blue = f.mat(0x3a7ad8);

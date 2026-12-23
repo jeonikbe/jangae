@@ -163,8 +163,8 @@ function renderCmp() {
   const rows = $('cmpRows'); rows.textContent = '';
   const C = id => {
     const c = CHAR[id], P0 = PRE && PRE.c && PRE.c[id];
-    return [['종합 승률', matrix ? avgOf(matrix, id) : 0, x => pct(x), 100], ['체력', c.hp, x => String(x), 1000], ['주력 최대', c.ceMax, x => (x ? String(x) : '없음'), 250],
-      ['반전술식', c.rctMax, x => x + '번', 5], ['평균 피해 / 행동', P0 ? P0.dpa : 0, x => Math.round(x), 200], ['회복 / 판', P0 ? P0.heal : 0, x => Math.round(x), 900],
+    return [['종합 승률', matrix ? avgOf(matrix, id) : 0, x => pct(x), 100], ['체력', c.hp, x => String(x), 1500], ['주력 최대', c.ceMax, x => (x ? String(x) : '없음'), 250],
+      ['반전술식', c.rctMax, x => x + '번', 5], ['평균 피해 / 행동', P0 ? P0.dpa : 0, x => Math.round(x), 200], ['회복 / 판', P0 ? P0.heal : 0, x => Math.round(x), 1200],
       ['크리티컬 / 판', P0 ? P0.bf : 0, x => x.toFixed(1), 4], ['평균 길이', P0 ? P0.turns : 0, x => x.toFixed(0) + '턴', 60]];
   };
   const A = C(a), B = C(b);

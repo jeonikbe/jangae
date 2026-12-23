@@ -7,7 +7,7 @@ for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pa
 const out = { m: {}, c: {} };
 const C = {}; for (const id of ids) C[id] = { dmg: 0, acts: 0, heal: 0, bf: 0, turns: 0, g: 0 };
 const ACT = new Set(['act', 'aoe', 'domain', 'void', 'shrine', 'swords', 'garden', 'volcano', 'court', 'rct', 'rest', 'summon']);
-const HEAL = new Set(['rct', 'restHeal', 'regen', 'evolve']);
+const HEAL = new Set(['rct', 'restHeal', 'regen', 'spray', 'spirit', 'filter', 'amber']); // (V7.5) every way of getting HP back: 쿨링 브레이크 … and, below, what a blow brings (먹방, 뽀뽀, 훔친 간식, 최소성취보장)
 pairs.forEach(([i, j], n) => {
   if (n % parts !== part) return;
   const a = ids[i], b = ids[j]; let w = 0;
@@ -24,7 +24,7 @@ pairs.forEach(([i, j], n) => {
         let d = e.dmg || 0; if (e.hits && e.t !== 'act') { d = 0; for (const h of e.hits) d += h.dmg || 0; }
         c.dmg += d;
       } else if (e.t === 'act') c.dmg += e.dmg || 0;
-      if (HEAL.has(e.t) && e.heal) c.heal += e.heal;
+      if (HEAL.has(e.t) && e.heal) c.heal += e.heal; if (e.t === 'act') c.heal += (e.drain || 0) + (e.reach || 0);
     }
   }
   out.m[a + '|' + b] = 100 * w / N;

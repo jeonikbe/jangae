@@ -127,6 +127,7 @@ function goalBlock(D) {
   num(D.chestPos(), '무적', 'blk'); tag(D, '세리머니 · 무적', '#7fb8ff', 26);
 }
 function evade(D, A) {
+  if (D.id === 'yongmin') return skipSchool(D, A); // (V7.5) moves/yongmin.js
   const s = sideOf(dirFrom(A, D)).multiplyScalar(Math.random() < 0.5 ? 1.3 : -1.3);
   go(moveTo(D, D.pos.clone().add(s), 150, { ghosts: true, ghostColor: 0xa4efbf }));
   if (!D.down && !D.trance) flow(D, [[s.x * Math.cos(D.yaw) - s.z * Math.sin(D.yaw) > 0 ? 'dodge' : 'dodgeL', 70], ['brake', 130, EASE.inOut], [D.base, 260, EASE.inOut]]); // under it and away, leaning the way he goes
@@ -214,6 +215,7 @@ async function landHit(A, D, e, o) {
   if (e.talent) { tag(A, '재능 발휘 ×' + TUNE.talentMult, '#ffe27a', 52); const s = starMesh(0.35); s.position.copy(A.headPos()).add(new V3(0, 0.5, 0)); addFx(s, 700, p => { s.position.y += 0.01; s.rotation.y += 0.2; s.scale.setScalar(0.35 * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) * 0.8)); }); }
   if (e.study) tag(A, '공부 +' + e.study, '#b4d8f5', 52);
   if (e.drain) { num(A.chestPos(), '+' + e.drain, 'heal'); tag(A, (e.mv === 'kiss' ? '뽀뽀 흡수 +' : A.id === 'panda' ? '먹방 +' : '훔친 간식 +') + e.drain, e.mv === 'kiss' ? '#ff9ac8' : CSSC[A.id] || CSSC.toji, 52); }
+  if (e.cold) { t('감기 · 공격력 −' + Math.round(TUNE.coldAtk * 100) + '% · ' + e.cold + '턴', '#c8f0c0'); later(420, () => { if (!D.down) sayBubble(() => D.headPos(), '에취!', 0.38, 800); }); } // (V7.5) 용민
   if (e.wound) t('광대 드릴 상처 · ' + e.wound + '턴 동안 받는 피해 +' + Math.round(TUNE.drillCut * 100) + '%', '#ff8a7a');
   if (e.ceGain) tag(A, '속공 · 주력 +' + e.ceGain, CSSC.hochang, 52);
   replyFx(A, D, e, at, d, t);
@@ -289,7 +291,8 @@ const MELEE = {
   liftG: { seq: [['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
     seq0: [['juggle', 150], ['stanceJg', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
   liftJ: { seq: [['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 },
-  jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xd3bdf2, soccer: 2 } // (V7.4) 중민's 리프팅: from foot to foot, then on to them
+  jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xd3bdf2, soccer: 2 }, // (V7.4) 중민's 리프팅: from foot to foot, then on to them
+  ymBag: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['twoUp', 110], ['twoDown', 75, 'hit', 'heavy']], color: 0xc2eaff } // (V7.5) 용민: the bag swung round, then down on the head
 };
 async function doMelee(A, D, e) {
   await doMeleeNoHop(A, D, e);

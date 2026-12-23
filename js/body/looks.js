@@ -92,6 +92,10 @@ const SPEC = {
     eye: 0x7b5aa6, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
     top: 'tshirt', coat: 0x6f45b8, coat2: 0x4d2e86, trim: 0xffffff, pants: 0xf4f4f2, shorts: 'football', number: '8', neck: 0xffffff, sleeveTrim: 0xffffff, sock: 0x6f45b8, sockTrim: 0xffffff, armband: 0xffd23a,
     shoe: 0x1a1a20, shoes: { kind: 'cleat', trim: 0xffd23a, sole: 0x6f45b8, collar: 0x6f45b8 }, prop: 'soccer' },
+  // (V7.5) 용민 (학교째기): a black pullover hoodie as in his photo, his own browline glasses, grey school trousers, the school bag dangling from his hand
+  yongmin: { stance: 'stanceYm', win: 'winYm', skin: 0xeccab0, hair: 0x141318, hairStyle: 'messy', glasses: 'round', frame: 0x1b1b20,
+    eye: 0x5cc4f5, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.42, mouth: 'grin',
+    top: 'hoodie', coat: 0x1d1f27, coat2: 0x14151b, trim: 0x2b2e39, pants: 0x6a6f7c, shoe: 0xf2f2f2, legs: 'school', cordC: 0xff9ad2, shoes: { kind: 'canvas', trim: 0xff9ad2 }, prop: 'bag' },
   // 리카 (unused now): this game's own design
   rika: { kind: 'spirit', stance: 'stanceRika', skin: 0xe2d8fa, eye: 0xff5ce0, build: { h: 1.32, sh: 1.5, arm: 1.6, leg: 1 } }
 };

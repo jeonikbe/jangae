@@ -25,9 +25,11 @@ const ACT_FX = {
   megaphone: doMelee, anticom: doAnticom, march: doMarch, martial: doMartial,
   gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee,
   // (V7.3) 중민 (쿨링 브레이크 is an event of its own: doSpray)
-  jmToe: doMelee, jmPass: doJmPass, jmCross: doJmCross
+  jmToe: doMelee, jmPass: doJmPass, jmCross: doJmCross,
+  // (V7.5) 용민
+  ymBag: doMelee, ymEarly: doYmEarly, ymSick: doYmSick, ymMin: doYmMin
 };
-const BIG_SIDE = new Set(['jmCross', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
+const BIG_SIDE = new Set(['jmCross', 'ymMin', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
 async function doAct(e) {
   const A = e.shk ? shikiBody(e.shk) || F[e.a] : F[e.a];
   const D = e.sub ? shikiBody(e.sub) || F[e.d] : F[e.d]; // a blow meant for 익배 lands on 대하율

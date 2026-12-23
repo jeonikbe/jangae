@@ -18,6 +18,7 @@ function chipsFor(id, f, s) {
   if (best > 0) atk *= 1 + best;
   if (foeDom('swords') && TUNE.swordAtk) atk *= 1 - TUNE.swordAtk;
   if (f.peeA > 0) atk *= Math.max(0.1, 1 - TUNE.peeAtk * f.peeA);
+  atk *= coldK(f); // (V7.5) 감기
   if (f.atkK && f.atkK !== 1) atk *= f.atkK;
   let own = defOf(f.id ? f : Object.assign({ id }, f)), cut = 0, more = 1; // the engine's own-defence list
   const eq = eqOf(f); // (V7) 탄핵 · 「사회주의」: the 방패's cut and PC방 don't count either, as in the engine
@@ -39,6 +40,7 @@ function chipsFor(id, f, s) {
   if (simpleOn(f, s)) out.push(['간이영역', 'hot']);
   if (f.goal > 0) out.push(['세리머니 · 무적', 'hot']); // (V6.4)
   if (f.assist > 0) out.push(['어시스트', 'hot']); // (V7.3) from 중민: his next attack
+  if (f.early) out.push(['조퇴 · 회피 ' + pctOf(TUNE.skipP + TUNE.earlyP) + '%', 'hot']); // (V7.5) 용민
   if (id === 'yuta') { if (f.rika > 0) out.push(['우유 원샷 · ' + f.rika + '턴', 'hot']); if (f.gap) out.push(['미세한 틈새 ' + pctOf(TUNE.gapP[f.gap - 1]) + '%', 'hot']); }
   else if (id === 'nanami') { const lv = f.dress || 0; if (lv) out.push([lv >= TUNE.dressMax ? '완전한 여장괴물' : '여장 ' + lv + '/' + TUNE.dressMax, lv >= TUNE.monsterAt ? 'hot' : 'on']); }
   else if (id === 'panda') { if (f.gorilla > 0) out.push(['폭식 · ' + f.gorilla + '턴', 'hot']); if (allies.length && f.hp > f.maxHp * TUNE.tankAt) out.push(['탱커', 'on']); }
@@ -62,6 +64,7 @@ function chipsFor(id, f, s) {
   if (f.wound > 0) out.push(['상처 ' + f.wound + '턴', 'warn']);
   if (f.scald > 0) out.push(['근육통 ' + f.scald + '턴', 'warn']);
   if (f.charge > 0) out.push(['여드름 ×' + f.charge, 'warn']);
+  if (f.cold > 0) out.push(['감기 ' + f.cold + '턴', 'warn']); // (V7.5) from 용민
   if (foeDom('garden')) out.push(['주력 ' + TUNE.gardenCost + '배', 'warn']);
   if (foeDom('hell')) out.push(['때리면 반사', 'warn']);
   if (foeDom('social')) out.push(['증가 몰수', 'warn']); // (V5.7) 사회주의

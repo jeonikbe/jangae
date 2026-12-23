@@ -44,7 +44,7 @@ const REDUCE_OS = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: r
 let REDUCE = REDUCE_OS || LITE;
 // short names for tight spots (the HUD, the caption chip)
 const SHORT = { gojo: '한길', yuta: '홍림', nanami: '야동', nobara: '제웅', toji: '대도', megumi: '익배', panda: '조바오', kashimo: '예성', geto: '동연', jogo: '주환',
-  hyungjin: '앤드류', hochang: '호창', hongchan: '홍찬', chaeho: '채호', koyun: '코윤', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', gwanhyun: '관현', jungmin: '중민' };
+  hyungjin: '앤드류', hochang: '호창', hongchan: '홍찬', chaeho: '채호', koyun: '코윤', jaegyu: '규언', jaegyuJ: '재원', jahom: '자홈', eunwoo: '은우', gwanhyun: '관현', jungmin: '중민', yongmin: '용민' };
 const shortOf = id => (names[id] && names[id] !== FX[id].name ? names[id].split(' ').pop() : SHORT[id] || '삭제된 캐릭터'); // (V7) an old record may hold a fighter no longer in the game
 const CSSC = {}, HEX = {};
 for (const id of IDS) { CSSC[id] = FX[id].col; HEX[id] = parseInt(FX[id].col.slice(1), 16); }

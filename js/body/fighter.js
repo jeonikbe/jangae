@@ -129,7 +129,7 @@ class Fighter {
     this.root.position.set(x, this.hover, z); this.body.rotation.set(0, 0, 0); this.body.position.set(0, 0, 0);
     for (const k in this.spr) this.spr[k] = 0;
     this.sway.rotation.set(0, 0, 0); this.sway.scale.set(1, 1, 1); this.prevY = 0;
-    this.st = null; this.wearyK = 0; if (this.dizzy) this.dizzy.visible = false;
+    this.st = null; this.wearyK = 0; if (this.dizzy) this.dizzy.visible = false; if (this.birds) this.birds.visible = false;
     if (this.dyn) for (const d of this.dyn) d.snap = true;
     this.folSnap = true; this.fid = null; this.fidT = rnd(2, 6); this.cheer = null; this.at = null; this.propOff = null; this.foot.l.set = this.foot.r.set = false; this.lookW = this.lookX = this.lookY = 0; this.plantKO = false; this.plantKeep = 0; this.koDue = false;
     this.pose = fullPose(this.base); this.anim = null; this.down = false; this.hold = false; this.dazed = false; this.lockYaw = null;

@@ -35,7 +35,7 @@ async function doPass(A, D, e) {
     await kickTo(b, foot, mf, 300, 0.4, 6); snd('tick');
     mate.hold = true; mate.face = D.pos; flow(mate, [['shin', 60], ['kickF', 160]]); sayBubble(() => mate.headPos(), '나이스!', 0.38, 700);
     await kickTo(b, mf, to, 260, 0.3, 8);
-    later(320, () => { if (!mate.down) { mate.hold = false; go(mate.stance(260)); } });
+    later(230, () => { if (!mate.down) { mate.hold = false; go(mate.stance(260)); } });
   } else if (good) await kickTo(b, foot, to, 320, 0.5, 8);
   else {
     const off = A.pos.clone().addScaledVector(d, 1.5).addScaledVector(sideOf(d), 1.7).setY(0.5);
@@ -144,7 +144,7 @@ async function doAura(e) {
     emit(DUST, { at: A.headPos(), n: 18, speed: [0.3, 1.2], dir: new V3(0, -1, 0), cone: 0.6, color: [0x8a8fa0, 0x5a5f70], size: [0.06, 0.14], life: [0.6, 1.0], grav: 2.5 });
     ring(gnd, 0x5a5f70, 1.4, 0.3, 420); A.flash(0x5a5f70, 0.4); sayBubble(() => A.headPos(), '…현타', 0.38, 800, null, 0.3);
   }
-  tag(A, 'AURA ' + (e.step ? (up ? '+' : '−') + Math.abs(e.step) : '그대로') + ' → ' + e.aura + ' (공격력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraAtkK * 100) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '') + Math.round(e.aura * TUNE.auraDefK * 100) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
+  tag(A, 'AURA ' + (e.step ? (up ? '+' : '−') + Math.abs(e.step) : '그대로') + ' → ' + e.aura + ' (공격력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraAtkK)) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraDefK)) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
   hud(e);
   await wait(650);
   A.hold = false; go(A.stance(300));
@@ -170,6 +170,23 @@ async function doAuraInf(e) {
   hud(e);
   await wait(900);
   A.hold = false; go(A.stance(300));
+}
+// (V7.5) AURA +무한 breaks: cracks run through the light, it bursts like glass, and he drops out of the air with nothing left (the storm round him goes in stage.js infAura)
+async function doAuraBreak(e) {
+  const A = F[e.a];
+  if (!A || !A.on || A.down) { hud(e); return wait(100); }
+  hudTurn(e.a); callout('', 'AURA +무한 깨짐', '#9fa8c0', true);
+  A.hold = true; flow(A, [['auraFeel', 120, null, { q: 1 }], ['auraFeel', 260]]);
+  const c = A.chestPos();
+  for (let i = 0; i < 3; i++) { bolt(c.clone().add(new V3(rnd(-0.9, 0.9), rnd(-0.5, 1.1), rnd(-0.6, 0.6))), c.clone().add(new V3(rnd(-0.9, 0.9), rnd(-0.5, 1.1), rnd(-0.6, 0.6))), 0xcfe0ff, 260, 0.03); snd('tick'); await wait(110); }
+  hitstop(120); screenFlash('w'); snd('cut'); snd('block'); camShake(0.7);
+  shards(c, 0xa8c0ff, 60); shards(c, 0xffffff, 24); shock(c, 0xa8c0ff, 2.6, 460); ring(new V3(A.pos.x, 0.05, A.pos.z), 0x5a8cff, 2.4, 0.2, 520);
+  A.aura = null; if (A.st) A.st.auraInf = false; // (the storm lets go of him now, not after the move)
+  flow(A, [['hurtUp', 90, null, { q: 1.2 }], ['land', 200, EASE.in2, { q: -2 }], ['knee', 220, EASE.inOut], ['daze', 240, EASE.inOut]]); A.expr('hurt', 1400);
+  num(A.headPos(), 'AURA 0', 'self', -30); hud(e);
+  await wait(420); snd('land'); dust(A.pos, 14, 1); sayBubble(() => A.headPos(), '…어?', 0.42, 1000);
+  tag(A, 'AURA +무한이 깨졌다 · AURA 0', '#9fa8c0', 20);
+  await wait(620); A.hold = false; go(A.stance(320));
 }
 // 신남 (재원's turn, now and then)
 async function doHype(e) {

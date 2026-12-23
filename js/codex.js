@@ -196,7 +196,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <p>열정은 넘치는데 실력은 아직이에요. 대신 AURA가 쌓이면 누구보다 무서워져요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>AURA</b><span class="ab-meta">자기 턴마다 {{p('auraUpP')}}% +0~{{t('auraStep')}} · {{100 - p('auraUpP')}}% −0~{{t('auraDownStep')}} · 10마다 공격력·방어력 {{round(TUNE.auraAtkK * 1000)}}% · {{t('auraInf')}}부터 무한</span></div><p>AURA가 오르내리며 공격력과 방어력이 바뀌어요. 재원의 완벽한 패스를 받으면 +{{t('passAura')}}. <b>{{t('auraInf')}}에 닿으면 AURA +무한</b>: 그 판 내내 공격력 +{{round(TUNE.auraInfAtk * 100)}}%, 방어력 +{{p('auraInfDef')}}%.</p></li>
+          <li><div class="ab-head"><b>AURA</b><span class="ab-meta">자기 턴마다 {{p('auraUpP')}}% +0~{{t('auraStep')}} · {{100 - p('auraUpP')}}% −0~{{t('auraDownStep')}} · 10마다 공격력·방어력 {{round(TUNE.auraAtkK * 1000)}}% · {{t('auraInf')}}부터 무한</span></div><p>AURA가 오르내리며 공격력과 방어력이 바뀌어요. 재원의 완벽한 패스를 받으면 +{{t('passAura')}}. <b>{{t('auraInf')}}에 닿으면 AURA +무한</b>: 공격력 +{{round(TUNE.auraInfAtk * 100)}}%, 방어력 +{{p('auraInfDef')}}%. 대신 자기 턴마다 {{p('auraBreakP')}}% 확률로 깨져서 AURA가 0이 돼요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -373,7 +373,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>팀워크</b><span class="ab-meta">동료가 있으면 · 우리 팀 모두 공격력 +{{p('crewAtk')}}% · 방어력 +{{p('crewDef')}}%</span></div><p>중민이 서 있는 동안 우리 팀이 함께 강해져요.</p></li>
-          <li><div class="ab-head"><b>1인 2역</b><span class="ab-meta">동료가 없으면 · 공격력 +{{p('soloAtk')}}% · 방어력 +{{p('soloDef')}}%</span></div><p>1대1이거나 혼자 남으면 두 사람 몫을 해요.</p></li>
+          <li><div class="ab-head"><b>도사병</b><span class="ab-meta">동료가 없으면 · 공격력 +{{p('soloAtk')}}% · 방어력 +{{p('soloDef')}}%</span></div><p>1대1이거나 혼자 남으면 도사병이 도져서 더 세져요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
@@ -381,6 +381,22 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
           <li><div class="ab-head"><b>스루패스</b><span class="ab-meta">능력1 · 주력 {{c('jmPass')}} · 피해 {{d('jmPass')}} · 다음 차례 동료에게 어시스트 · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞고 흐른 공이 동료에게 가요. <b>어시스트</b>를 받으면 다음 공격 한 번이 공격력 +{{p('assistAtk')}}%. 규언은 AURA +{{t('assistAura')}}, 재원은 바로 신남이에요. 동료가 없으면 자기가 받아요.</p></li>
           <li><div class="ab-head"><b>쿨링 브레이크</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>스프레이로 우리 팀에서 체력이 가장 적게 남은 한 명을 식혀 줘요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
           <li><div class="ab-head"><b>택배 크로스</b><span class="ab-meta">능력3 · 주력 {{c('jmCross')}} · 피해 {{d('jmCross')}} · 우리 팀 모두 주력 +{{t('crossCe')}} · {{t('jmCrossCd')}}턴 쉼</span></div><p>상대 머리 위로 정확히 배달하는 크로스예요.</p></li>
+        </ul>
+      </article>
+      <article class="fighter-card" id="card-yongmin" aria-labelledby="codexName-yongmin">
+        <p class="eyebrow">학교째기</p>
+        <h3 id="codexName-yongmin">용민</h3>
+        <p>학교에 있는 날보다 없는 날이 더 많아요.</p>
+        <h4>패시브</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>학교째기</b><span class="ab-meta">회피 {{p('skipP')}}% · 조퇴한 동안 {{p('skipP') + p('earlyP')}}%</span></div><p>용민을 노린 공격이 빈자리를 때려요. 한길의 공격, 영역, 영역을 펼친 쪽의 공격, 미세한 틈새<span class="ur">, 수능 한 방</span>은 못 피해요.</p></li>
+        </ul>
+        <h4>능력</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>책가방 휘두르기</b><span class="ab-meta">평타 · 피해 {{d('ymBag')}}</span></div><p>책가방을 붕붕 돌려서 때려요.</p></li>
+          <li><div class="ab-head"><b>조퇴</b><span class="ab-meta">능력1 · 주력 {{c('ymEarly')}} · 피해 {{d('ymEarly')}} · 다음 자기 턴까지 회피 +{{p('earlyP')}}% · {{t('earlyCd')}}턴 쉼</span></div><p>“저 조퇴할게요.” 한 대 치고 집에 가요. 공격이 빗나가도 조퇴는 해요.</p></li>
+          <li><div class="ab-head"><b>병결</b><span class="ab-meta">능력2 · 주력 {{c('ymSick')}} · 피해 {{d('ymSick')}} · 감기 {{t('coldTurns')}}턴 · {{t('sickCd')}}턴 쉼</span></div><p>기침으로 <b>감기</b>를 옮겨요. 감기에 걸리면 자기 턴 {{t('coldTurns')}}번 동안 공격력이 {{p('coldAtk')}}% 줄어요.</p></li>
+          <li><div class="ab-head"><b>최소성취보장</b><span class="ab-meta">능력3 · 주력 {{c('ymMin')}} · 피해 {{d('ymMin')}} · 체력을 {{p('reachAt')}}%까지 채움(한 판에 한 번) · {{t('reachCd')}}턴 쉼</span></div><p>밀린 보충 과제를 쏟아부어요. 쓸 때 체력이 {{p('reachAt')}}%보다 낮으면 {{p('reachAt')}}%까지 채워 줘요. 젖어 있으면 못 채워요.</p></li>
         </ul>
       </article>
     <div class="common">

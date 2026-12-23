@@ -146,6 +146,7 @@ function zzz(f) {
 function stateSigns(f, dt, rt) {
   const st = f.st, up = f.on && !f.down && !f.trance;
   if (dt > 0) { hypeHop(f, st, up, dt); infAura(f, st, dt, rt); } // (V6)
+  birdRing(f, !!(st && st.early) && up, rt); // (V7.5) 용민, gone home (moves/yongmin.js)
   const stun = !!(st && st.stun) && up && !f.noWalk; // not while the body is being thrown about
   if (stun && !f.dizzy) { const g = new THREE.Group(); for (let i = 0; i < 3; i++) g.add(starMesh(0.15)); f.root.add(g); f.dizzy = g; }
   if (f.dizzy) {
@@ -159,6 +160,7 @@ function stateSigns(f, dt, rt) {
   f.signT = (f.signT || 0) + dt;
   if (st.rest) { if (f.signT > 0.8) { f.signT = 0; zzz(f); } }
   else if (st.burn) { if (f.signT > 0.24) { f.signT = 0; emit(DUST, { at: f.headPos().add(new V3(0, 0.22, 0)), n: 1, speed: [0.3, 0.7], dir: UPV, cone: 0.35, color: [0x9a96a8, 0x7c7888], size: [0.14, 0.24], life: [0.6, 1.0], drag: 1, grav: -0.3, kind: 1 }); } }
+  else if (st.cold && !f.hold) { if (f.signT > 1.5) { f.signT = 0; emit(DUST, { at: f.headPos().addScaledVector(f.forward(), 0.25), n: 5, speed: [0.5, 1.4], dir: f.forward(), cone: 0.4, color: [0xd8f2d0, 0xb4dcae], size: [0.08, 0.16], life: [0.4, 0.8], drag: 1.6, kind: 1 }); } } // (V7.5) 감기: he keeps sneezing
   else if (st.weary && !f.hold) { if (f.signT > 1.1) { f.signT = 0; emit(ADD, { at: f.headPos().add(new V3(rnd(-0.12, 0.12), 0.05, rnd(-0.12, 0.12))), n: 1, speed: [0.3, 0.8], color: [0xbfe2ff, 0xffffff], size: [0.05, 0.075], life: [0.45, 0.7], drag: 0.6, grav: 5 }); } }
 }
 
@@ -350,7 +352,7 @@ function syncWorld(s, instant) {
     const f = F[id], x = s[id];
     if (!x || !f.on) continue;
     f.st = { stun: x.stun > 0, burn: x.burnout > 0 || x.bind > 0, rest: !!x.resting, weary: x.hp > 0 && x.hp / x.maxHp < 0.25,
-      hype: id === 'jaegyuJ' && x.hp > 0 && x.hype > 0, auraInf: id === 'jaegyu' && x.hp > 0 && !!x.auraInf }; // (V6) 재원's 신남, 규언's AURA +무한
+      hype: id === 'jaegyuJ' && x.hp > 0 && x.hype > 0, auraInf: id === 'jaegyu' && x.hp > 0 && !!x.auraInf, early: x.hp > 0 && !!x.early, cold: x.hp > 0 && x.cold > 0 }; // (V6) 재원's 신남, 규언's AURA +무한
     if (x.hp <= 0 && !f.down) {
       // V50.1: felled by this event, a fighter stays on its feet (held) until its own 'ko' event plays the fall (events.js doKo).
       // Laid down here, the body used to snap flat and the fall never played. A jump (skipping to the result) lays it down at once.

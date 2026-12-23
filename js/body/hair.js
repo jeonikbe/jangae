@@ -155,7 +155,10 @@ const HAIR = {
     fringe: { n: 11, to: 58, from: 0.2, part: 30, y: u => 0.093 - 0.02 * Math.abs(u), w: 0.026, o: [0.016, 0.04, 0.024], late: 0.7, bend: -6 } },
   // 중민: soft, layered, a light fringe to one side and longer behind
   jungmin: { vol: [0.029, 0.021, 0.025, 0.025], line: hairLine(0.095, -0.05, -0.148), crown: [15, 0.031, 24], mid: [15, 0.028, -0.02, -0.07], low: [11, 0.025, -0.183], lift: 0.018, mess: 0.5, whirl: 26,
-    fringe: { n: 12, to: 66, from: 0.4, part: -22, y: u => 0.047 - 0.014 * u - 0.012 * u * u, w: 0.026, o: [0.02, 0.043, 0.027], sweep: 10 } }
+    fringe: { n: 12, to: 66, from: 0.4, part: -22, y: u => 0.047 - 0.014 * u - 0.012 * u * u, w: 0.026, o: [0.02, 0.043, 0.027], sweep: 10 } },
+  // 용민: thick and straight, parted over his left eye, most of it falling to the other side
+  yongmin: { vol: [0.034, 0.029, 0.03, 0.03], line: hairLine(0.1, -0.05, -0.144), crown: [16, 0.034, 24], mid: [16, 0.03, -0.03, -0.06], low: [10, 0.025, -0.16], cut: 0.3, lift: 0.012, mess: 0.35, whirl: 16,
+    fringe: { n: 14, to: 66, from: 0.12, part: 16, open: 12, y: u => (u < 0 ? 0.03 - 0.012 * u * u : 0.036 - 0.055 * u), w: 0.028, o: [0.02, 0.048, 0.026], sweep: 11, bend: -7 } }
 };
 // the solids of a head of hair: [{ geo, o: its ink, fine }]
 function hairGeos(H, S, seed) {
