@@ -283,7 +283,7 @@ const TUNE = {
   // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 도사병 (soloAtk, soloDef: when no
   // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
-  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.35, soloDef: 0.15, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
+  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.3, soloDef: 0.15, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   skipP: 0.15, earlyP: 0.35, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1,

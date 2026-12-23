@@ -37,11 +37,11 @@ V7.5 (the user's list, 2026.12.23: 용민 released, 규언's AURA +무한 can br
   - 극단적인 능력: 무단결석, 조퇴 all the time. AI: `PLAN.yongmin` keeps the one filling-up for when it is worth 200 HP or more, or he would go down.
   - Looks: a black hoodie, grey trousers, the school bag in his hand (`bag`, props.js); the user's photo as portrait and face (`FACE_META.yongmin`; the crop turned level and a little brighter). The pink birds of the photo are what is left where he was: they fly up when a blow misses him and circle over his head after a 조퇴 (`birdRing`). Moves in `js/moves/yongmin.js`. `FX[id].cut` (new, optional): where the cut-in band looks in a portrait.
   - Share of wins among 1급 and below, random teams: 2v2 39%, 3v3 40%.
-- 규언 (the user): each of his turns in AURA +무한, `auraBreakP` 10% to break: AURA 0, and no other AURA change that turn (event `auraBreak`, `doAuraBreak`). Not in 극단적인 능력. It costs him 8 points (35.7 → 27.5): he is the weakest of all now, under 중민. Nothing else of his was touched.
+- 규언 (the user): each of his turns in AURA +무한, `auraBreakP` 10% to break: AURA 0, and no other AURA change that turn (event `auraBreak`, `doAuraBreak`). Not in 극단적인 능력. It costs him 8 points (35.7 → 27.5). Nothing else of his was touched.
 - 재원 콜파머 슛 200–220 → 210–230 (asked for; nothing taken away for it this time): 34.9 → 41.1, level with 3급. The slot's cap is 235; 215–235 would make it 43.7.
-- 중민 1인 2역 → 도사병 (the name only).
+- 중민 1인 2역 → 도사병. Then (still V7.5, the user: weaker in 1:1, he is a supporter): its `soloAtk` 0.35 → 0.3: 1:1 31.1 → 25.0, the weakest of all again (규언, whose AURA breaks now, had fallen below him). It only counts while he is alone, so his team fights stay as they were (2v2 39%, 3v3 45%).
 - 대도 stays as he is (the user took the new name and photo back).
-- PRE (10000 a pair, released only): 한길 99.0 · 야동 91.5 · 홍림 88.6 | 예성 55.4 · 대도 54.9 | 제웅 47.7 | 호창 43.5 · 조바오 41.5 · 자홈 41.1 | 재원 41.2 · 은우 35.9 · 코윤 35.1 · 용민 33.7 · 익배 32.7 · 중민 31.1 · 규언 27.2. No balance pass: only 용민's own numbers were fitted (4급). His lopsided pairs: 은우 20 (우익), 호창 25, 익배 75 (what 익배 lives off doesn't reach him).
+- PRE (10000 a pair, released only): 한길 99.0 · 야동 91.5 · 홍림 88.6 | 예성 55.9 · 대도 55.1 | 제웅 48.4 | 호창 44.0 · 조바오 42.2 · 자홈 41.7 | 재원 41.6 · 은우 36.3 · 코윤 36.0 · 용민 34.1 · 익배 33.1 · 규언 27.5 · 중민 25.0. No balance pass: only 용민's own numbers were fitted (4급). His lopsided pairs: 은우 20 (우익), 호창 25, 익배 75 (what 익배 lives off doesn't reach him).
 - Bugs fixed:
   1. 최홍림 felled by the mirror his own blow ran into: 뾰족한 광대 and 광대지옥 then pricked 익배, who had only stood back (`recoil`).
   2. Rested while wet: the narration said the wounds had closed, with +0. Now 회복 불가; full already: 가득.
@@ -50,7 +50,7 @@ V7.5 (the user's list, 2026.12.23: 용민 released, 규언's AURA +무한 can br
   5. The tag over 규언 rounded a falling AURA another way than the chips (0% against −1%).
   6. An area attack or a domain that touched nobody said −0: 회피, 무효 or 무적 now.
 - Checked: 3,300 fights without 용민, 규언 and 재원 the same on the old and the new engine; the rates of 학교째기, 조퇴, 감기, 최소성취보장 and the break measured in 5,600 fights; about 6,000 picks by hand (what is picked happens, costs its price, replays the same); about 230,000 lines and every chip read for holes, particles and signs; fights on fast forward and buttons at random as in V7.4.
-- golden `5072 fights be5d1a6d913159be`, manual `120 manual fights, 2431 stops 4f29cf333ad51702`, fuzz 4200 no problems.
+- golden `5072 fights 803d394705780011`, manual `120 manual fights, 2431 stops 4f29cf333ad51702`, fuzz 4200 no problems.
 
 V7.4 (the user's list, 2026.12.23):
 - 「재원's 완벽한 패스 raises an enemy 규언's AURA」: the engine never did (0 of 978 passes); the screen said so. `push()` writes the turn number into every event's `n`, and the `aura` event kept its step in `n` too, so it was always told as a rise, by the turn number, even when it fell. The step is `e.step` now (11,105 events: what is told is what changed). `n` and `s` belong to every event: nothing of an event's own may go there.
