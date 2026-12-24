@@ -393,7 +393,8 @@ function battleStats(ev, L) {
     if (prev) for (const id of ids) {
       const a = prev[id], b = s[id]; if (!a || !b) continue;
       const d = hpOf(a) - hpOf(b);
-      if (d > 0) {
+      if (d > 0 && e.t === 'bribe') last[id] = e.a; // (V8) paid off (부자): his knock-out, but no blow was struck, so no damage dealt or taken
+      else if (d > 0) {
         st[id].taken += d;
         if (id !== e.a) credit(e.a, id, d);
         else if (e.t === 'scald') credit('jogo', id, d); // (V7.3) 근육통 is 주환's doing

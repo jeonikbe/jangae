@@ -50,7 +50,7 @@ function renderTour() {
   }
   const ri = nm ? tour.rounds.findIndex(R => R.includes(nm)) : 2;
   $('tStage').textContent = done ? '대회 끝' : ROUND_NAMES[ri] + ' 진행 중';
-  $('tHint').textContent = done ? '새 대진을 누르면 다시 뽑아요.' : '다음 경기는 ' + names[nm.a] + ' VS ' + names[nm.b] + '이에요.';
+  $('tHint').textContent = done ? '새 대진을 누르면 다시 뽑아요.' : '다음 경기는 ' + names[nm.a] + ' VS ' + names[nm.b] + (batchim(names[nm.b]) ? '이에요.' : '예요.'); // (V8) 「원자이이에요」
   $('tWatch').disabled = !nm; $('tFast').disabled = !nm;
   const br = $('tBracket'); br.textContent = '';
   tour.rounds.forEach((R, r) => {

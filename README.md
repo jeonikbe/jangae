@@ -29,6 +29,22 @@ label in a saved game into the new one):
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 | | | | | V8 | V7.5 (folded into it) |
 
+V8, second half (the user's next list the same day; the label stays V8): 관현 and 원자이 released, balance of 2급 and below, bugs, 관현's photo, 용민 a little chubby:
+- 관현 and 원자이 are out (`UNRELEASED`; 18 released). The two count in every win rate from here on.
+- Balance of 2급 and below (the user: change nothing that needs no change). Two questions were asked of the numbers:
+  - Is a move of a kit worth having? (the win rate with the move switched off, 900 fights a pair.) Three were not: without 자홈's 짜장 범벅 he won 2.4 points more, without 호창's 크로스오버 1.5, without 은우's 멸공 1.1 (it hit no harder than his free basic). 짜장 범벅 70–85 → 80–95, 크로스오버 주력 20 → 10 (its damage is at the cap; its stop stays at 30%, the user wants fewer stops) and for it 3점슛 100–120 → 95–115, 멸공 80–95 → 85–100. 제웅's 뾰족 광대 찌르기 looks unused (3%) but is worth 1.8 points: left alone.
+  - Do the grades overlap? 재원 (4급) stood among the 3급 with 44.8: 완벽한 패스 70–85 → 60–75 (콜파머 슛, which the user asked up, is untouched) → 40.1. 규언 stood apart at the bottom with 25.8: no number of his changed, only his AI: `rest` 0.4 → 0.8. V7.4 had held it down because an AURA +무한 that never broke won too much; now that it breaks he may sit down like the others → 34.2.
+  - PRE (10000 a pair, released only): 한길 99.0 · 야동 92.3 · 홍림 89.7 | 예성 56.7 · 대도 54.2 | 제웅 51.8 | 조바오 44.5 · 자홈 44.4 · 용민 44.1 · 호창 43.4 | 재원 40.1 · 원자이 40.0 · 코윤 36.2 · 관현 35.6 · 은우 34.3 · 규언 34.2 · 익배 33.4 · 중민 26.1 (the weakest in 1:1 on purpose, 36 to 48 in teams). Only the pairs of the five were worked out again; 2,400 fights without them are the same on both engines.
+  - Left as it is and told to the user: 제웅 beats 관현 94% and 원자이 86%. It is his two passives together (without the thorns 73 and 60, without the armour 69 and 61).
+- Bugs fixed:
+  1. The board under the result counted all the HP of whoever 용민 had paid off as damage he dealt (한길: 1500, and the MVP with it). A bribe counts as his knock-out only (`battleStats`).
+  2. The giant 홍림 paid off sank into the floor to his waist: he shrank after he had sat down. `giveUp` follows his size now.
+  3. 「다음 경기는 한길 VS 원자이이에요」 in the tournament (조바오, 은우 too).
+- 관현's photo: the portrait is a plain 3:4 crop; the face is cut level as for the others (`FACE_META.gwanhyun`), with only the sticker's whiskers on the cheek filled in and the haze taken back a little. The model follows it: a charcoal hoodie, his browline glasses, a heavy fringe with one gap; the cube on the chest and lime cords for the concept.
+- 용민 a little chubby (the user): `plump` (a share of 동연's belly, flesh.js), `jaw` (how much the face narrows), fuller arms and legs, the head a little wider (`w` 0.94).
+- Checked: 23 fighters by hand with random picks (22,000 picks: what is picked comes, costs its price, and the blow is raised and cut by what the chips say), 35,000 lines and 55,000 chips read; fights on fast forward, 결과로 at random moments, buttons at random on two screens, words cut off, every screen clicked through.
+- golden `5336 fights 6b6f453df1a3c3af`, manual `120 manual fights, 2441 stops 599da70aadf42b16`, fuzz 3000 no problems.
+
 V8 (the user's list, 2026.12.24: V7.5 folded into V8, 용민 up to 3급 with two more passives and a bat, two unreleased fighters given their concepts):
 - V7.5 has no entry of its own in the game any more: `UPDATES` has one for V8 with `old: ['V7.5']`, so a fight saved under V7.5 now reads V8. Its details stay below.
 - 용민 (3급 now, `GRADE_N`; HP and every damage number as they were):
@@ -42,7 +58,7 @@ V8 (the user's list, 2026.12.24: V7.5 folded into V8, 용민 up to 3급 with two
 - 원자이 (`wonjai`, new, unreleased, 4급; the user's concept: 수학):
   - 소수 (passive): `primeAtk` +70% attack on the turns of his own whose number is a prime (`f.nth`, `f.prime`; a stopped turn counts). 버림 (passive): a blow at him is cut down to a multiple of `floorN` 25, 5 at least (at the end of `land`, so nothing goes past it but a domain's first blow).
   - 삼각자 찌르기 (`wjSet`) 0/55–70, 인수분해 (`wjFactor`) 10/80–95 (past the target's own defence, `OWN_DEF_OFF`), 0으로 나누기 (`wjZero`) 25/105–120 (`zeroStun` 30%, 4 turns' wait), 적분 (`wjInt`) 30/130–145 + `intK` 20% of what he has dealt since the last one (`f.area`, `intMax` 70 at most; `intCd` 2). 극단적인 능력: every number is a prime.
-  - Neither has a photo yet: their portraits are their own models on a ground of the concept, the faces are painted. A photo goes in as for the others.
+  - No photo of 원자이 yet: his portrait is his own model on a ground of the concept, the face is painted. A photo goes in as for the others (관현's came the same day, above).
 - AI: `PLAN.gwanhyun` keeps the ship for the drop and brings it closer with the ring; `PLAN.wonjai` keeps the big ones for prime turns and sits down the turn before.
 - PRE (10000 a pair, released only): 한길 98.9 · 야동 91.4 · 홍림 88.5 | 예성 55.9 · 대도 54.1 | 제웅 47.3 | 용민 43.1 · 조바오 42.9 · 호창 42.5 · 자홈 40.8 | 재원 41.0 · 은우 35.3 · 코윤 34.9 · 익배 32.8 · 규언 26.9 · 중민 23.9. Only the pairs with 용민, 관현 or 원자이 in them were worked out again. Against the released ones 관현 has 36.3, 원자이 38.3. Teams at random among 1급 and below: 용민 53.8 (2v2) and 51.4 (3v3), 관현 49.6 and 48.5, 원자이 53.4 and 51.6. No other fighter's numbers were touched.
 - Tools: `tools/pre50run.sh . 10000 200 yongmin,…` works out only the pairs with those ids (after checking that the rest of the engine plays the same); `tools/ui_move.js` (new) plays one event on the stage and puts its frames on a sheet.

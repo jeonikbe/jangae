@@ -4,7 +4,7 @@
 const MAXHP = 1000;
 const CHAR_IDS = ['gojo', 'yuta', 'nanami', 'nobara', 'toji', 'megumi', 'panda', 'kashimo', 'koyun', 'jaegyu', 'jaegyuJ', 'geto', 'jogo', 'hyungjin', 'hochang', 'hongchan', 'chaeho', 'jahom', 'eunwoo', 'gwanhyun', 'jungmin', 'yongmin', 'wonjai'];
 // (V77) not out yet: only 관리자 모드 can pick them (the engine plays them like anyone else)
-const UNRELEASED = ['gwanhyun', 'wonjai', 'jogo', 'geto', 'chaeho', 'hongchan', 'hyungjin']; // (V78) 코윤 too, (V80) 익배 too, (V5.4) 익배 released, (V5.7) 코윤 released, (V5.8) 자홈 released, (V6) 호창 released, (V6.2) 은우 released, (V7.3) 중민 released
+const UNRELEASED = ['jogo', 'geto', 'chaeho', 'hongchan', 'hyungjin']; // (V78) 코윤 too, (V80) 익배 too, (V5.4) 익배 released, (V5.7) 코윤 released, (V5.8) 자홈 released, (V6) 호창 released, (V6.2) 은우 released, (V7.3) 중민 released, (V8) 관현 · 원자이 released
 const CHAR = {
   // 주력 comes back TUNE.regen after each of a fighter's own actions (앤드류's 모범생, 풀메이크업 and 숙성 4단계 add to it)
   gojo:   { hp: 1500, ceStart: 140, ceMax: 160, rctMax: 3, domain: 'void',   domStr: 4 },   // 반전술식 = 황금 사과
@@ -25,12 +25,12 @@ const CHAR = {
   jaegyu: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 규언 (V77–V5.6 one half of 재규): AURA
   jaegyuJ: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 재원 (V77–V5.6 the other half of 재규): 신남
   jahom:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null,     domStr: 0 },  // (V5.7) 자홈 (짜파게티 머리·람자홈자홈자홈·제로투): 흥
-  // (V6.1) 4급: 은우 (극우청년: 계엄령), 관현 (V8, unreleased: 지오메트리 대시), (V7.3) 중민 (축구부 서포터: 어시스트, 쿨링 브레이크)
+  // (V6.1) 4급: 은우 (극우청년: 계엄령), 관현 (V8: 지오메트리 대시), (V7.3) 중민 (축구부 서포터: 어시스트, 쿨링 브레이크)
   eunwoo:   { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   gwanhyun: { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   jungmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 },
   yongmin:  { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }, // (V7.5) 용민 (학교째기: he is hardly ever there to be hit); (V8) 3급
-  wonjai:   { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }  // (V8, unreleased) 원자이 (수학)
+  wonjai:   { hp: 1000, ceStart: 80, ceMax: 100, rctMax: 0, domain: null, domStr: 0 }  // (V8) 원자이 (수학)
 };
 // block = 방패's chance to stop the move when it is aimed at 한길 (V79: set by slot below SLOTS — V5.6: 평타 40%, 능력1 30%, 능력2 20%, 능력3·능력4 10%).
 // Every non-domain technique and basic strike can be blocked while 방패 stands (a domain's own hits and the sure hits inside one can't).
@@ -103,8 +103,8 @@ const MOVES = {
   exam:       { cost: 30, min: 125, max: 145, block: 0.10 },   // 수능 한 방: examCd own turns before the next
   // 호창 (농구)
   dribble:    { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true }, // (V77) 4급 caps // 드리블 돌파: a landed one fills 주력 (속공)
-  cross:      { cost: 20, min: 95, max: 110,  block: 0.30 },   // 크로스오버: the target's ankles go (crossStun: stopped a turn)
-  three:      { cost: 25, min: 100, max: 120, block: 0.20 },   // 3점슛: threeCrit of the time it's all net (×threeMult)
+  cross:      { cost: 10, min: 95, max: 110,  block: 0.30 },   // 크로스오버: the target's ankles go (crossStun: stopped a turn)
+  three:      { cost: 25, min: 95, max: 115, block: 0.20 },   // 3점슛: threeCrit of the time it's all net (×threeMult)
   dunk:       { cost: 20, min: 130, max: 145, block: 0.10 },   // 덩크: dunkCd own turns before the next
   // 홍찬 (거울 셀카)
   stick:      { cost: 0,  min: 40, max: 60,  block: 0.40, bf: true }, // 셀카봉 휘두르기
@@ -126,19 +126,19 @@ const MOVES = {
   liftG:      { cost: 0,  min: 25, max: 40,  block: 0.40, bf: true },   // 리프팅: 0개 or 5개, liftP each (V7): AURA −liftLow / +liftHigh
   liftJ:      { cost: 0,  min: 30, max: 50,  block: 0.40, bf: true },   // 리프팅 (V7.4, the user: just that; was 리프팅 10~100개)
   passG:      { cost: 10, min: 50, max: 65,  block: 0.30 },             // 패스: 삑사리
-  passJ:      { cost: 0, min: 70, max: 85, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
+  passJ:      { cost: 0, min: 60, max: 75, block: 0.30 },             // 패스: 완벽 (규언 AURA +passAura)
   dribG:      { cost: 15, min: 80, max: 95, block: 0.20 },             // 드리블: 어어? (dribGBurn: the target is baffled)
   dribJ:      { cost: 10, min: 75, max: 90, block: 0.20 },            // 드리블: 슈슈슉 (past the target's own defence)
   shootG:     { cost: 30, min: 85, max: 100, block: 0.10 },             // 슛: 소녀 슛
   shootJ:     { cost: 30, min: 210, max: 230, block: 0.10 },            // 슛: 콜파머 슛 (shootCd; V6: his 능력4, no stop)
   // (V5.7) 자홈: 짜파게티 머리, 람자홈자홈자홈, 제로투. 람자홈 leaves him 흥 (grooveMax at most, kept all fight), and 제로투 hits +grooveK a 흥
   hairWhip:   { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },   // 짜파게티 채찍: the noodle hair whipped round
-  sauce:      { cost: 10, min: 70, max: 85, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
+  sauce:      { cost: 10, min: 80, max: 95, block: 0.30 },             // 짜장 범벅: sauce in the eyes (sauceBurn: the next action is a basic strike)
   ramja:      { cost: 30, min: 105, max: 120, block: 0.20 },            // 람자홈자홈자홈: the song stuck in their head (ramjaStun), 흥 +1
   zerotwo:    { cost: 25, min: 120, max: 135, block: 0.10 },            // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
   // (V6.1) 은우: 확성기 (basic), 멸공, 애국 행진 (marchBurn: 기본 공격만), 계엄령 (martialStun: a turn stopped)
   megaphone:  { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
-  anticom:    { cost: 10, min: 80, max: 95,  block: 0.30 },
+  anticom:    { cost: 10, min: 85, max: 100, block: 0.30 },
   march:      { cost: 25, min: 110, max: 125, block: 0.20 },
   martial:    { cost: 35, min: 155, max: 170, block: 0.10 },
   // (V8) 관현 (지오메트리 대시): 큐브 점프, 점프 링 (skips a beat: 비트 드롭 comes sooner), 중력 포탈 (flipBurn: 기본 공격만), 로켓 모드
@@ -360,7 +360,7 @@ const AI = {
   hongchan: aiOf({ mirror: 0.98, ce: 2.082, stop: 0.9, kill: 210, rest: 0.45 }),
   chaeho: aiOf({ rest: 0.5, ce: 0.515, burn: 0.42, heal: 0.6 }),
   koyun: aiOf({ ce: 0.5, rest: 0.6, wait: 80 }),
-  jaegyu: aiOf({ ce: 2, rest: 0.4, burn: 0.54, baffle: 15, aura: 2 }),
+  jaegyu: aiOf({ ce: 2, rest: 0.8, burn: 0.54, baffle: 15, aura: 2 }),
   jaegyuJ: aiOf({ ce: 1.21, rest: 0.45, burn: 0.54, hot: 60, calm: 80, shot: 30, idle: 50 }),
   jahom: aiOf({ ce: 2.2, rest: 0.5, stop: 0.7, idle: 10, up: 40, calm: 45 }),
   eunwoo: aiOf({ ce: 0.9, rest: 0.7, stop: 1, burn: 0.6, dug: 70, push: 20 }), gwanhyun: aiOf({ ce: 1.2, rest: 1, burn: 0.6, drop: 100, keep: 80, skip: 20 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, heal: 0.7, assist: 0.7, finish: 150, keep: 75, idle: 30, setup: 15 }),

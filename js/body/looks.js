@@ -83,11 +83,12 @@ const SPEC = {
   eunwoo: { stance: 'stanceN', win: 'winKy', skin: 0xeccab0, hair: 0x141218, hairStyle: 'bowl', glasses: null,
     eye: 0x1f3c88, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.4, mouth: 'smirk', brows: 'stern',
     top: 'hoodie', coat: 0xd6c2a4, coat2: 0xb59d7e, trim: 0xe9dfcf, pants: 0x1c1c22, shoe: 0x141418, shoes: { kind: 'canvas' }, armband: 0x1f3c88 },
-  // (V8) 관현 (지오메트리 대시, unreleased): a lime tee with a cube's face on the chest (this game's own cube), cyan trims, black trousers
-  gwanhyun: { stance: 'stanceGh', win: 'winGh', skin: 0xeccab0, hair: 0x18161c, hairStyle: 'crop', glasses: null,
+  // (V8) 관현 (지오메트리 대시): as in his photo a charcoal pullover hoodie, his own black browline glasses, a heavy fringe; a cube's face on the chest
+  // (this game's own cube) and lime cords and trims for the concept
+  gwanhyun: { stance: 'stanceGh', win: 'winGh', skin: 0xe2b29f, hair: 0x17151b, hairStyle: 'bowl', glasses: 'round', frame: 0x1b1a20,
     eye: 0x9bdc00, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.3, mouth: 'grin',
-    top: 'tshirt', coat: 0x8fcf12, coat2: 0x5f8f08, trim: 0x20a8cc, pants: 0x20232c, shoe: 0xf2f2f2, neck: 0x20a8cc, sleeveTrim: 0x20a8cc, emblem: 'cube', wristbands: 0x20a8cc, legs: 'jogger', shoes: { kind: 'high', trim: 0x20a8cc } },
-  // (V8) 원자이 (수학, unreleased): a chalkboard-green cardigan over the white school shirt, round glasses, beige trousers, a set square in his hand
+    top: 'hoodie', coat: 0x4b4855, coat2: 0x3b3944, trim: 0x5d5a69, pants: 0x20232c, shoe: 0xf2f2f2, cordC: 0x9bdc00, emblem: 'cube', legs: 'jogger', shoes: { kind: 'high', trim: 0x9bdc00, stripe: 0x20a8cc } },
+  // (V8) 원자이 (수학): a chalkboard-green cardigan over the white school shirt, round glasses, beige trousers, a set square in his hand
   wonjai: { stance: 'stanceWj', win: 'winWj', skin: 0xeccab0, hair: 0x16141a, hairStyle: 'neat', glasses: 'round', frame: 0x2a2a30,
     eye: 0x3f8f6b, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.36, mouth: 'smile',
     top: 'jacket', coat: 0x2f6650, coat2: 0xf4f4f2, trim: 0x234d3c, sleeves: 'long', pants: 0xb9a883, shoe: 0x4a3222, legs: 'school', cordC: 0x9b8a66, front: [[0.87, 0.05], [1.1, 0.03], [1.4, 0.045], [1.56, 0.07], [1.655, 0.062]], under: { color: 0xfafafa, collar: true }, shoes: { kind: 'school' }, prop: 'setsq' },
@@ -99,7 +100,8 @@ const SPEC = {
   // (V7.5) 용민 (학교째기): a black pullover hoodie as in his photo, his own browline glasses, grey school trousers, the school bag on his back, (V8) a bat in his hand
   yongmin: { stance: 'stanceYm', win: 'winYm', skin: 0xeccab0, hair: 0x141318, hairStyle: 'messy', glasses: 'round', frame: 0x1b1b20,
     eye: 0x5cc4f5, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.42, mouth: 'grin',
-    top: 'hoodie', coat: 0x1d1f27, coat2: 0x14151b, trim: 0x2b2e39, pants: 0x6a6f7c, shoe: 0xf2f2f2, legs: 'school', cordC: 0xff9ad2, shoes: { kind: 'canvas', trim: 0xff9ad2 }, pack: 0x2f4a7c, packTag: 0xff8fcf, prop: 'bat' },
+    top: 'hoodie', coat: 0x1d1f27, coat2: 0x14151b, trim: 0x2b2e39, pants: 0x6a6f7c, shoe: 0xf2f2f2, legs: 'school', cordC: 0xff9ad2, shoes: { kind: 'canvas', trim: 0xff9ad2 }, pack: 0x2f4a7c, packTag: 0xff8fcf, prop: 'bat',
+    plump: 0.85, jaw: 0.24, build: { sh: 1.09, arm: 1.32, leg: 1.24 } }, // (V8, the user) a little chubby: rounder cheeks, a soft belly, fuller arms and legs
   // 리카 (unused now): this game's own design
   rika: { kind: 'spirit', stance: 'stanceRika', skin: 0xe2d8fa, eye: 0xff5ce0, build: { h: 1.32, sh: 1.5, arm: 1.6, leg: 1 } }
 };

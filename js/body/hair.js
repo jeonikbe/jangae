@@ -150,9 +150,9 @@ const HAIR = {
   // 은우: a heavy fringe over the brows, thick sides
   eunwoo: { vol: [0.034, 0.024, 0.026, 0.034], line: hairLine(0.088, -0.055, -0.142), ledge: true, crown: [16, 0.034, 24], mid: [15, 0.03, -0.03, -0.058], low: [9, 0.024, -0.158], cut: 0.4, lift: 0.013, mess: 0.45, whirl: -16,
     fringe: { n: 16, to: 68, from: 0.62, y: u => 0.036 - 0.01 * u * u + 0.007 * Math.sin(u * 15), w: 0.026, o: [0.024, 0.046, 0.029], sweep: -3 } },
-  // 관현: a short, neat side part
-  gwanhyun: { vol: [0.027, 0.011, 0.015, 0.024], line: hairLine(0.1, -0.03, -0.138), crown: [14, 0.029, 30], mid: [13, 0.022, 0.024, -0.036], low: [8, 0.018, -0.146], lift: 0.006, mess: 0.2, whirl: 20,
-    fringe: { n: 11, to: 58, from: 0.2, part: 30, y: u => 0.093 - 0.02 * Math.abs(u), w: 0.026, o: [0.016, 0.04, 0.024], late: 0.7, bend: -6 } },
+  // 관현 (V8, his photo): thick and straight, a heavy fringe down to the glasses with one thin gap in it, over the tops of the ears, a few hairs up at the crown
+  gwanhyun: { vol: [0.036, 0.027, 0.03, 0.033], line: hairLine(0.09, -0.05, -0.144), ledge: true, crown: [17, 0.034, 24], mid: [16, 0.03, -0.028, -0.06], low: [10, 0.025, -0.16], cut: 0.35, lift: 0.018, mess: 0.5, whirl: 18,
+    fringe: { n: 16, to: 68, from: 0.55, y: u => 0.02 - 0.012 * u * u + 0.004 * Math.sin(u * 13) + 0.03 * Math.exp(-Math.pow((u - 0.06) / 0.09, 2)), w: 0.026, o: [0.022, 0.046, 0.028], sweep: 3 } },
   // 중민: soft, layered, a light fringe to one side and longer behind
   jungmin: { vol: [0.029, 0.021, 0.025, 0.025], line: hairLine(0.095, -0.05, -0.148), crown: [15, 0.031, 24], mid: [15, 0.028, -0.02, -0.07], low: [11, 0.025, -0.183], lift: 0.018, mess: 0.5, whirl: 26,
     fringe: { n: 12, to: 66, from: 0.4, part: -22, y: u => 0.047 - 0.014 * u - 0.012 * u * u, w: 0.026, o: [0.02, 0.043, 0.027], sweep: 10 } },

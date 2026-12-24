@@ -82,7 +82,8 @@ Object.assign(Fighter.prototype, {
     const s = this.s, B = this.B, r = tableAt(TRUNK, y), buff = B.sh > 1.1 && !s.fat, up = smooth(1.12, 1.4, y);
     r[0] *= lerp(1, 1 + (B.sh - 1) * (s.fat ? 0.72 : 0.9), up); if (buff) { r[1] *= lerp(1, 1.12, up); r[2] *= lerp(1, 1.1, up); r[0] *= lerp(1.05, 1, up); }
     { const k = 1 - smooth(0.9, 1.02, y), q = lerp(1, B.leg, 0.9); r[0] = lerp(r[0], Math.max(r[0], 0.104 + 0.094 * q), k); r[1] = lerp(r[1], Math.max(r[1], 0.112 * q), k); r[2] = lerp(r[2], Math.max(r[2], 0.114 * q), k); } // the hips, as wide as the thighs under them
-    if (s.fat) { const g = Math.exp(-Math.pow((y - 1.1) / 0.17, 2)), g2 = smooth(0.8, 1.0, y) * (1 - smooth(1.35, 1.6, y)); r[1] += 0.125 * g; r[0] += 0.062 * g2; r[2] += 0.03 * g2; }
+    // 동연: a big belly; (V8) 용민: plump, a share of it
+    { const F = s.fat ? 1 : s.plump || 0; if (F) { const g = Math.exp(-Math.pow((y - 1.1) / 0.17, 2)), g2 = smooth(0.8, 1.0, y) * (1 - smooth(1.35, 1.6, y)); r[1] += 0.125 * g * F; r[0] += 0.062 * g2 * F; r[2] += 0.03 * g2 * F; } }
     return r;
   },
   /* the trunk's ring at a height. o: grow (how far off the body, a number or by height), f(a, y) a stretch of the radius by angle
@@ -124,7 +125,7 @@ Object.assign(Fighter.prototype, {
   legRings(s, d0, d1, n, o) { return range(d0, d1, n).map(d => this.legRing(s, d, o)); },
   // the seat of the trousers, between the legs and the waist
   buildSeat(color, o) {
-    const K = lerp(1, this.B.leg, 0.35), fat = this.s.fat ? 0.045 : 0, R = [[0.808, 0.05, 0.045, 0.055], [0.832, 0.115, 0.078, 0.1], [0.862, 0.158, 0.1, 0.122], [0.9, 0.177, 0.11, 0.131], [0.95, 0.177, 0.113, 0.128], [1.0, 0.17, 0.111, 0.117], [1.045, 0.164, 0.107, 0.108]];
+    const K = lerp(1, this.B.leg, 0.35), fat = 0.045 * (this.s.fat ? 1 : this.s.plump || 0), R = [[0.808, 0.05, 0.045, 0.055], [0.832, 0.115, 0.078, 0.1], [0.862, 0.158, 0.1, 0.122], [0.9, 0.177, 0.11, 0.131], [0.95, 0.177, 0.113, 0.128], [1.0, 0.17, 0.111, 0.117], [1.045, 0.164, 0.107, 0.108]];
     this.skinPart(loft(R.map(([y, x, f, b]) => {
       const low = 1 - smooth(0.84, 0.97, y);
       return { p: [0, y, 0], r: [x * K + fat, f * K + fat * 0.8, b * K + fat * 0.5], n: 2.2, t: y < 0.85 ? 0.86 : 1, w: a => { const c = Math.cos(a), k = low * 0.62 * Math.min(1, Math.abs(c) * 1.5); return k < 0.01 ? (y > 1.0 ? mixW('hips', 'spineH', smooth(1.0, 1.05, y)) : 'hips') : [['hips', 1 - k], [c > 0 ? 'lHipH' : 'rHipH', k]]; } };

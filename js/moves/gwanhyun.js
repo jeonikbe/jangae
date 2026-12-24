@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- (V8) 관현 (지오메트리 대시, unreleased): 큐브 점프, 점프 링, 중력 포탈, 로켓 모드 — and 비트 드롭, every fourth attack.
+/* ---------- (V8) 관현 (지오메트리 대시): 큐브 점프, 점프 링, 중력 포탈, 로켓 모드 — and 비트 드롭, every fourth attack.
    The cube, the spikes, the portal and the ship are this game's own shapes ---------- */
 const GH = 0x9bdc00, GHC = 0x35d6ff, GHY = 0xffd83a, GHP = 0xff5ad2;
 // what he turns into: a square block with a face on each side

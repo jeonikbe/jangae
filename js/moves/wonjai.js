@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- (V8) 원자이 (수학, unreleased): 삼각자 찌르기 (doMelee), 인수분해, 0으로 나누기, 적분 ---------- */
+/* ---------- (V8) 원자이 (수학): 삼각자 찌르기 (doMelee), 인수분해, 0으로 나누기, 적분 ---------- */
 const WJ = 0x3f8f6b, WJH = 0xbfeed6, WJW = 0xf4f4ea;
 // chalk writing in the air: white strokes on nothing, always turned to the camera (kept under the bloom line so it never glows)
 const CHALK_TEX = {};

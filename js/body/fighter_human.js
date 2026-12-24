@@ -42,7 +42,7 @@ Object.assign(Fighter.prototype, {
     if (s.body === 'panda') { this.buildPanda(); return; }
     this.buildJoints();
     this.dress();
-    this.buildHead(0.174, s.female ? 0.4 : 0.34);
+    this.buildHead(0.174, s.jaw || (s.female ? 0.4 : 0.34)); // (V8) jaw: how much the face narrows to the chin
     this.buildMakeover((x, y, out) => this.headPt(x, y, out));
     this.props = buildProps(this);
   },

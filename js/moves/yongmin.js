@@ -181,7 +181,8 @@ async function giveUp(A) {
   const side = sideOf(A.forward()), at = A.pos.clone().addScaledVector(side, 0.88), g = new THREE.Group(); g.position.copy(at);
   const pole = outlined(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 7), gagMat(0x8a6a44), 1.2); pole.position.y = 0.62; g.add(pole);
   const flag = outlined(new THREE.BoxGeometry(0.46, 0.3, 0.012), gagMat(0xf4f4f0), 1.04); flag.position.set(0.24, 1.08, 0); g.add(flag);
-  addFx(g, 6e5, (p, dt, f) => { g.scale.setScalar(Math.min(1, f.t * 6) || 0.01); if (!REDUCE) flag.rotation.y = Math.sin(f.t * 4) * 0.22; g.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z); });
-  snd('tick'); A.to(P.gaveUp, 300, EASE.inOut); await tween(300, p => { A.body.position.y = -0.8 * A.B.h * p; }, EASE.in2); snd('land'); dust(A.pos, 6, 0.6);
+  // (he goes down with his size as it is right now: the giant 홍림 shrinks while he sits)
+  addFx(g, 6e5, (p, dt, f) => { if (A.down && A.body.rotation.x === 0) A.body.position.y = -0.8 * A.B.h * EASE.in2(Math.min(1, f.t / 0.3)); g.scale.setScalar(Math.min(1, f.t * 6) || 0.01); if (!REDUCE) flag.rotation.y = Math.sin(f.t * 4) * 0.22; g.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z); });
+  snd('tick'); A.to(P.gaveUp, 300, EASE.inOut); await wait(300); snd('land'); dust(A.pos, 6, 0.6);
   const w = wadMesh(1); w.position.copy(A.pos).addScaledVector(side, -0.5).setY(0.05); w.rotation.y = 0.5; addFx(w, 6e5, null);
 }

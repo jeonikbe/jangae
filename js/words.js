@@ -26,10 +26,10 @@ const FX = {
   jahom: { name: '자홈', col: '#b8742a', hi: '#ecc890', ink: '#5a3410', jp: '짜파게티', quoteKr: '“람자홈자홈자홈~”', face: '50% 70%' },
   // (V6.1) unreleased
   eunwoo: { name: '은우', col: '#1f3c88', hi: '#9db6ff', ink: '#0c1a40', jp: '우파', quoteKr: '“계엄령을 선포한다!”', face: '50% 35%' },
-  gwanhyun: { name: '관현', col: '#9bdc00', hi: '#e0ff8a', ink: '#3f5c00', jp: '리듬 점프', quoteKr: '“시도 1024번째. 클리어!”', face: '50% 40%' }, // (V8)
+  gwanhyun: { name: '관현', col: '#9bdc00', hi: '#e0ff8a', ink: '#3f5c00', jp: '리듬 점프', quoteKr: '“시도 1024번째. 클리어!”', face: '30% 58%', cut: '50% 58%' }, // (V8)
   jungmin: { name: '중민', col: '#7b5aa6', hi: '#d3bdf2', ink: '#2c1a44', jp: '서포터', quoteKr: '“거봐, 패스가 좋았잖아.”', face: '50% 40%' }, // (V5.7)
   yongmin: { name: '용민', col: '#5cc4f5', hi: '#c2eaff', ink: '#14567a', jp: '학교째기', quoteKr: '“지금 3교시지? 난 집이야.”', face: '50% 44%', cut: '50% 56%' }, // (V7.5) cut: where the cut-in band looks (the rest: css)
-  wonjai: { name: '원자이', col: '#3f8f6b', hi: '#bfeed6', ink: '#12382a', jp: '수학', quoteKr: '“이 싸움, 벌써 풀었어. 증명 끝.”', face: '50% 40%' } // (V8, unreleased)
+  wonjai: { name: '원자이', col: '#3f8f6b', hi: '#bfeed6', ink: '#12382a', jp: '수학', quoteKr: '“이 싸움, 벌써 풀었어. 증명 끝.”', face: '50% 40%' } // (V8)
 };
 // 가스라이팅: who fights in 익배's place (engine id mahoraga)
 const SH_NAME = { mahoraga: { kr: '최홍림', full: '홍씨 가문의 최홍림', jp: '' } }; // (V77) was 대하율
