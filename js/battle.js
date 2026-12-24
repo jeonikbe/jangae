@@ -95,7 +95,7 @@ const UTIL_MV = new Set(['rct', 'rest']);
 // a shorter name where the full one won't fit on a talisman (the full name stays in its label)
 const CARD_NAME = { blue: '용암', red: '피스톤', selfPurple: '폭탄 블록', slash: '정강이', speech: '고함', rika: '어퍼컷', blunt: '립스틱',
   pen: '샤프', quiz: '쪽지 시험', book: '문제집', exam: '수능', dribble: '드리블', cross: '크로스', stick: '셀카봉', flash: '플래시', mirror: '거울', copycat: '따라 하기', first: '1등', prodigy: '재능 폭발', drum: '통 폭탄', paw: '통 던지기', belly: '통 가두기', cloud: '학폭', spear: '이어폰', gaslight: '가스라이팅', uzumaki: '역류', jfist: '근육 펀치', insects: '드롭킥', erupt: '내려찍기', meteor: '바벨', rod: '기름 손', bolt: '짜기', thunder: '고름 레이저', wave: '피지 폭풍', 
-  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '쿨링', ramja: '람자홈', ymBag: '책가방', ymMin: '성취보장' };
+  heel: '하이힐', kiss: '뽀뽀 세례', twirl: '회오리', monster: '여장괴물', butt: '박치기', poke: '광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', spray: '쿨링', ramja: '람자홈', ymBag: '빠따', ymMin: '성취보장', wjSet: '삼각자', wjZero: '나누기 0' };
 const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기본 공격', fist: '기본 공격', mstrike: '기본 공격', nocare: '허둥대게', pcbang: '1턴 정지', gaslight: TUNE.gaslightTurns + '턴 대타', pimple: '여드름 +' + TUNE.pimpleCharge,
   blue: '허둥대게', red: '밀어 날리기', purple: '큰 한 방', selfPurple: '자폭 위험', 
   speech: '움직임 봉인', rika: '띄우기', beam: '거인 전용', copy: '기술 복사', 
@@ -105,8 +105,8 @@ const MV_HINT = { strike: '기본 공격', slash: '기본 공격', blunt: '기�
   heel: '정지 ' + Math.round(TUNE.heelStun * 100) + '%', kiss: '흡수 ' + Math.round(TUNE.kissDrain * 100) + '%', twirl: '전체 · 정지 ' + Math.round(TUNE.twirlStun * 100) + '%', monster: '피해 감소 무시',
   butt: '기본 공격', poke: '방어 무시', drill: '방어력 −' + Math.round(TUNE.drillCut * 100) + '%', rise: '정지 ' + Math.round(TUNE.riseStun * 100) + '%', missile: '큰 한 방',
   megaphone: '기본 공격', anticom: '주먹 한 방', march: '기본 공격만 ' + Math.round(TUNE.marchBurn * 100) + '%', martial: '정지 ' + Math.round(TUNE.martialStun * 100) + '%', // (V6.1)
-  gPunch: '기본 공격', jmToe: '기본 공격', spray: '체력 회복', ymBag: '기본 공격' }; // (V7.3) 중민, (V7.5) 용민
-const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'beam', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise', 'jmCross', 'ymMin']);
+  jmToe: '기본 공격', spray: '체력 회복', ymBag: '기본 공격', gdCube: '기본 공격', wjSet: '기본 공격' }; // (V7.3) 중민, (V7.5) 용민, (V8) 관현 · 원자이
+const BIG_MV = new Set(['pimple', 'purple', 'selfPurple', 'beam', 'pcbang', 'domain', 'cloud', 'soul', 'rika', 'spear', 'drum', 'gorilla', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'twirl', 'rise', 'jmCross', 'ymMin', 'gdShip', 'wjInt']);
 const DOMAIN_KR = {}; for (const id of Object.keys(DOM)) DOMAIN_KR[DOM[id].mood] = DOM[id].short;
 function mvLabel(o, me) {
   if (o.mv === 'domain') return '영역전개';
@@ -455,7 +455,7 @@ function skipToEnd() {
   camFree(); clock.slow = 1; clock.stopUntil = 0;
   syncWorld(last.s, true);
   // (V7.3) pressed in the middle of a move: what he had put down or taken out for it (재원's ball in the air, 한길's pickaxe, 은우's megaphone) back as it was
-  for (const id of battle.L.flat()) { const f = F[id]; f.setProp(f.trance ? 'phone' : f.s.prop || null); f.dazed = false; f.noWalk = false; f.root.scale.set(1, 1, 1); if (!f.down) { f.body.rotation.x = 0; f.body.position.y = 0; } } // (and one caught spinning through the air stands straight)
+  for (const id of battle.L.flat()) { const f = F[id]; f.setProp(f.trance ? 'phone' : f.s.prop || null); f.dazed = false; f.noWalk = false; f.root.visible = f.shadow.visible = true; f.root.scale.set(1, 1, 1); if (!f.down) { f.body.rotation.x = 0; f.body.position.y = 0; } } // (and one caught spinning through the air stands straight)
   hudSet(end.s, end.n);
   for (const id of battle.L[1 - end.w]) if (!F[id].down) layDown(F[id], true);
   for (const id of battle.L[0].concat(battle.L[1])) if (F[id].down) layDown(F[id], true); // one caught mid-fall (V50.1: the knees go first) lies flat too

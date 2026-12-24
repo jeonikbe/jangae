@@ -26,9 +26,10 @@ const FX = {
   jahom: { name: '자홈', col: '#b8742a', hi: '#ecc890', ink: '#5a3410', jp: '짜파게티', quoteKr: '“람자홈자홈자홈~”', face: '50% 70%' },
   // (V6.1) unreleased
   eunwoo: { name: '은우', col: '#1f3c88', hi: '#9db6ff', ink: '#0c1a40', jp: '우파', quoteKr: '“계엄령을 선포한다!”', face: '50% 35%' },
-  gwanhyun: { name: '관현', col: '#3f7d5a', hi: '#a6dcbc', ink: '#14301f', jp: '관현', quoteKr: '“…아직 비밀이야.”', face: '50% 40%' },
+  gwanhyun: { name: '관현', col: '#9bdc00', hi: '#e0ff8a', ink: '#3f5c00', jp: '리듬 점프', quoteKr: '“시도 1024번째. 클리어!”', face: '50% 40%' }, // (V8)
   jungmin: { name: '중민', col: '#7b5aa6', hi: '#d3bdf2', ink: '#2c1a44', jp: '서포터', quoteKr: '“거봐, 패스가 좋았잖아.”', face: '50% 40%' }, // (V5.7)
-  yongmin: { name: '용민', col: '#5cc4f5', hi: '#c2eaff', ink: '#14567a', jp: '학교째기', quoteKr: '“지금 3교시지? 난 집이야.”', face: '50% 44%', cut: '50% 56%' } // (V7.5) cut: where the cut-in band looks (the rest: css)
+  yongmin: { name: '용민', col: '#5cc4f5', hi: '#c2eaff', ink: '#14567a', jp: '학교째기', quoteKr: '“지금 3교시지? 난 집이야.”', face: '50% 44%', cut: '50% 56%' }, // (V7.5) cut: where the cut-in band looks (the rest: css)
+  wonjai: { name: '원자이', col: '#3f8f6b', hi: '#bfeed6', ink: '#12382a', jp: '수학', quoteKr: '“이 싸움, 벌써 풀었어. 증명 끝.”', face: '50% 40%' } // (V8, unreleased)
 };
 // 가스라이팅: who fights in 익배's place (engine id mahoraga)
 const SH_NAME = { mahoraga: { kr: '최홍림', full: '홍씨 가문의 최홍림', jp: '' } }; // (V77) was 대하율
@@ -155,9 +156,10 @@ const META = {
   anticom: { kr: '멸공', jp: '', ko: '멸공' },
   march: { kr: '애국 행진', jp: '', ko: '애국 행진' },
   martial: { kr: '계엄령', jp: '', ko: '계엄령' },
-  gPunch: { kr: '주먹', jp: '', ko: '주먹' }, gKick: { kr: '발차기', jp: '', ko: '발차기' }, gShoulder: { kr: '어깨치기', jp: '', ko: '어깨치기' }, gFlying: { kr: '날아차기', jp: '', ko: '날아차기' },
+  gdCube: { kr: '큐브 점프', jp: '', ko: '큐브 점프' }, gdRing: { kr: '점프 링', jp: '', ko: '점프 링' }, gdFlip: { kr: '중력 포탈', jp: '', ko: '중력 포탈' }, gdShip: { kr: '로켓 모드', jp: '', ko: '로켓 모드' }, // (V8) 관현
+  wjSet: { kr: '삼각자 찌르기', jp: '', ko: '삼각자 찌르기' }, wjFactor: { kr: '인수분해', jp: '', ko: '인수분해' }, wjZero: { kr: '0으로 나누기', jp: '', ko: '0으로 나누기' }, wjInt: { kr: '적분', jp: '', ko: '적분' }, // (V8) 원자이
   jmToe: { kr: '리프팅', jp: '', ko: '리프팅' }, jmPass: { kr: '스루패스', jp: '', ko: '스루패스' }, spray: { kr: '쿨링 브레이크', jp: '', ko: '쿨링 브레이크' }, jmCross: { kr: '택배 크로스', jp: '', ko: '택배 크로스' }, // (V7.3)
-  ymBag: { kr: '책가방 휘두르기', jp: '', ko: '책가방 휘두르기' }, ymEarly: { kr: '조퇴', jp: '', ko: '조퇴' }, ymSick: { kr: '병결', jp: '', ko: '병결' }, ymMin: { kr: '최소성취보장', jp: '', ko: '최소성취보장' }, // (V7.5) 용민
+  ymBag: { kr: '빠따 후리기', jp: '', ko: '빠따 후리기' }, ymEarly: { kr: '조퇴', jp: '', ko: '조퇴' }, ymSick: { kr: '병결', jp: '', ko: '병결' }, ymMin: { kr: '최소성취보장', jp: '', ko: '최소성취보장' }, // (V7.5) 용민
   first: { kr: '공부 안 해도 1등', jp: '', ko: '공부 안 해도 1등' },
   prodigy: { kr: '재능 폭발', jp: '', ko: '재능 폭발' },
   // (V77) 코윤
@@ -275,22 +277,30 @@ const LINES = {
   sauce: ['{A}, 짜장 소스를 한 국자 퍼서 {D}에게 끼얹는다.', '“짜장 먹을래?” {A}, 소스 범벅이 된 손으로 {D의} 얼굴을 친다.'],
   ramja: ['“람자홈자홈자홈~” {A의} 노래가 {D의} 귀에 파고든다.', '{A}, 주먹을 마이크 삼아 람자홈자홈자홈을 부른다. {D}, 머리가 울린다.'],
   zerotwo: ['{A}, 갑자기 제로투를 춘다. 좌우로 흔들흔들, 그 흐름 그대로 {D}에게 꽂힌다.', '음악이 바뀐다. {A의} 제로투가 시작되고, {D은} 피할 틈이 없다.'],
-  // (V6.1) 은우 (극우청년), 관현 · 중민 (stand-in kits)
+  // (V6.1) 은우 (극우청년), 중민
   megaphone: ['{A}, 확성기를 들고 “여러분!” 외치더니, 그 확성기로 {D을} 툭 친다.', '{A의} 확성기가 {D의} 귀에 대고 울린다. 귀가 멍하다.'],
   anticom: ['“멸공!” {A}, 주먹을 불끈 쥐고 {D}에게 내지른다.', '{A}, 멸공을 외치며 {D을} 향해 돌진한다.'],
   march: ['어디선가 행진 대열이 나타난다. {A}, 앞장서서 {D을} 밀고 지나간다.', '{A}, 깃발을 흔들며 행진한다. {D}, 대열에 휩쓸린다.'],
   martial: ['“지금부터 계엄령을 선포한다!” {A의} 한마디에 {D}의 몸이 굳는다.', '{A}, 엄숙하게 계엄령을 읽어 내려간다. 확성기 소리에 {D}, 꼼짝도 못 한다.'],
   stunMartial: ['계엄령이 내려진 {A}, 통행 금지라 한 턴 동안 움직이지 못한다.', '{A}, 계엄령 때문에 꼼짝도 못 한다.'],
-  gPunch: ['{A}, {D}에게 주먹을 날린다.', '{A의} 주먹이 {D}에게 꽂힌다.'],
-  gKick: ['{A}, {D}에게 발차기를 날린다.', '{A의} 발차기가 {D의} 옆구리에 들어간다.'],
-  gShoulder: ['{A}, 어깨로 {D을} 들이받는다.', '{A의} 어깨치기에 {D}, 뒤로 밀려난다.'],
-  gFlying: ['{A}, 뛰어올라 {D}에게 날아차기를 꽂는다.', '높이 뛴 {A}, 그대로 {D을} 걷어찬다.'],
+  // (V8) 관현 (지오메트리 대시)
+  gdCube: ['{A}, 네모난 큐브가 되어 폴짝 뛰더니 {D의} 머리 위로 떨어진다.', '박자에 맞춰 점프! {A의} 큐브가 {D을} 콕 찍는다.', '{A}, 가시를 훌쩍 넘어 그대로 {D을} 들이받는다.'],
+  gdRing: ['띠링! {A}, 공중의 점프 링을 밟고 한 번 더 튀어 올라 {D을} 덮친다.', '{A}, 점프 링을 타고 한 박자 빠르게 {D}에게 날아든다.'],
+  gdFlip: ['{A}, {D의} 발밑에 중력 포탈을 연다. {D}, 천장으로 떨어졌다가 바닥에 처박힌다.', '위아래가 뒤집힌다! {A의} 중력 포탈에 걸린 {D}, 거꾸로 떨어진다.'],
+  gdShip: ['“로켓 모드!” {A}, 로켓에 올라타 가시 사이를 뚫고 {D}에게 들이받는다!', '{A}, 로켓을 타고 아슬아슬하게 날아오르더니 그대로 {D}에게 꽂힌다!'],
+  // (V8) 원자이 (수학)
+  wjSet: ['{A}, 삼각자 모서리로 {D을} 콕 찌른다. 정확히 30도.', '“직각보다 예각이 아파.” {A의} 삼각자가 {D의} 옆구리를 찌른다.', '{A}, 각도를 재더니 {D의} 가장 아픈 곳을 찌른다.'],
+  wjFactor: ['{A}, {D의} 방어를 괄호로 묶어 인수분해한다. 방어가 조각조각 나뉜다.', '“공통인수부터 묶고.” {A의} 인수분해에 {D의} 방어가 스르르 풀린다.'],
+  wjZero: ['{A}, {D을} 0으로 나눈다. 세상에 없는 계산이 {D을} 덮친다.', '“나누기 0은?” {A의} 질문에 {D의} 머리에서 연기가 난다.'],
+  wjInt: ['{A}, 커다란 적분 기호를 뽑아 든다. 지금까지의 피해가 모두 더해져 {D}에게 쏟아진다!', '“넓이를 구해 볼까.” {A의} 적분이 {D의} 발밑부터 꽉 채워 올라온다!'],
+  stunZero: ['계산 오류! {A은} 0으로 나눈 값을 구하느라 한 턴을 놓친다.', '{A}, 답이 없는 문제를 붙잡고 한 턴 동안 멈춘다.'],
   // (V7.3) 중민
   jmToe: ['{A}, 공을 양발로 톡톡 띄운다. 떨어지는 공을 그대로 {D}에게 찬다.', '“받아!” {A}, 리프팅하던 공을 {D}에게 툭 차 준다.'],
   jmPass: ['{A}, 빈 공간을 보고 스루패스를 찌른다. 공이 {D을} 맞고 흐른다.', '“뛰어!” {A의} 스루패스가 {D을} 맞고 굴러간다.'],
   jmCross: ['“택배 왔습니다!” {A의} 크로스가 {D의} 머리 위로 정확히 배달된다.', '{A}, 공을 높이 감아 올린다. 택배 크로스가 {D의} 머리에 떨어진다.'],
   // (V7.5) 용민
-  ymBag: ['{A}, 책가방을 붕붕 돌려 {D}에게 휘두른다.', '교과서도 안 들었는데 이상하게 무겁다. {A의} 책가방이 {D}에게 꽂힌다.'],
+  ymBag: ['{A}, 빠따를 어깨에 걸쳤다가 {D을} 시원하게 후린다. 깡!', '풀스윙! {A의} 빠따에 {D이} 제대로 걸렸다.', '{A}, 침 한 번 뱉고 빠따를 크게 돌려 {D을} 후려친다.'], // (V8; was 책가방 휘두르기)
+  stunLow: ['저주파에 찌릿찌릿! {A은} 몸이 말을 안 들어 한 턴을 놓친다.', '{A}, 저주파에 근육이 제멋대로 움찔거린다. 한 턴을 놓친다.'], // (V8) 저주파
   ymEarly: ['“저 조퇴할게요.” {A}, 가는 길에 {D을} 한 대 치고 교문을 나선다.', '{A}, 조퇴증을 {D} 얼굴에 척 붙이고 집에 간다.'],
   ymSick: ['“콜록콜록.” {A}, 병결인데 굳이 나와서 {D}에게 기침을 한다.', '{A}, 진단서를 내민다. 같이 튀어나온 기침이 {D}에게 날아간다.'],
   ymMin: ['“최소성취는 보장이거든.” {A}, 밀린 보충 과제를 {D} 위로 몽땅 쏟아붓는다!', '보충 과제가 산처럼 쌓였다가 무너진다. {A의} 밀린 과제가 {D을} 덮친다!'],
@@ -325,7 +335,7 @@ const DOM = {
 };
 const FIN = { strike: '곡괭이질', claw: '겨드랑이 펀치', blackflash: '크리티컬', blue: '용암 양동이', red: '피스톤 펀치', purple: '다이아 검', selfPurple: '폭탄 블록', dismantle: '방귀', cleave: '발냄새', fuga: '양말 투척', world: '한 달 안 씻은 몸', shrine: '쓰레기장', void: '모루 지옥', swords: '소인국', tool: '코딱지', rope: '손키스', amp: '영역전연', copy: '따라 하기', slash: '정강이 차기', speech: '「내려다보지 마」', rika: '점프 어퍼컷', beam: '163의 분노', blunt: '립스틱 바르기', ratio: '여장하기', collapse: '러시아형 부르기', hammer: '광대뼈 치기', nail: '광대 연타', hairpin: '광대 폭발', resonance: '광대 승천', fist: '돌진', cloud: '학폭 보내기', soul: '돈 훔치기', spear: '이어폰 훔치기', bleed: '출혈', mstrike: '아으', nocare: '안궁금해', pcbang: '스카ㄱㄱ', mahoraga: '최홍림', garden: '밤샘 피시방', paw: '드럼통 던지기', belly: '드럼통 가두기', drum: '드럼통 폭탄', gorilla: '폭식 모드', decision: '판정', rod: '기름 손 펀치', bolt: '여드름 짜기', pimple: '여드름 폭탄', thunder: '고름 레이저', wave: '피지 폭풍', amber: '사춘기 대폭발의 대가', gfist: '뱃살 펀치', curse: '토해 내기', bite: '덩어리의 공격', horde: '폭풍 구토', uzumaki: '「역류」', jfist: '근육 펀치', insects: '드롭킥', erupt: '바닥 내려찍기', meteor: '바벨 낙하', volcano: '헬스장', scald: '근육통',
   angying: '앙잉 추가타', pen: '샤프 찌르기', quiz: '쪽지 시험', book: '문제집 내려치기', exam: '수능 한 방', dribble: '드리블 돌파', cross: '크로스오버', three: '3점슛', dunk: '덩크', court: '농구 코트',
-  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gPunch: '주먹', gKick: '발차기', gShoulder: '어깨치기', gFlying: '날아차기', jmToe: '중민의 리프팅', jmPass: '스루패스', jmCross: '택배 크로스', ymBag: '책가방 휘두르기', ymEarly: '조퇴', ymSick: '병결', ymMin: '최소성취보장',
+  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gdCube: '큐브 점프', gdRing: '점프 링', gdFlip: '중력 포탈', gdShip: '로켓 모드', wjSet: '삼각자 찌르기', wjFactor: '인수분해', wjZero: '0으로 나누기', wjInt: '적분', bribe: '돈다발', jmToe: '중민의 리프팅', jmPass: '스루패스', jmCross: '택배 크로스', ymBag: '빠따 후리기', ymEarly: '조퇴', ymSick: '병결', ymMin: '최소성취보장',
   bag: '핸드백 후리기', heel: '하이힐 찍기', kiss: '뽀뽀 세례', twirl: '드레스 회오리', monster: '여장괴물 강림', toilet: '오줌받아라',
   butt: '광대 박치기', poke: '뾰족 광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', hell: '광대지옥',
   jab: '왼손 잽', poison: '독 바르기', seize: '재산몰수', lefthook: '좌파 드래프트', impeach: '탄핵', counter: '두뇌 가속 반격', poisonTick: '독',
@@ -395,7 +405,11 @@ function describe(e) {
         if (e.impeach) text += fmt(' {D}, 탄핵됐다! 자기 턴 ' + e.impeach + '번 동안 공격력·방어력 증가가 사라진다.', ctx); // (V5.9)
         if (e.drain) text += e.a === 'panda' ? fmt(' 먹방! {D의} 체력 ' + Math.round(TUNE.pandaEat * 100) + '%만큼 먹어 치워 {A}의 체력 +' + e.drain + '.', ctx) : e.mv === 'kiss' ? fmt(' 뽀뽀로 빨아들인 기운에 {A}의 체력 +' + e.drain + '.', ctx) : fmt(' 털어 온 간식으로 {A}의 체력 +' + e.drain + '.', ctx);
         if (e.wound) text += fmt(' {D}, 광대 드릴 상처: ' + e.wound + '턴 동안 받는 피해 +' + Math.round(TUNE.drillCut * 100) + '%.', ctx);
-        if (e.mv === 'poke') text += ' (상대의 방어 무시)';
+        if (e.mv === 'poke' || e.mv === 'wjFactor') text += ' (상대의 방어 무시)';
+        if (e.drop) text += ' 비트 드롭!'; // (V8) 관현
+        if (e.area) text += ' (쌓아 둔 피해 +' + e.area + ')'; // (V8) 원자이's 적분
+        if (e.floor) text += fmt(' {D}, 나머지는 버렸다. (버림 −' + e.floor + ')', ctx);
+        if (e.low) text += ' 저주파가 찌릿!'; // (V8) 용민
         if (e.mv === 'monster') text += ' (모든 피해 감소 무시)';
         if (e.twice) text += ' (힘힘힘: 상대 방어가 ' + TUNE.jogoDefK + '배로 막았다)';
         if (e.ceGain) text += ' (속공 · 주력 +' + e.ceGain + ')';
@@ -457,7 +471,7 @@ function describe(e) {
     case 'spray': // (V7.3) 중민
       return { who: e.a, title: '쿨링 브레이크', line: (e.d === e.a ? fmt(e.v % 2 ? '“잠깐, 쿨링 브레이크!” {A}, 아픈 곳에 스프레이를 칙 뿌린다.' : '{A}, 잠깐 숨을 돌리며 스프레이를 칙 뿌린다. 다시 뛸 수 있다.', ctx) : fmt(e.v % 2 ? '“쿨링 브레이크!” {A}, {D}에게 달려가 스프레이를 칙 뿌린다.' : '“괜찮아, 뛸 수 있어!” {A}, {D의} 다친 곳을 스프레이로 식혀 준다.', ctx)) + (e.clear ? ' 나쁜 상태도 모두 사라졌다.' : ''), amt: '+' + e.heal, amtKind: 'heal' };
     case 'stun':
-      return { who: e.a, title: '행동 불가', line: line(e.by === 'void' ? 'stun' : e.by === 'blackflash' ? 'stunBf' : e.by === 'pcbang' ? 'stunPcbang' : e.by === 'belly' ? 'stunBelly' : e.by === 'cross' ? 'stunCross' : e.by === 'flash' ? 'stunFlash' : e.by === 'bolt' ? 'stunBolt' : e.by === 'erupt' ? 'stunErupt' : e.by === 'heel' ? 'stunHeel' : e.by === 'twirl' ? 'stunTwirl' : e.by === 'rise' ? 'stunRise' : e.by === 'shootJ' ? 'stunShoot' : e.by === 'ramja' ? 'stunRamja' : e.by === 'martial' ? 'stunMartial' : 'stunTool', e.v, ctx) };
+      return { who: e.a, title: '행동 불가', line: line(e.by === 'void' ? 'stun' : e.by === 'blackflash' ? 'stunBf' : e.by === 'pcbang' ? 'stunPcbang' : e.by === 'belly' ? 'stunBelly' : e.by === 'cross' ? 'stunCross' : e.by === 'flash' ? 'stunFlash' : e.by === 'bolt' ? 'stunBolt' : e.by === 'erupt' ? 'stunErupt' : e.by === 'heel' ? 'stunHeel' : e.by === 'twirl' ? 'stunTwirl' : e.by === 'rise' ? 'stunRise' : e.by === 'shootJ' ? 'stunShoot' : e.by === 'ramja' ? 'stunRamja' : e.by === 'martial' ? 'stunMartial' : e.by === 'lowfreq' ? 'stunLow' : e.by === 'wjZero' ? 'stunZero' : 'stunTool', e.v, ctx) };
     case 'summon':
       return { who: e.a, title: '가스라이팅 · ' + SH_NAME.mahoraga.full, line: line('sum_mahoraga', 0, ctx) + (e.turns < 99 ? ' (' + e.turns + '턴 동안 최홍림이 대신 싸운다 · 익배는 공격받지 않는다 · 한 판에 한 번)' : ' (한 판에 한 번)'), amt: 'HP ' + e.hp, amtKind: 'crit' };
     case 'rest':
@@ -567,7 +581,10 @@ function describe(e) {
       return { who: e.by, title: '중독성', line: fmt('{A}, 자기도 모르게 「람자홈자홈자홈」을 흥얼거린다. 이번 차례는 기본 공격만!', ctx) };
     case 'hype':
       return { who: e.a, title: '신남', line: '골 넣는 상상만으로 재원이 신났다! ' + e.turns + '턴 동안 재원의 공격력 +' + Math.round(TUNE.hypeAtk * 100) + '%, 방어력 +' + Math.round(TUNE.hypeDef * 100) + '%.', amt: '↑', amtKind: 'crit' };
+    case 'bribe': // (V8) 용민's 부자
+      return { who: e.a, title: '부자', line: fmt(e.v % 2 ? '“이 정도면 되지?” {A}, {D}에게 돈다발을 쥐여 준다. {D}, 돈을 세어 보더니 기권한다!' : '{A}, 말없이 돈다발을 꺼낸다. {D}, 냉큼 받고 싸움을 그만둔다!', ctx), amt: '매수', amtKind: 'crit' };
     case 'ko':
+      if (e.paid) return { who: e.a, title: '기권', line: fmt('{A}, 돈을 챙겨 기권했다.', ctx) + (e.simple ? ' 영역이 사라지면서 ' + jo(listNames(e.simple), '의') + ' 간이영역도 풀렸다.' : '') };
       return { who: e.a, title: '전투 불능', line: fmt('{A}, 쓰러졌다.', ctx) + (e.simple ? ' 영역이 사라지면서 ' + jo(listNames(e.simple), '의') + ' 간이영역도 풀렸다.' : '') };
     case 'end': {
       // both sides fell to the same blow (a mirror sending it back, 폭탄 블록's blast, a shout too loud): it counts for whoever threw it

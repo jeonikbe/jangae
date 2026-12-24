@@ -391,18 +391,19 @@ async function doEyesOff(e) {
 async function doKo(e) {
   const A = F[e.a];
   if (!A || A.down) { hud(e); return; }
-  slowmo(0.4, 1300);
+  if (!e.paid) slowmo(0.4, 1300);
   const foe = nearestFoe(e.a);
   const d = foe ? dirFrom(foe, A) : A.forward().negate();
   let sd = sideOf(d); if (sd.dot(A.pos) > 0) sd.negate();
   const rest = A.pos.clone().addScaledVector(d, 0.9);
   shotFit(rest.clone().add(new V3(0, 0.4, 0)), sd.clone().multiplyScalar(0.9).addScaledVector(d, -0.4), 0.45, [A.pos, A.pos.clone().addScaledVector(d, 1.9)], { k: 3, fov: 44 });
   A.down = true; A.hold = true; A.noWalk = true; A.aura = null; A.ringOn = 0; A.trance = false; A.koDue = false;
-  A.koFace();
-  callout('戦闘不能', '전투 불능', CSSC[A.id]);
+  if (!e.paid) A.koFace();
+  callout('戦闘不能', e.paid ? '기권' : '전투 불능', CSSC[A.id]);
   // V50.1: the knees go first (the feet stay on the floor while they do), then the body tips over onto its back
   const r0 = A.body.rotation.x;
-  if (!REDUCE && A.kind !== 'spirit') {
+  if (e.paid) await giveUp(A); // (V8) 부자: he sits down with the money (moves/yongmin.js)
+  else if (!REDUCE && A.kind !== 'spirit') {
     A.plantKO = true; A.to(P.buckle, 250, EASE.out2);
     await wait(270);
     A.plantKO = false; A.plantKeep = 1;
@@ -418,8 +419,8 @@ async function doKo(e) {
     A.to(P.lie, 520);
     await tween(560, p => { A.body.rotation.x = lerp(r0, -Math.PI / 2, EASE.in2(p)); A.body.position.y = 0.13 * p; }, EASE.lin);
   }
-  snd('land'); dust(A.pos, 24, 1.3); camShake(0.5);
-  if (!REDUCE) { // the floor gives it back once
+  if (!e.paid) { snd('land'); dust(A.pos, 24, 1.3); camShake(0.5); }
+  if (!REDUCE && !e.paid) { // the floor gives it back once
     ring(new V3(A.pos.x, 0.04, A.pos.z), 0xffffff, 0.3, 2.3, 440);
     await tween(200, p => { const b = Math.sin(p * Math.PI); A.body.rotation.x = -Math.PI / 2 + b * 0.11; A.body.position.y = 0.13 + b * 0.08; }, EASE.lin);
     A.body.rotation.x = -Math.PI / 2; A.body.position.y = 0.13; dust(A.pos, 8, 0.7);
@@ -724,6 +725,7 @@ async function perform(e, mine) {
     case 'restHeal': await doRestHeal(e); break;
     case 'regen': await doRegen(e); break;
     case 'eyesOff': await doEyesOff(e); break;
+    case 'bribe': await doBribe(e); break; // (V8) moves/yongmin.js
     case 'ko': await doKo(e); break;
     case 'end': await doEnd(e, mine); break;
     case 'summon': await doSummon(e); break;

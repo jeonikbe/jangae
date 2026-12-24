@@ -1,17 +1,20 @@
-// node pre50.js <siteDir> <N> <part> <parts> [statN] — one share of the 1:1 table: win% for each pair (N fights, light mode)
+// node pre50.js <siteDir> <N> <part> <parts> [statN] [ids,…] — one share of the 1:1 table: win% for each pair (N fights, light mode)
+// (V8) with ids only the pairs one of them is in are fought N times; the rest are fought just for the numbers below (their win% stays as it stands in pre.js)
 // and the per-fighter numbers shown in the compare panel (statN fights per pair with events): damage per action, healing per fight, 흑섬 per fight, fight length
 const E = require(require('path').resolve(process.argv[2]) + '/js/engine.js');
-const N = +process.argv[3], part = +process.argv[4], parts = +process.argv[5], SN = +(process.argv[6] || 200);
+const N = +process.argv[3], part = +process.argv[4], parts = +process.argv[5], SN = +(process.argv[6] || 200), ONLY = process.argv[7] ? process.argv[7].split(',') : null;
 const ids = E.CHAR_IDS, pairs = [];
 for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) pairs.push([i, j]);
 const out = { m: {}, c: {} };
 const C = {}; for (const id of ids) C[id] = { dmg: 0, acts: 0, heal: 0, bf: 0, turns: 0, g: 0 };
 const ACT = new Set(['act', 'aoe', 'domain', 'void', 'shrine', 'swords', 'garden', 'volcano', 'court', 'rct', 'rest', 'summon']);
 const HEAL = new Set(['rct', 'restHeal', 'regen', 'spray', 'spirit', 'filter', 'amber']); // (V7.5) every way of getting HP back: 쿨링 브레이크 … and, below, what a blow brings (먹방, 뽀뽀, 훔친 간식, 최소성취보장)
+const full = ([i, j]) => !ONLY || ONLY.includes(ids[i]) || ONLY.includes(ids[j]);
+pairs.sort((x, y) => full(y) - full(x)); // (the long ones first, so every part gets its share of them)
 pairs.forEach(([i, j], n) => {
   if (n % parts !== part) return;
-  const a = ids[i], b = ids[j]; let w = 0;
-  for (let k = 0; k < N; k++) {
+  const a = ids[i], b = ids[j], all = full([i, j]); let w = 0;
+  for (let k = 0; k < (all ? N : SN); k++) {
     const sw = k & 1, first = (k >> 1) & 1, L = sw ? [[b], [a]] : [[a], [b]];
     const stat = k < SN, r = E.simulate((k * 2654435761 + 1009 + i * 37 + j * 101) >>> 0, !stat, L, { first });
     if ((r.winner === 0) !== !!sw) w++;
@@ -27,7 +30,7 @@ pairs.forEach(([i, j], n) => {
       if (HEAL.has(e.t) && e.heal) c.heal += e.heal; if (e.t === 'act') c.heal += (e.drain || 0) + (e.reach || 0);
     }
   }
-  out.m[a + '|' + b] = 100 * w / N;
+  if (all) out.m[a + '|' + b] = 100 * w / N;
 });
 out.c = C;
 process.stdout.write(JSON.stringify(out));

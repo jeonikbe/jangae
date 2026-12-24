@@ -201,6 +201,7 @@ async function landHit(A, D, e, o) {
   let dy = 26;
   const t = (txt, c) => { tag(D, txt, c, dy); dy += 26; };
   if (e.burn) t(e.mv === 'spear' ? '이어폰을 도둑맞음 · 다음 행동은 기본 공격만' : e.mv === 'nocare' ? '김빠짐 · 다음 행동은 기본 공격만' : '허둥지둥 · 다음 행동은 기본 공격만', '#ffd36b');
+  if (e.low) { t('저주파 · 찌릿찌릿', '#9fe8ff'); lowBuzz(D); } // (V8) 용민 (moves/yongmin.js)
   if (e.stunned) { t(e.mv === 'pcbang' ? 'PC방에 붙잡힘 · 행동 불가 1턴' : '행동 불가 1턴', '#ffe27a'); if (e.mv !== 'pcbang') { D.dazed = true; later(700, () => { D.dazed = false; }); } }
   if (e.sure && A.id !== 'gojo') t('필중', '#ffffff'); // (한길's 최강 makes every blow sure: no tag for it)
   if (e.gap) t('미세한 틈새 · 모든 방어 무시', CSSC.yuta);
@@ -214,6 +215,8 @@ async function landHit(A, D, e, o) {
   if (e.swish) t('클린슛 ×' + TUNE.threeMult, '#c4eb9f');
   if (e.talent) { tag(A, '재능 발휘 ×' + TUNE.talentMult, '#ffe27a', 52); const s = starMesh(0.35); s.position.copy(A.headPos()).add(new V3(0, 0.5, 0)); addFx(s, 700, p => { s.position.y += 0.01; s.rotation.y += 0.2; s.scale.setScalar(0.35 * (p < 0.2 ? p / 0.2 : 1 - (p - 0.2) * 0.8)); }); }
   if (e.study) tag(A, '공부 +' + e.study, '#b4d8f5', 52);
+  if (e.drop) { tag(A, '비트 드롭!', '#e0ff8a', 78); beatDrop(at); } // (V8) 관현 (moves/gwanhyun.js)
+  if (e.floor) t('버림 −' + e.floor, '#bfeed6'); // (V8) 원자이
   if (e.drain) { num(A.chestPos(), '+' + e.drain, 'heal'); tag(A, (e.mv === 'kiss' ? '뽀뽀 흡수 +' : A.id === 'panda' ? '먹방 +' : '훔친 간식 +') + e.drain, e.mv === 'kiss' ? '#ff9ac8' : CSSC[A.id] || CSSC.toji, 52); }
   if (e.cold) { t('감기 · 공격력 −' + Math.round(TUNE.coldAtk * 100) + '% · ' + e.cold + '턴', '#c8f0c0'); later(420, () => { if (!D.down) sayBubble(() => D.headPos(), '에취!', 0.38, 800); }); } // (V7.5) 용민
   if (e.wound) t('광대 드릴 상처 · ' + e.wound + '턴 동안 받는 피해 +' + Math.round(TUNE.drillCut * 100) + '%', '#ff8a7a');
@@ -292,7 +295,8 @@ const MELEE = {
     seq0: [['juggle', 150], ['stanceJg', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
   liftJ: { seq: [['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 },
   jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xd3bdf2, soccer: 2 }, // (V7.4) 중민's 리프팅: from foot to foot, then on to them
-  ymBag: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['twoUp', 110], ['twoDown', 75, 'hit', 'heavy']], color: 0xc2eaff } // (V7.5) 용민: the bag swung round, then down on the head
+  ymBag: { seq: [['swordSide', 100], ['swordSweep', 66, 'tap', 'whoosh'], ['swordSide', 140], ['swordSweep', 64, 'hit', 'whoosh']], color: 0xc2eaff, bat: true }, // (V8) 용민's 빠따: low at the shin, then the full swing
+  wjSet: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['windR', 95], ['thrust', 72, 'hit']], color: 0xffe0a0 } // (V8) 원자이: the edge of the set square, then its point
 };
 async function doMelee(A, D, e) {
   await doMeleeNoHop(A, D, e);
@@ -325,6 +329,7 @@ async function doMeleeNoHop(A, D, e, o) {
     if (M.muscle && what && !e.blocked && !e.evaded) emit(ADD, { at: D.chestPos(), n: what === 'hit' ? 26 : 10, speed: [1, 4], color: [0xffffff, 0xffe0a0], size: [0.05, 0.12], life: [0.2, 0.4], drag: 3 }); // 주환: sweat flies off every punch
     if (M.oily && what && !e.blocked && !e.evaded) emit(DUST, { at: D.chestPos(), n: what === 'hit' ? 10 : 4, speed: [0.5, 2], color: [0xfff1b0, 0xffe27a], size: [0.08, 0.18], life: [0.3, 0.6], grav: 4, kind: 1 }); // 예성: oil drips
     if (M.lips && pose === 'lipstick') { emit(ADD, { at: A.headPos(), n: 10, speed: [0.3, 1], color: [0xff7aa8, 0xffffff], size: [0.04, 0.09], life: [0.3, 0.5], drag: 2 }); num(A.headPos().add(new V3(0, 0.45, 0)), '음파', 'dim'); } // 야동
+    if (M.bat && what && !e.blocked && !e.evaded) { snd('bat'); if (what === 'hit') { sayBubble(() => D.headPos(), '깡!', 0.5, 620); camKick(0.3); } } // (V8) 용민
     if (M.lazy && pose === 'yawn') sayBubble(() => A.headPos(), '하암', 0.36, 500); // 채호
     if (M.soccer && what === 'tap') { A.setProp(null); const b = A.upBall = soccerMesh(0.13), at = A.pos.clone().addScaledVector(A.forward(), 0.35); go(throwMesh(b, at.clone().setY(0.75), at.clone().setY(0.75), M.soccer === 1 ? 88 : 126, 0.55, 5).then(() => { b.visible = false; })); snd('tick'); } // 재규
     if (M.ball && what === 'tap' && !e.blocked) { A.setProp(null); const b = ballMesh(0.15); b.visible = !hi; const at = A.pos.clone().addScaledVector(A.forward(), 0.4); go(throwMesh(b, at.clone().setY(0.9), at.clone().setY(0.15), 90, 0, 6).then(() => { b.visible = false; })); snd('tick'); } // 호창: a bounce

@@ -351,19 +351,20 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
       </article>
       <article class="fighter-card" id="card-gwanhyun" aria-labelledby="codexName-gwanhyun">
-        <p class="eyebrow">준비 중</p>
+        <p class="eyebrow">지오메트리 대시</p>
         <h3 id="codexName-gwanhyun">관현</h3>
-        <p>컨셉을 준비 중이에요.</p>
+        <p>박자에 맞춰 뛰고, 부딪히면 다시 도전해요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>임시 패시브</b><span class="ab-meta">공격력 +{{p('tempAtk')}}% · 방어력 +{{p('tempDef')}}%</span></div><p>컨셉이 정해질 때까지 쓰는 임시 패시브예요.</p></li>
+          <li><div class="ab-head"><b>재도전</b><span class="ab-meta">맞을 때마다 시도 +1 (최대 {{t('tryMax')}}) · 시도마다 공격력 +{{p('tryAtk')}}% · 방어력 +{{p('tryDef')}}%</span></div><p>부딪힐 때마다 맵을 외워서 점점 세져요.</p></li>
+          <li><div class="ab-head"><b>비트 드롭</b><span class="ab-meta">공격 {{t('dropEvery')}}번마다 · 공격력 +{{p('dropAtk')}}%</span></div><p>하나, 둘, 셋, 드롭! {{t('dropEvery')}}번째 공격이 크게 터져요. 공격이 빗나가도 박자는 흘러가요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>주먹</b><span class="ab-meta">평타 · 피해 {{d('gPunch')}}</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>발차기</b><span class="ab-meta">능력1 · 주력 {{c('gKick')}} · 피해 {{d('gKick')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>어깨치기</b><span class="ab-meta">능력2 · 주력 {{c('gShoulder')}} · 피해 {{d('gShoulder')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
-          <li><div class="ab-head"><b>날아차기</b><span class="ab-meta">능력3 · 주력 {{c('gFlying')}} · 피해 {{d('gFlying')}} · {{t('minCd')}}턴 쉼</span></div><p>임시 기술이에요.</p></li>
+          <li><div class="ab-head"><b>큐브 점프</b><span class="ab-meta">평타 · 피해 {{d('gdCube')}}</span></div><p>네모난 큐브가 되어 상대 머리 위로 떨어져요.</p></li>
+          <li><div class="ab-head"><b>점프 링</b><span class="ab-meta">능력1 · 주력 {{c('gdRing')}} · 피해 {{d('gdRing')}} · 박자 한 칸 더 · {{t('minCd')}}턴 쉼</span></div><p>공중의 링을 밟고 한 번 더 튀어 올라요. 박자가 한 칸 더 가서 비트 드롭이 빨리 와요(드롭은 건너뛰지 않아요).</p></li>
+          <li><div class="ab-head"><b>중력 포탈</b><span class="ab-meta">능력2 · 주력 {{c('gdFlip')}} · 피해 {{d('gdFlip')}} · {{p('flipBurn')}}% 기본 공격만 · {{t('basicOnlyCd')}}턴 쉼</span></div><p>위아래를 뒤집어요. 상대가 천장으로 떨어졌다가 바닥에 처박혀요.</p></li>
+          <li><div class="ab-head"><b>로켓 모드</b><span class="ab-meta">능력3 · 주력 {{c('gdShip')}} · 피해 {{d('gdShip')}} · {{t('shipCd')}}턴 쉼</span></div><p>로켓에 올라타 가시 사이를 뚫고 들이받아요.</p></li>
         </ul>
       </article>
       <article class="fighter-card" id="card-jungmin" aria-labelledby="codexName-jungmin">
@@ -384,19 +385,38 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         </ul>
       </article>
       <article class="fighter-card" id="card-yongmin" aria-labelledby="codexName-yongmin">
-        <p class="eyebrow">학교째기</p>
+        <p class="eyebrow">학교째기 · 부자</p>
         <h3 id="codexName-yongmin">용민</h3>
-        <p>학교에 있는 날보다 없는 날이 더 많아요.</p>
+        <p>학교에 있는 날보다 없는 날이 더 많아요. 그리고 돈이 많아요.</p>
         <h4>패시브</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>학교째기</b><span class="ab-meta">회피 {{p('skipP')}}% · 조퇴한 동안 {{p('skipP') + p('earlyP')}}%</span></div><p>용민을 노린 공격이 빈자리를 때려요. 한길의 공격, 영역, 영역을 펼친 쪽의 공격, 미세한 틈새<span class="ur">, 수능 한 방</span>은 못 피해요.</p></li>
+          <li><div class="ab-head"><b>저주파</b><span class="ab-meta">용민의 공격이 맞으면 {{p('lowP')}}% · 정지</span></div><p>맞은 자리가 찌릿찌릿해서 한 차례를 놓쳐요. 모든 공격에 붙어요.</p></li>
+          <li><div class="ab-head"><b>부자</b><span class="ab-meta">자기 턴마다 {{p('bribeP')}}% · 상대 한 명 기권</span></div><p>상대를 돈으로 매수해서 바로 기권시켜요. 특급도 예외가 없어요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>책가방 휘두르기</b><span class="ab-meta">평타 · 피해 {{d('ymBag')}}</span></div><p>책가방을 붕붕 돌려서 때려요.</p></li>
+          <li><div class="ab-head"><b>빠따 후리기</b><span class="ab-meta">평타 · 피해 {{d('ymBag')}}</span></div><p>빠따를 크게 돌려 시원하게 후려요.</p></li>
           <li><div class="ab-head"><b>조퇴</b><span class="ab-meta">능력1 · 주력 {{c('ymEarly')}} · 피해 {{d('ymEarly')}} · 다음 자기 턴까지 회피 +{{p('earlyP')}}% · {{t('earlyCd')}}턴 쉼</span></div><p>“저 조퇴할게요.” 한 대 치고 집에 가요. 공격이 빗나가도 조퇴는 해요.</p></li>
           <li><div class="ab-head"><b>병결</b><span class="ab-meta">능력2 · 주력 {{c('ymSick')}} · 피해 {{d('ymSick')}} · 감기 {{t('coldTurns')}}턴 · {{t('sickCd')}}턴 쉼</span></div><p>기침으로 <b>감기</b>를 옮겨요. 감기에 걸리면 자기 턴 {{t('coldTurns')}}번 동안 공격력이 {{p('coldAtk')}}% 줄어요.</p></li>
           <li><div class="ab-head"><b>최소성취보장</b><span class="ab-meta">능력3 · 주력 {{c('ymMin')}} · 피해 {{d('ymMin')}} · 체력을 {{p('reachAt')}}%까지 채움(한 판에 한 번) · {{t('reachCd')}}턴 쉼</span></div><p>밀린 보충 과제를 쏟아부어요. 쓸 때 체력이 {{p('reachAt')}}%보다 낮으면 {{p('reachAt')}}%까지 채워 줘요. 젖어 있으면 못 채워요.</p></li>
+        </ul>
+      </article>
+      <article class="fighter-card" id="card-wonjai" aria-labelledby="codexName-wonjai">
+        <p class="eyebrow">수학</p>
+        <h3 id="codexName-wonjai">원자이</h3>
+        <p>싸움도 계산으로 풀어요.</p>
+        <h4>패시브</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>소수</b><span class="ab-meta">자기 턴이 2 · 3 · 5 · 7 · 11 · 13…번째면 · 공격력 +{{p('primeAtk')}}%</span></div><p>자기 턴을 세다가 소수가 되면 세져요. 멈춰 있던 턴도 세요.</p></li>
+          <li><div class="ab-head"><b>버림</b><span class="ab-meta">받는 공격의 피해를 {{t('floorN')}} 단위로 내림 (최소 5)</span></div><p>나머지는 버려요. 145를 맞으면 125만 아파요. 영역의 첫 공격은 못 버려요.</p></li>
+        </ul>
+        <h4>능력</h4>
+        <ul class="abil">
+          <li><div class="ab-head"><b>삼각자 찌르기</b><span class="ab-meta">평타 · 피해 {{d('wjSet')}}</span></div><p>삼각자의 뾰족한 모서리로 찔러요.</p></li>
+          <li><div class="ab-head"><b>인수분해</b><span class="ab-meta">능력1 · 주력 {{c('wjFactor')}} · 피해 {{d('wjFactor')}} · 상대 방어력 무시 · {{t('minCd')}}턴 쉼</span></div><p>상대의 방어를 괄호로 묶어서 조각조각 나눠요.</p></li>
+          <li><div class="ab-head"><b>0으로 나누기</b><span class="ab-meta">능력2 · 주력 {{c('wjZero')}} · 피해 {{d('wjZero')}} · 정지 {{p('zeroStun')}}% · {{t('stopCd')}}턴 쉼</span></div><p>답이 없는 계산이라 상대가 오류로 멈춰요.</p></li>
+          <li><div class="ab-head"><b>적분</b><span class="ab-meta">능력3 · 주력 {{c('wjInt')}} · 피해 {{d('wjInt')}} · 지난 적분 뒤로 준 피해의 {{p('intK')}}%를 더함(최대 +{{t('intMax')}}) · {{t('intCd')}}턴 쉼</span></div><p>지금까지 준 피해를 다 더해서 한꺼번에 쏟아부어요.</p></li>
         </ul>
       </article>
     <div class="common">

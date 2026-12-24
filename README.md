@@ -27,15 +27,36 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
+| | | | | V8 | V7.5 (folded into it) |
 
-V7.5 (the user's list, 2026.12.23: 용민 released, 규언's AURA +무한 can break, 재원's shot up, 중민's 1인 2역 renamed, bugs):
+V8 (the user's list, 2026.12.24: V7.5 folded into V8, 용민 up to 3급 with two more passives and a bat, two unreleased fighters given their concepts):
+- V7.5 has no entry of its own in the game any more: `UPDATES` has one for V8 with `old: ['V7.5']`, so a fight saved under V7.5 now reads V8. Its details stay below.
+- 용민 (3급 now, `GRADE_N`; HP and every damage number as they were):
+  - Basic: 빠따 후리기 (was 책가방 휘두르기; the id stays `ymBag`, 60–75): cut low at the shin, then the full swing, 깡! (`bat` in props.js and audio.js, poses `batW` `batLow` `batS` `batF`). The bat rests on his shoulder; the school bag is on his back now (`pack`), the `bag` prop is gone.
+  - 저주파 (new passive; the user: a low chance to stop): `lowP` 12% of his blows that land stop the target a turn (`e.low`, `stunBy` `lowfreq`). The number is ours: 10% gave 40.6, 15% 45.8.
+  - 부자 (new passive; the user's number): `bribeP` 0.1% at the start of each of his turns, a stopped one too: an enemy at random, whoever it is and whatever protects it, takes his money and gives up (event `bribe`, then its `ko` with `paid`). In a team fight only that one is out. `doBribe`, `giveUp` in `js/moves/yongmin.js`: he sits down with the notes, a white flag beside him.
+  - 조퇴 `earlyP` 0.35 → 0.25 (the user): 40% in all until his next turn (was 50%).
+- 관현 (`gwanhyun`, unreleased, 4급; the user's concept: 지오메트리 대시; the kit is ours, the stand-in one of V6.1 is gone with `tempAtk` / `tempDef`):
+  - 재도전 (passive): every time he is hurt his 시도 goes up by 1 (`tryMax` 10), each `tryAtk` +5% attack and `tryDef` +2% defence. 비트 드롭 (passive): every `dropEvery` 4th attack +`dropAtk` 50%, landed or not (`f.beat`, `dropOn`).
+  - 큐브 점프 (`gdCube`) 0/55–70, 점프 링 (`gdRing`) 10/80–95 (the beat goes on by two, never past the drop), 중력 포탈 (`gdFlip`) 20/105–120 (`flipBurn` 30% 기본 공격만), 로켓 모드 (`gdShip`) 30/150–165 (`shipCd` 2). 극단적인 능력: every attack is a drop.
+- 원자이 (`wonjai`, new, unreleased, 4급; the user's concept: 수학):
+  - 소수 (passive): `primeAtk` +70% attack on the turns of his own whose number is a prime (`f.nth`, `f.prime`; a stopped turn counts). 버림 (passive): a blow at him is cut down to a multiple of `floorN` 25, 5 at least (at the end of `land`, so nothing goes past it but a domain's first blow).
+  - 삼각자 찌르기 (`wjSet`) 0/55–70, 인수분해 (`wjFactor`) 10/80–95 (past the target's own defence, `OWN_DEF_OFF`), 0으로 나누기 (`wjZero`) 25/105–120 (`zeroStun` 30%, 4 turns' wait), 적분 (`wjInt`) 30/130–145 + `intK` 20% of what he has dealt since the last one (`f.area`, `intMax` 70 at most; `intCd` 2). 극단적인 능력: every number is a prime.
+  - Neither has a photo yet: their portraits are their own models on a ground of the concept, the faces are painted. A photo goes in as for the others.
+- AI: `PLAN.gwanhyun` keeps the ship for the drop and brings it closer with the ring; `PLAN.wonjai` keeps the big ones for prime turns and sits down the turn before.
+- PRE (10000 a pair, released only): 한길 98.9 · 야동 91.4 · 홍림 88.5 | 예성 55.9 · 대도 54.1 | 제웅 47.3 | 용민 43.1 · 조바오 42.9 · 호창 42.5 · 자홈 40.8 | 재원 41.0 · 은우 35.3 · 코윤 34.9 · 익배 32.8 · 규언 26.9 · 중민 23.9. Only the pairs with 용민, 관현 or 원자이 in them were worked out again. Against the released ones 관현 has 36.3, 원자이 38.3. Teams at random among 1급 and below: 용민 53.8 (2v2) and 51.4 (3v3), 관현 49.6 and 48.5, 원자이 53.4 and 51.6. No other fighter's numbers were touched.
+- Tools: `tools/pre50run.sh . 10000 200 yongmin,…` works out only the pairs with those ids (after checking that the rest of the engine plays the same); `tools/ui_move.js` (new) plays one event on the stage and puts its frames on a sheet.
+- Checked: 1,800 fights without these three the same on the old and the new engine; the rules above against what happens in 6,000 fights, and 1.45 million turns of 용민's for 부자 (0.101%); about 287,000 lines and 350,000 chips read for holes and particles; every new move landed, blocked, dodged and felling, played out and cut short by 결과로 at three moments, on the full, the 최적화 and the reduced-motion screen (360 tries); words cut off at three screen sizes; every screen clicked through. Two or more browsers side by side in software drawing can crash on this computer, V7.5 the same: `GPU=1` and one at a time gets through.
+- golden `5336 fights c55d6f655e69bee3`, manual `120 manual fights, 2431 stops 4e95b0d6a79d1661`, fuzz 3500 no problems.
+
+V7.5 (now part of V8; the user's list, 2026.12.23: 용민 released, 규언's AURA +무한 can break, 재원's shot up, 중민's 1인 2역 renamed, bugs):
 - 용민 (`yongmin`, 4급, 1000 HP, 주력 80/100). The names of the passive and of the three abilities are the user's; what they do is ours, made to the names:
   - 학교째기 (passive): `skipP` 15% of the blows meant for him find nobody (`evadeOf`, beside 대도's 도둑 체질; not 한길's, a domain's, a domain owner's, 미세한 틈새 or 수능 한 방).
   - 책가방 휘두르기 (`ymBag`) 0/60–75. 조퇴 (`ymEarly`) 10/85–100: until his next turn 회피 +`earlyP` 35% (50% in all), whether it landed or not (`f.early`); `earlyCd` 2.
   - 병결 (`ymSick`) 20/105–120: 감기 (`f.cold`), `coldAtk` −20% attack for `coldTurns` 2 of the target's turns; `sickCd` 3. 쿨링 브레이크 clears it; it doesn't weaken 최홍림's blows.
   - 최소성취보장 (`ymMin`) 30/155–170: used below `reachAt` 40% of his HP it also fills him up to 40%, once a fight (`reachUp`; not while wet, nor in the lab's 회복 금지); `reachCd` 2.
   - 극단적인 능력: 무단결석, 조퇴 all the time. AI: `PLAN.yongmin` keeps the one filling-up for when it is worth 200 HP or more, or he would go down.
-  - Looks: a black hoodie, grey trousers, the school bag in his hand (`bag`, props.js); the user's photo as portrait and face (`FACE_META.yongmin`; the crop turned level and a little brighter). The pink birds of the photo are what is left where he was: they fly up when a blow misses him and circle over his head after a 조퇴 (`birdRing`). Moves in `js/moves/yongmin.js`. `FX[id].cut` (new, optional): where the cut-in band looks in a portrait.
+  - Looks: a black hoodie, grey trousers, the school bag in his hand (V8: on his back, a bat in his hand); the user's photo as portrait and face (`FACE_META.yongmin`; the crop turned level and a little brighter). The pink birds of the photo are what is left where he was: they fly up when a blow misses him and circle over his head after a 조퇴 (`birdRing`). Moves in `js/moves/yongmin.js`. `FX[id].cut` (new, optional): where the cut-in band looks in a portrait.
   - Share of wins among 1급 and below, random teams: 2v2 39%, 3v3 40%.
 - 규언 (the user): each of his turns in AURA +무한, `auraBreakP` 10% to break: AURA 0, and no other AURA change that turn (event `auraBreak`, `doAuraBreak`). Not in 극단적인 능력. It costs him 8 points (35.7 → 27.5). Nothing else of his was touched.
 - 재원 콜파머 슛 200–220 → 210–230 (asked for; nothing taken away for it this time): 34.9 → 41.1, level with 3급. The slot's cap is 235; 215–235 would make it 43.7.
@@ -657,7 +678,7 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 | `js/stage.js` | who stands where, 리카 behind 홍림, 대하율 in front of 익배 (and 익배 stepping back), HUD plates, caption |
 | `js/moves/kit.js` | choreography toolkit (approach, landHit, knock, camera shots) + basic strikes |
 | `js/moves/gag.js` | shared props for the gag concepts: blocks, stink, goo, barbell/dumbbell, sock, giant shoe, spiral |
-| `js/moves/<fighter>.js` | each fighter's techniques (gojo, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom, eunwoo, jungmin, yongmin); hongchan.js builds the mirror stand (`mirrorStand`) |
+| `js/moves/<fighter>.js` | each fighter's techniques (gojo, yuta, nanami, nobara, toji, panda, megumi, kashimo, koyun, jaegyu (규언 and 재원), geto, jogo, hyungjin, hochang, hongchan, chaeho, jahom, eunwoo, jungmin, yongmin, gwanhyun, wonjai); hongchan.js builds the mirror stand (`mirrorStand`) |
 | `js/moves/area.js` | area attacks (드레스 회오리, 피지 폭풍, 폭풍 구토) |
 | `js/moves/dispatch.js` | which function stages which move (`ACT_FX`) |
 | `js/events.js` | everything that isn't an attack: domains, KO, intro + VS splash, summons, rest… |
@@ -723,6 +744,9 @@ The engine and the code still use the old ids (gojo, sukuna, …, and move ids l
 | hochang | 호창 | 농구 | (new) 블록슛 (`swat`; not 동연's bites, `biteSwat`), 크로스오버, 3점슛, 덩크 (V66: no domain; 「농구 코트」's code is unused) |
 | hongchan | 홍찬 | 거울 셀카 | (new) 플래시 셀카, 거울 셀카 (`mirror`: pokes for `mirrorPoke`, then the next single blow is cut and `mirrorBack` of a technique, `mirrorBackBasic` of a basic strike goes back, a reflected technique gives `mirrorCe` 주력), 인생샷 |
 | chaeho | 채호 | 재능충 | 재능: `talentP` of his blows ×`talentMult`, `talentDefP` of single blows at him −`talentDefCut` (`talent` / `natural`; not 대도's tools, `toolPierce`) |
+| yongmin | 용민 | 학교째기 · 부자 | ymBag → 빠따 후리기 (V8) |
+| gwanhyun | 관현 | 지오메트리 대시 | (V8) 시도 `tries`, the beat `beat`; the cube, the spikes, the portal and the ship are this game's own shapes |
+| wonjai | 원자이 | 수학 | (V8) `nth`, `prime`, `area` |
 `rctName(id)` (words.js) gives 반전술식 its per-fighter name (주환 프로틴 원샷, 홍림 우유 한 잔).
 
 ## Fixed rules

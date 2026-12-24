@@ -21,15 +21,17 @@ const ACT_FX = {
   liftG: doMelee, liftJ: doMelee, passG: doPass, passJ: doPass, dribG: doDrib, dribJ: doDrib, shootG: doShoot, shootJ: doShoot,
   // (V5.7) 자홈
   hairWhip: doMelee, sauce: doSauce, ramja: doRamja, zerotwo: doZerotwo,
-  // (V6.1) 은우 · 관현 (관현 on the plain blow until his concept comes)
+  // (V6.1) 은우
   megaphone: doMelee, anticom: doAnticom, march: doMarch, martial: doMartial,
-  gPunch: doMelee, gKick: doMelee, gShoulder: doMelee, gFlying: doMelee,
   // (V7.3) 중민 (쿨링 브레이크 is an event of its own: doSpray)
   jmToe: doMelee, jmPass: doJmPass, jmCross: doJmCross,
   // (V7.5) 용민
-  ymBag: doMelee, ymEarly: doYmEarly, ymSick: doYmSick, ymMin: doYmMin
+  ymBag: doMelee, ymEarly: doYmEarly, ymSick: doYmSick, ymMin: doYmMin,
+  // (V8) 관현 · 원자이
+  gdCube: doGdCube, gdRing: doGdRing, gdFlip: doGdFlip, gdShip: doGdShip,
+  wjSet: doMelee, wjFactor: doWjFactor, wjZero: doWjZero, wjInt: doWjInt
 };
-const BIG_SIDE = new Set(['jmCross', 'ymMin', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
+const BIG_SIDE = new Set(['jmCross', 'ymMin', 'gdShip', 'wjInt', 'pimple', 'martial', 'zerotwo', 'impeach', 'lefthook', 'shootJ', 'purple', 'selfPurple', 'beam', 'drum', 'thunder', 'uzumaki', 'meteor', 'exam', 'dunk', 'shot', 'prodigy', 'monster', 'missile', 'rise']);
 async function doAct(e) {
   const A = e.shk ? shikiBody(e.shk) || F[e.a] : F[e.a];
   const D = e.sub ? shikiBody(e.sub) || F[e.d] : F[e.d]; // a blow meant for 익배 lands on 대하율

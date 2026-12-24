@@ -83,19 +83,23 @@ const SPEC = {
   eunwoo: { stance: 'stanceN', win: 'winKy', skin: 0xeccab0, hair: 0x141218, hairStyle: 'bowl', glasses: null,
     eye: 0x1f3c88, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.4, mouth: 'smirk', brows: 'stern',
     top: 'hoodie', coat: 0xd6c2a4, coat2: 0xb59d7e, trim: 0xe9dfcf, pants: 0x1c1c22, shoe: 0x141418, shoes: { kind: 'canvas' }, armband: 0x1f3c88 },
-  // (V6.1) 관현 (unreleased, concept to come): plain looks for now
-  gwanhyun: { stance: 'stanceHc', win: 'winHc', skin: 0xeccab0, hair: 0x18161c, hairStyle: 'crop', glasses: null,
-    eye: 0x3f7d5a, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
-    top: 'tshirt', coat: 0x3f7d5a, coat2: 0x2c5a40, trim: 0xa6dcbc, pants: 0x22242a, shoe: 0xf2f2f2, neck: 0xa6dcbc, sleeveTrim: 0xa6dcbc, legs: 'jeans', shoes: { kind: 'runner', trim: 0x3f7d5a } },
+  // (V8) 관현 (지오메트리 대시, unreleased): a lime tee with a cube's face on the chest (this game's own cube), cyan trims, black trousers
+  gwanhyun: { stance: 'stanceGh', win: 'winGh', skin: 0xeccab0, hair: 0x18161c, hairStyle: 'crop', glasses: null,
+    eye: 0x9bdc00, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.3, mouth: 'grin',
+    top: 'tshirt', coat: 0x8fcf12, coat2: 0x5f8f08, trim: 0x20a8cc, pants: 0x20232c, shoe: 0xf2f2f2, neck: 0x20a8cc, sleeveTrim: 0x20a8cc, emblem: 'cube', wristbands: 0x20a8cc, legs: 'jogger', shoes: { kind: 'high', trim: 0x20a8cc } },
+  // (V8) 원자이 (수학, unreleased): a chalkboard-green cardigan over the white school shirt, round glasses, beige trousers, a set square in his hand
+  wonjai: { stance: 'stanceWj', win: 'winWj', skin: 0xeccab0, hair: 0x16141a, hairStyle: 'neat', glasses: 'round', frame: 0x2a2a30,
+    eye: 0x3f8f6b, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.36, mouth: 'smile',
+    top: 'jacket', coat: 0x2f6650, coat2: 0xf4f4f2, trim: 0x234d3c, sleeves: 'long', pants: 0xb9a883, shoe: 0x4a3222, legs: 'school', cordC: 0x9b8a66, front: [[0.87, 0.05], [1.1, 0.03], [1.4, 0.045], [1.56, 0.07], [1.655, 0.062]], under: { color: 0xfafafa, collar: true }, shoes: { kind: 'school' }, prop: 'setsq' },
   // (V7.3) 중민 (축구부 서포터): a purple and white football kit, number 8, the captain's yellow band on his left arm
   jungmin: { stance: 'stanceJm', win: 'winJm', skin: 0xeccab0, hair: 0x1c1614, hairStyle: 'messy', glasses: null, frame: 0x16161a,
     eye: 0x7b5aa6, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
     top: 'tshirt', coat: 0x6f45b8, coat2: 0x4d2e86, trim: 0xffffff, pants: 0xf4f4f2, shorts: 'football', number: '8', neck: 0xffffff, sleeveTrim: 0xffffff, sock: 0x6f45b8, sockTrim: 0xffffff, armband: 0xffd23a,
     shoe: 0x1a1a20, shoes: { kind: 'cleat', trim: 0xffd23a, sole: 0x6f45b8, collar: 0x6f45b8 }, prop: 'soccer' },
-  // (V7.5) 용민 (학교째기): a black pullover hoodie as in his photo, his own browline glasses, grey school trousers, the school bag dangling from his hand
+  // (V7.5) 용민 (학교째기): a black pullover hoodie as in his photo, his own browline glasses, grey school trousers, the school bag on his back, (V8) a bat in his hand
   yongmin: { stance: 'stanceYm', win: 'winYm', skin: 0xeccab0, hair: 0x141318, hairStyle: 'messy', glasses: 'round', frame: 0x1b1b20,
     eye: 0x5cc4f5, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.42, mouth: 'grin',
-    top: 'hoodie', coat: 0x1d1f27, coat2: 0x14151b, trim: 0x2b2e39, pants: 0x6a6f7c, shoe: 0xf2f2f2, legs: 'school', cordC: 0xff9ad2, shoes: { kind: 'canvas', trim: 0xff9ad2 }, prop: 'bag' },
+    top: 'hoodie', coat: 0x1d1f27, coat2: 0x14151b, trim: 0x2b2e39, pants: 0x6a6f7c, shoe: 0xf2f2f2, legs: 'school', cordC: 0xff9ad2, shoes: { kind: 'canvas', trim: 0xff9ad2 }, pack: 0x2f4a7c, packTag: 0xff8fcf, prop: 'bat' },
   // 리카 (unused now): this game's own design
   rika: { kind: 'spirit', stance: 'stanceRika', skin: 0xe2d8fa, eye: 0xff5ce0, build: { h: 1.32, sh: 1.5, arm: 1.6, leg: 1 } }
 };

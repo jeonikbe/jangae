@@ -33,7 +33,7 @@ function chipsFor(id, f, s) {
   // (V6.2) a total of 0% is not shown
   if (A) out.push(['공격력 ' + sg(A), A < 0 ? 'warn' : 'hot', 'stat']);
   if (D) out.push(['방어력 ' + sg(D), D < 0 ? 'warn' : 'on', 'stat']);
-  if (f.hp <= 0) { out.push(['전투 불능', 'warn']); return out; }
+  if (f.hp <= 0) { out.push([f.paid ? '기권' : '전투 불능', 'warn']); return out; } // (V8) 기권: paid off by 용민
   if (best > 0) out.push(['최강 · 상대 공격력 +' + wholePct(best) + '% 복사', 'hot']);
   // ---- 2. what is up on this fighter right now (a transformation, a charge) ----
   if (f.dom > 0) out.push(['영역 · ' + f.dom + '턴', 'hot']);
@@ -53,6 +53,8 @@ function chipsFor(id, f, s) {
   if (id === 'koyun' && !f.extreme && Object.keys(s).some(x => s[x].team !== f.team && s[x].hp > 0 && LEFT_FOES.has(x))) out.push(['좌익', 'hot']); // (V5.7)
   else if (id === 'jaegyu') out.push([f.auraInf ? 'AURA +무한' : 'AURA ' + (f.aura || 0), f.auraInf || (f.aura || 0) > 0 ? 'hot' : (f.aura || 0) < 0 ? 'warn' : '']); // (V5.7) 규언
   else if (id === 'jaegyuJ' && f.hype > 0) out.push(['신남', 'hot']); // (V5.7) 재원
+  if (id === 'gwanhyun') { if (f.tries) out.push(['시도 ' + f.tries + '/' + TUNE.tryMax, f.tries >= TUNE.tryMax ? 'hot' : 'on']); out.push(dropOn(f, id) ? ['비트 드롭 준비', 'hot'] : ['박자 ' + (f.beat + 1) + '/' + TUNE.dropEvery, 'on']); } // (V8)
+  if (id === 'wonjai') { const sum = Math.min(TUNE.intMax, r5(f.area * TUNE.intK)); out.push(f.prime ? ['소수 턴' + (isPrime(f.nth) ? ' · ' + f.nth : ''), 'hot'] : [f.nth + '턴째 · 다음 소수 ' + nextPrime(f.nth + 1), 'on']); if (sum) out.push(['적분 +' + sum, sum >= TUNE.intMax ? 'hot' : 'on']); } // (V8)
   if (f.extreme) out.push(['극단주의자', 'hot']); // (V6.2) 코윤 vs 은우, one on one
   else if (id === 'eunwoo' && f.hp > 0 && f.hp <= f.maxHp * TUNE.rightAt) out.push(['우익', 'on']); // (V6.2) 보수: dug in
   if (f.resting) out.push(['휴식 중', 'on']);

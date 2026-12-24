@@ -70,6 +70,17 @@ const SND = {
   cut() { hiss(0.3, 0.3, 'bandpass', 600, 5000, 0, 1.5); tone('triangle', 220, 880, 0.18, 0.12); },
   gavel() { hiss(0.04, 0.6, 'highpass', 3200, 1500); tone('triangle', jit(620), 210, 0.09, 0.55); tone('sine', jit(300), 120, 0.16, 0.75); hiss(jit(0.12), 0.35, 'bandpass', 900, 300, 0, 1.6); }, // (V7.4) wood on wood: 탕!
   cough() { hiss(jit(0.05), 0.5, 'bandpass', jit(900), 700, 0, 1.2); hiss(jit(0.12), 0.42, 'bandpass', jit(1500), 500, 0.03, 1.1); tone('sawtooth', jit(190), 110, 0.09, 0.16, 0.01); hiss(jit(0.1), 0.3, 'bandpass', jit(1300), 450, 0.17, 1.1); tone('sawtooth', jit(170), 100, 0.07, 0.1, 0.17); }, // (V7.5) 콜록
+  // (V8) 용민: a metal bat, 깡!; the hum of a low-frequency pad; 관현: a beat, a ring's chime, a portal, the ship, the drop; 원자이: chalk on a board, an error
+  bat() { tone('triangle', jit(1750), 1690, 0.42, 0.3); tone('sine', jit(3120), 3040, 0.3, 0.14); tone('sine', jit(4700), 4600, 0.16, 0.06); hiss(0.04, 0.55, 'highpass', 4200, 2200); tone('sine', 190, 60, 0.14, 0.6); },
+  buzz() { for (let i = 0; i < 4; i++) tone('sawtooth', 62, 58, 0.09, 0.2, i * 0.11); tone('sine', 124, 118, 0.45, 0.16); },
+  beat() { tone('square', jit(392), 388, 0.09, 0.1); tone('sine', 130, 48, 0.12, 0.5); },
+  ring() { tone('triangle', 1046, 1568, 0.16, 0.2); tone('sine', 2093, 2093, 0.3, 0.09, 0.05); },
+  portal() { tone('sine', 220, 880, 0.35, 0.18); tone('sawtooth', 110, 440, 0.35, 0.05); hiss(0.35, 0.16, 'bandpass', 500, 3200, 0, 1.6); },
+  ship() { tone('sawtooth', 160, 420, 0.8, 0.09); hiss(0.85, 0.3, 'bandpass', 500, 1800, 0, 0.9); },
+  drop() { tone('sine', 150, 34, 0.7, 1.0); tone('square', 98, 49, 0.34, 0.14); tone('sawtooth', 392, 196, 0.22, 0.09); hiss(0.1, 0.5, 'highpass', 3000, 1500); },
+  chalk() { for (let i = 0; i < 4; i++) hiss(0.07, 0.3, 'bandpass', jit(3600), 2600, i * 0.095, 3); },
+  error() { tone('square', 196, 194, 0.16, 0.16); tone('square', 147, 145, 0.3, 0.18, 0.17); hiss(0.2, 0.25, 'bandpass', 1800, 900, 0, 2); },
+  cash() { for (let i = 0; i < 5; i++) hiss(0.05, 0.28, 'highpass', jit(4200), 3000, i * 0.06); tone('sine', 1760, 1760, 0.3, 0.12, 0.32); tone('sine', 2637, 2637, 0.45, 0.1, 0.4); },
   tick() { tone('triangle', 880, 1320, 0.08, 0.18); tone('sine', 1760, 1760, 0.05, 0.05, 0.02); },
   turn() { tone('sine', 523, 523, 0.22, 0.14); tone('sine', 784, 784, 0.34, 0.12, 0.09); tone('triangle', 1046, 1046, 0.3, 0.05, 0.16); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.7 - i * 0.05, 0.2, i * 0.09)); tone('sine', 1568, 1568, 0.9, 0.06, 0.36); },

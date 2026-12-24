@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- (V7.5) 용민 (학교째기): 책가방 휘두르기 (doMelee), 조퇴, 병결 (감기), 최소성취보장 — and the pink birds that are all that is left where he was ---------- */
+/* ---------- (V7.5) 용민 (학교째기): 빠따 후리기 (doMelee; V8), 조퇴, 병결 (감기), 최소성취보장, (V8) 저주파, 부자 — and the pink birds that are all that is left where he was ---------- */
 const YM = 0x5cc4f5, YMH = 0xc2eaff, YMP = 0xff8fcf;
 // a little pink bird: a round body, a head, a beak, two wings that beat (g.userData.wings)
 function birdMesh(k) {
@@ -130,4 +130,58 @@ async function doYmMin(A, D, e) {
   }
   await wait(300); camFree(4);
   go(A.stance(280)); A.hold = false;
+}
+// (V8) 저주파: the spot he hit hums — rings of current run over them, the muscles twitch by themselves
+function lowBuzz(D) {
+  snd('buzz'); D.jit = 0.45;
+  for (let i = 0; i < 4; i++) go(wait(i * 110).then(() => { const at = D.chestPos(); at.y += (i % 2 ? 0.25 : -0.25); ring(at, i % 2 ? 0x9fe8ff : 0x5cc4f5, 0.25, 0.95, 320, UPV); if (!D.down) { D.jit = 0.4; bolt(at.clone().add(new V3(rnd(-0.4, 0.4), 0.45, rnd(-0.2, 0.2))), at.clone().add(new V3(rnd(-0.4, 0.4), -0.45, rnd(-0.2, 0.2))), 0x9fe8ff, 200, 0.012); } }));
+  later(260, () => { if (!D.down) sayBubble(() => D.headPos(), '찌릿!', 0.4, 700); });
+}
+// (V8) 부자: a wad of notes (this game's own: a ₩ on plain paper), and one of them fluttering down
+const NOTE_MAT = new THREE.MeshBasicMaterial({ color: 0xd8d8d8, side: THREE.DoubleSide, map: fontTex(256, 128, (g, w, h) => {
+  g.fillStyle = '#e9d58a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a07a2a'; g.lineWidth = 8; g.strokeRect(9, 9, w - 18, h - 18); g.beginPath(); g.arc(w / 2, h / 2, 40, 0, TAU); g.stroke();
+  g.fillStyle = '#7a5a18'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 56px "Arial Black", Impact, sans-serif'; g.fillText('₩', w / 2, h / 2 + 4);
+}) }); NOTE_MAT.userData.keep = true;
+function wadMesh(k) {
+  const g = new THREE.Group(), b = outlined(GAG_BOX, gagMat(0xe2cc7c), 1.05); b.scale.set(0.34, 0.09, 0.17); g.add(b);
+  const band = new THREE.Mesh(GAG_BOX, gagMat(0xf6f6f2)); band.scale.set(0.08, 0.094, 0.176); g.add(band);
+  for (const s of [1, -1]) { const n = new THREE.Mesh(PLANE, NOTE_MAT); n.scale.set(0.33, 0.165, 1); n.rotation.x = -Math.PI / 2; n.position.y = s * 0.0475; g.add(n); }
+  g.scale.setScalar(k || 1); return g;
+}
+function noteFall(at, n, r) {
+  for (let i = 0; i < (LITE ? Math.ceil(n / 2) : n); i++) {
+    const m = new THREE.Mesh(PLANE, NOTE_MAT), a = rnd(0, TAU), q = rnd(0, r), y0 = at.y + rnd(0, 1.4), w = rnd(1, 3), x = at.x + Math.cos(a) * q, z = at.z + Math.sin(a) * q; m.scale.set(0.3, 0.15, 1); m.position.set(x, y0, z); m.rotation.set(rnd(0, TAU), rnd(0, TAU), 0);
+    addFx(m, rnd(1500, 2300), (p, dt, f) => { const y = Math.max(0.03, y0 - f.t * 1.5); m.position.set(x + Math.sin(f.t * 3 + i) * 0.18, y, z + Math.cos(f.t * 2.4 + i) * 0.14); if (y > 0.04) { m.rotation.x += w * dt; m.rotation.y += dt; } else m.rotation.set(-Math.PI / 2, 0, i); });
+  }
+}
+async function doBribe(e) {
+  const A = F[e.a], D = F[e.d]; if (!A || !D || !A.on || !D.on) { hud(e); return; }
+  hudTurn(e.a); letterbox(true); A.hold = true; D.hold = true; A.face = D.pos; D.face = A.pos;
+  const d = dirFrom(A, D), fw = d.clone().multiplyScalar(0.85).addScaledVector(sideOf(d), 0.5);
+  shotFit(A.chestPos().add(new V3(0, 0.15, 0)), fw, 0.04, [A.pos], { k: 5, fov: 42, min: 2.6 });
+  callout('', '부자', CSSC.yongmin);
+  // out of his pocket: one wad, held up to the light
+  const wad = wadMesh(1.15), W0 = addFx(wad, 60000, () => { if (wad.userData.go) return; wad.position.copy(A.handPos('l')).addScaledVector(d, 0.08); wad.rotation.y = A.yaw; });
+  flow(A, [['slipW', 170, EASE.inOut], ['slipH', 110, null, { q: 0.6 }], ['slipH', 900]]); snd('cash'); await wait(260);
+  sayBubble(() => A.headPos(), '이 정도면 되지?', 0.5, 1100); emit(ADD, { at: A.handPos('l'), n: 14, speed: [0.4, 1.4], color: [0xffe27a, 0xffffff], size: [0.04, 0.1], life: [0.4, 0.8], drag: 2 });
+  await wait(820);
+  // over to them; they count it
+  shotFit(D.chestPos().add(new V3(0, 0.1, 0)), d.clone().multiplyScalar(-0.85).addScaledVector(sideOf(d), 0.5), 0.06, [{ x: D.pos.x, z: D.pos.z, h: D.height || 2 }], { k: 5, fov: 44, min: 2.8 });
+  flow(A, [['flingW', 90, EASE.inOut], ['fling', 70], [A.base, 260, EASE.inOut]]); snd('whoosh');
+  const from = A.handPos('l'), to = D.chestPos().addScaledVector(d, -0.3); wad.userData.go = true;
+  await tween(340, p => { wad.position.lerpVectors(from, to, p); wad.position.y += Math.sin(p * Math.PI) * 0.7; wad.rotation.x = p * 6; }, EASE.lin);
+  W0.t = W0.life; wad.visible = false; snd('cash'); noteFall(D.headPos().add(new V3(0, 0.9, 0)), 22, 1.3);
+  if (!D.down) flow(D, [['hurtUp', 90], ['hug', 200, EASE.inOut], ['hug', 700]]);
+  sayBubble(() => D.headPos(), '저 기권할게요!', 0.46, 1200); await wait(900);
+  hud(e); letterbox(false);
+  A.hold = false; go(A.stance(260));
+}
+// the one who took it sits down on the spot, a white flag stuck in the floor beside him (doKo does the rest)
+async function giveUp(A) {
+  const side = sideOf(A.forward()), at = A.pos.clone().addScaledVector(side, 0.88), g = new THREE.Group(); g.position.copy(at);
+  const pole = outlined(new THREE.CylinderGeometry(0.018, 0.018, 1.25, 7), gagMat(0x8a6a44), 1.2); pole.position.y = 0.62; g.add(pole);
+  const flag = outlined(new THREE.BoxGeometry(0.46, 0.3, 0.012), gagMat(0xf4f4f0), 1.04); flag.position.set(0.24, 1.08, 0); g.add(flag);
+  addFx(g, 6e5, (p, dt, f) => { g.scale.setScalar(Math.min(1, f.t * 6) || 0.01); if (!REDUCE) flag.rotation.y = Math.sin(f.t * 4) * 0.22; g.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z); });
+  snd('tick'); A.to(P.gaveUp, 300, EASE.inOut); await tween(300, p => { A.body.position.y = -0.8 * A.B.h * p; }, EASE.in2); snd('land'); dust(A.pos, 6, 0.6);
+  const w = wadMesh(1); w.position.copy(A.pos).addScaledVector(side, -0.5).setY(0.05); w.rotation.y = 0.5; addFx(w, 6e5, null);
 }

@@ -27,6 +27,12 @@ function jerseyTex(col, col2, num) {
   });
   return CLOTH_TEX[k];
 }
+// (V8) 관현's tee: a cube's face (a square, two square eyes, a mouth: this game's own)
+function emblemTex(col) {
+  const k = 'emblem' + col;
+  if (!CLOTH_TEX[k]) CLOTH_TEX[k] = canvasTex(128, 128, (g, w) => { g.fillStyle = '#14161c'; g.fillRect(0, 0, w, w); g.fillStyle = '#20a8cc'; g.fillRect(12, 12, w - 24, w - 24); g.fillStyle = '#e8ff9a'; g.fillRect(24, 24, w - 48, w - 48); g.fillStyle = '#14161c'; for (const x of [36, 72]) g.fillRect(x, 40, 20, 20); g.fillRect(36, 76, 56, 13); });
+  return CLOTH_TEX[k];
+}
 // 익배's medallion: a spiral, dark on cream
 function spiralTex() {
   if (!CLOTH_TEX.spiral) CLOTH_TEX.spiral = canvasTex(128, 128, (g, w) => {
@@ -282,6 +288,7 @@ Object.assign(Fighter.prototype, {
       this.skinPart(this.sew(T, { y: [1.452, 1.489], x: [0.052, 0.148], out: 0.005 }), 0xffffff, { map: nameTagTex(s.nameTag, s.coat), o: 0.003 });
       const c = mixC(s.coat, 0xffffff, 0.75); this.skinPart(this.sew(T, { y: [h => 1.385 + 0.02 * Math.pow(Math.abs(h * 2 - 1), 1.5), 1.437], x: [0.078, 0.124], out: 0.004 }), c, { o: 0.002, fine: true }); this.skinPart(this.sew(T, { y: [h => 1.392 + 0.02 * Math.pow(Math.abs(h * 2 - 1), 1.5), 1.431], x: [0.084, 0.118], out: 0.0055 }), s.coat, { o: 0, fine: true }); this.skinPart(dot(0.008, 0.008, 0.003), c, { bone: 'chest', pos: ringPt(T(1.415), this.ax(1.415, 0.101), 0.006).p, o: 0, fine: true });
     }
+    if (s.emblem) this.skinPart(this.sew(T, { y: [1.3, 1.46], x: [-0.08, 0.08], out: 0.004 }), 0xffffff, { map: emblemTex(s.coat), o: 0 }); // (V8) 관현
     if (s.pendant) { // the spiral medallion (for hypnotising people), swinging on its cord
       this.dynBone('medal', this.j.chest, 0, 0.28, 0.09, { k: 40, c: 3, bend: 0.6, lim: 0.14, tip: new V3(0, -0.17, 0.05) });
       const m = ringPt(T(1.365), Math.PI / 2, 0.02).p, y1 = m[1] + 0.05;
