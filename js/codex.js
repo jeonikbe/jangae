@@ -390,7 +390,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <p>학교에 있는 날보다 없는 날이 더 많아요. 그리고 돈이 많아요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>학교째기</b><span class="ab-meta">회피 {{p('skipP')}}% · 조퇴한 동안 {{p('skipP') + p('earlyP')}}%</span></div><p>용민을 노린 공격이 빈자리를 때려요. 한길의 공격, 영역, 영역을 펼친 쪽의 공격, 미세한 틈새<span class="ur">, 수능 한 방</span>은 못 피해요.</p></li>
+          <li><div class="ab-head"><b>학교째기</b><span class="ab-meta">회피 {{p('skipP')}}% · 조퇴한 동안 {{p('skipP') + p('earlyP')}}%</span></div><p>용민을 노린 공격이 빈자리를 때려요. 한길의 공격, 영역, 영역을 펼친 쪽의 공격, <span class="ur">수능 한 방, </span>미세한 틈새는 못 피해요.</p></li>
           <li><div class="ab-head"><b>저주파</b><span class="ab-meta">용민의 공격이 맞으면 {{p('lowP')}}% · 정지</span></div><p>맞은 자리가 찌릿찌릿해서 한 차례를 놓쳐요. 모든 공격에 붙어요.</p></li>
           <li><div class="ab-head"><b>부자</b><span class="ab-meta">자기 턴마다 {{p('bribeP')}}% · 상대 한 명 기권</span></div><p>상대를 돈으로 매수해서 바로 기권시켜요. 특급도 예외가 없어요.</p></li>
         </ul>
