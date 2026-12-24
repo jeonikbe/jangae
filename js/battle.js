@@ -356,7 +356,7 @@ function showResult(end) {
   $('rsK').textContent = won ? '승' : '패';
   $('rsTitle').textContent = mine ? (won ? '승리' : '패배') : battle.pvp ? (end.w ? '2P' : '1P') + ' 승리' : w.map(shortOf).join(' · ') + ' 승리';
   $('rsName').textContent = mine ? w.map(x => names[x]).join(' · ') + '의 승리' + (won && battle.streak > 1 ? ' · ' + battle.streak + '연승' : '') : '';
-  { // (V8.1) every winner's own line, in every mode (a loss too: it is the other side's), the fallen ones of the team as well
+  { // (V8) every winner's own line, in every mode (a loss too: it is the other side's), the fallen ones of the team as well
     const box = $('rsQuotes'); box.textContent = '';
     for (const id of w) { const li = el('li', 'rs-q'); li.style.setProperty('--c', CSSC[id]); li.append(avatar(id), el('b', '', names[id]), el('span', 'rs-say', FX[id].quoteKr)); box.append(li); }
   }

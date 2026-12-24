@@ -27,9 +27,9 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
-| | | | | V8 | V7.5 (folded into it) |
+| | | | | V8 | V7.5, V8.1 (folded into it) |
 
-V8.1 (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭):
+V8, third part (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭; pushed as V8.1 first, then folded into V8, so a fight saved under V8.1 reads V8):
 - Before, only the first of the winners was quoted (`FX[id].quoteKr`), and 대전 1인 showed no line at all. Now `showResult` fills `#rsQuotes` with a line for each fighter of the winning team: face, name, line. The fallen ones of the team are in it too, and after a loss in 대전 1인 it is the other side's lines. 토너먼트 and 다시 보기 use the same screen, so they have it as well.
 - `#rsName` (「…의 승리 · 2연승」) is for 대전 1인 only now; its face moved to the lines (`rsFace` is gone).
 - A phone on its side: the lines stand side by side and the four buttons share one row, so that three lines fit (3 against 3 at 667x375: the panel starts 60 px down). A small phone upright (up to 520 x 700): a smaller seal and title, for the same reason.
