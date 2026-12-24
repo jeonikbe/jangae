@@ -29,6 +29,12 @@ label in a saved game into the new one):
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 | | | | | V8 | V7.5 (folded into it) |
 
+V8.1 (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭):
+- Before, only the first of the winners was quoted (`FX[id].quoteKr`), and 대전 1인 showed no line at all. Now `showResult` fills `#rsQuotes` with a line for each fighter of the winning team: face, name, line. The fallen ones of the team are in it too, and after a loss in 대전 1인 it is the other side's lines. 토너먼트 and 다시 보기 use the same screen, so they have it as well.
+- `#rsName` (「…의 승리 · 2연승」) is for 대전 1인 only now; its face moved to the lines (`rsFace` is gone).
+- A phone on its side: the lines stand side by side and the four buttons share one row, so that three lines fit (3 against 3 at 667x375: the panel starts 60 px down). A small phone upright (up to 520 x 700): a smaller seal and title, for the same reason.
+- Checked: seven line-ups (1, 2 and 3 a side, 1 against 3) in the three modes at 360x640, 390x844 (최적화 too), 844x390, 667x375 and 1280x720; nothing of the new part cut off. The engine is untouched: golden `5336 fights 6b6f453df1a3c3af`, manual `120 manual fights, 2441 stops 599da70aadf42b16`, fuzz 1500 no problems.
+
 V8, second half (the user's next list the same day; the label stays V8): 관현 and 원자이 released, balance of 2급 and below, bugs, 관현's photo, 용민 a little chubby:
 - 관현 and 원자이 are out (`UNRELEASED`; 18 released). The two count in every win rate from here on.
 - Balance of 2급 and below (the user: change nothing that needs no change). Two questions were asked of the numbers:
