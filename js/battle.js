@@ -428,7 +428,7 @@ function showBoard(end) {
   const row = id => {
     const r = el('div', 'rb-row' + (last[id] && last[id].hp <= 0 ? ' down' : '')); r.style.setProperty('--c', CSSC[id]);
     const bar = el('i', 'rb-bar'), fill = el('i'); fill.style.width = (st[id].dealt / top * 100).toFixed(1) + '%'; bar.append(fill);
-    const v = el('span', 'rb-v', fmt(st[id].dealt));
+    const v = el('span', 'rb-v'); v.append(el('span', 'rb-n', fmt(st[id].dealt)));
     if (st[id].kos) v.append(el('small', '', '처치 ' + st[id].kos));
     if (id === mvp && st[id].dealt > 0) v.append(el('span', 'rb-mvp', 'MVP'));
     r.append(avatar(id), el('b', '', shortOf(id)), bar, v);

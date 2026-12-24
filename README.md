@@ -31,6 +31,7 @@ label in a saved game into the new one):
 
 V8, third part (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭; pushed as V8.1 first, then folded into V8, so a fight saved under V8.1 reads V8):
 - Before, only the first of the winners was quoted (`FX[id].quoteKr`), and 대전 1인 showed no line at all. Now `showResult` fills `#rsQuotes` with a line for each fighter of the winning team: face, name, line. The fallen ones of the team are in it too, and after a loss in 대전 1인 it is the other side's lines. 토너먼트 and 다시 보기 use the same screen, so they have it as well.
+- The board of 준 피해 in two columns on a phone: the MVP's name was squeezed to nothing (avatar, name, bar, number, 처치 and MVP on one line of 165 px). There a row has two lines now: name, MVP, 처치; under them the bar and its number.
 - `#rsName` (「…의 승리 · 2연승」) is for 대전 1인 only now; its face moved to the lines (`rsFace` is gone).
 - A phone on its side: the lines stand side by side and the four buttons share one row, so that three lines fit (3 against 3 at 667x375: the panel starts 60 px down). A small phone upright (up to 520 x 700): a smaller seal and title, for the same reason.
 - Checked: seven line-ups (1, 2 and 3 a side, 1 against 3) in the three modes at 360x640, 390x844 (최적화 too), 844x390, 667x375 and 1280x720; nothing of the new part cut off. The engine is untouched: golden `5336 fights 6b6f453df1a3c3af`, manual `120 manual fights, 2441 stops 599da70aadf42b16`, fuzz 1500 no problems.
