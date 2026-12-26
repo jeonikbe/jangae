@@ -90,6 +90,24 @@ const perf = { ema: 1 / 60, slow: 0, step: 0, lite: 0 }; // (the automatic step-
 // (V7) 최적화 모드 steps down too, when one pixel per CSS pixel is still too much for the device
 const LITE_PR = [1, 0.8, 0.65, 0.5]; // (V7.1) one step more, for the slowest
 const pixelRatio = () => (LITE ? LITE_PR[perf.lite] : perf.step >= 2 ? 1 : PR);
+/* (V8.1) Shaders made ahead of time. The browser builds a shader the first time something that needs it is drawn, and stands still meanwhile (0.05 to 0.6 s
+   each on the user's computer): the first explosion, domain or name tag of a fight froze the picture. Every kind a fight can need is drawn here once,
+   too small to see, one every fifth of a second from the first second on the menu. (Which kinds there are: tools/ui_shaders.js.) */
+const WARM = () => {
+  const one = m => new THREE.Mesh(PLANE, m), many = m => new THREE.InstancedMesh(PLANE, m, 1), flat = o => new THREE.MeshBasicMaterial(o), two = { side: THREE.DoubleSide }, back = { side: THREE.BackSide }, pic = { map: TEX.dot };
+  return [() => glowSprite(0, 1), () => new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({ fog: false }, pic))), () => one(flat({})), () => one(addMat(0)), () => one(flat(Object.assign({}, two, pic))), () => one(flat(back)), () => many(flat({})), () => one(toonRim(0, two)), () => one(toonRim(0, pic)), () => many(toon(0)), () => one(toon(0, Object.assign({}, back, pic)))]
+    .concat(Object.keys(RIM_KIND).map(k => () => one(rimMat(k, 0))), LITE ? [] : [() => many(flat(back)), () => many(flat(pic)), () => one(toon(0, two)), () => many(toon(0, two)), () => new THREE.Line(PLANE, new THREE.LineBasicMaterial({ color: 0 }))]);
+};
+const warm = { list: null, t: 1, on: null };
+function warmStep(rdt) {
+  warm.on = null;
+  if (warm.list && !warm.list.length) return;
+  if ((warm.t -= rdt) > 0) return;
+  if (!warm.list) warm.list = WARM();
+  warm.t = 0.2; const o = warm.on = warm.list.shift()();
+  o.frustumCulled = false; o.scale.setScalar(1e-4); o.position.copy(cam.look); scene.add(o);
+}
+function warmDone() { const o = warm.on; if (!o) return; scene.remove(o); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
 function setLite(on) {
   on = !!on;
   LITE = on; REDUCE = REDUCE_OS || on;
@@ -108,6 +126,7 @@ function setLite(on) {
   if (on && GL_OK) part(dropArenas);
   document.body.classList.toggle('lite', on); // (style.css: no backdrop blur, short animations; the arena cards' note)
   perf.slow = 0; perf.ema = 1 / 60; // measured afresh
+  warm.list = null; warm.t = 1; // (the lamps are part of every shader: made again for this mode)
   part(renderToggles); part(renderSimLabels);
 }
 $('liteHome').addEventListener('click', () => setLite(!LITE));
@@ -137,7 +156,9 @@ function boot() {
     if (typeof SIM_BUSY !== 'undefined' && SIM_BUSY) return; // 1000판 is running under its sheet: nothing behind it moves (app/sim.js)
     // (V82) frames of half a second or more count too (capped), or the slowest devices never stepped down; only a real pause
     // (a hidden tab, over 2 s) is skipped
-    if (raw < 2 && !document.hidden) { const c = Math.min(raw, 0.25); perf.ema = perf.ema * 0.95 + c * 0.05; perf.slow = perf.ema > 1 / (LITE ? 30 : 38) ? perf.slow + c : 0; }
+    if (raw < 2 && !document.hidden && !warm.on) { // (warm.on: the last frame made a shader)
+      const c = Math.min(raw, 0.25); perf.ema = perf.ema * 0.95 + c * 0.05; perf.slow = perf.ema > 1 / (LITE ? 30 : 38) ? perf.slow + c : 0;
+    }
     // (V7) slow for a second and a half on end, not one hitch (a fight being set up): the quality never came back after it
     if (!LITE && perf.slow > 1.5 && perf.step < 2) {
       perf.step++; perf.slow = 0; perf.ema = 1 / 60;
@@ -166,7 +187,9 @@ function boot() {
     updateCam(rdt, gdt);
     rikaAlpha(rdt);
     poolScale();
+    warmStep(rdt);
     if (composer && !LITE) composer.render(); else renderer.render(scene, camera);
+    warmDone();
   };
   requestAnimationFrame(loop);
   window.addEventListener('pointerdown', () => { if (AU.on) au(); }, { once: true });

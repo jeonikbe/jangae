@@ -64,6 +64,7 @@ const PR = Math.min(window.devicePixelRatio || 1, 1.75);
 if (GL_OK) {
   renderer.setPixelRatio(LITE ? 1 : PR); // 최적화 모드: one pixel per CSS pixel
   renderer.setClearColor(0x05060b, 1);
+  renderer.debug.checkShaderErrors = false; // (V8.1) asking after each new shader made the browser wait for it
   // (V85) keep every shader program once it is compiled. Effects throw their materials away after each move, and three.js
   // deleted a program with the last material using it, so the next move compiled the same program again (a hitch).
   const progs = renderer.info.programs, push = progs.push;
@@ -76,8 +77,9 @@ const scene = new THREE.Scene();
 // again (the same as if it had never been skipped). Every other call (building a body, an explicit update) works as before.
 let skipHidden = false;
 const _updateMW = THREE.Object3D.prototype.updateMatrixWorld;
+THREE.Object3D.prototype.frozen = false;
 THREE.Object3D.prototype.updateMatrixWorld = function (force) {
-  if (skipHidden && !this.visible) { this.matrixWorldNeedsUpdate = true; return; }
+  if (skipHidden) { if (!this.visible) { this.matrixWorldNeedsUpdate = true; return; } if (this.frozen) return; } // (V8.1) frozen: a body standing still in 최적화 모드 (Fighter.still)
   return _updateMW.call(this, force);
 };
 scene.updateMatrixWorld = function (force) { skipHidden = true; try { return _updateMW.call(this, force); } finally { skipHidden = false; } };

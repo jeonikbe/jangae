@@ -399,7 +399,7 @@ function setEnv(name, ms) {
 function updateWorld(dt, rt) {
   const p = motes.geometry.attributes.position, M = DOMAIN_ENVS.includes(envName) ? (MOTE[envName] || MOTE.base) : moteNow;
   const up = M.up, sw = M.sway, wind = M.wind || 0;
-  const mn = envBase === 'lite' ? 0 : LITE ? Math.ceil(p.count / 3) : p.count; motes.geometry.setDrawRange(0, mn); // 최적화 모드: a third of them (none on its own stage)
+  const mn = envBase === 'lite' ? 0 : LITE ? Math.ceil(p.count / 3) : p.count; motes.geometry.setDrawRange(0, mn); motes.visible = mn > 0; // 최적화 모드: a third of them (none on its own stage)
   stars.visible = stars.material.opacity > 0.01; moon.visible = moon.material.opacity > 0.01; // (not drawn at all when faded out)
   for (let i = 0; i < mn; i++) {
     let y = p.getY(i) + dt * up * (0.7 + (i % 5) * 0.12);
@@ -408,8 +408,8 @@ function updateWorld(dt, rt) {
     if (x > 16) x -= 32; if (x < -16) x += 32;
     p.setXYZ(i, x, y, z);
   }
-  p.needsUpdate = true;
-  if (M.blink) {
+  if (mn) p.needsUpdate = true;
+  if (M.blink && mn) {
     const c = motes.geometry.attributes.color;
     for (let i = 0; i < mn; i++) { const k = Math.max(0, Math.sin(rt * (1.2 + (i % 7) * 0.3) + i * 2.1)); c.setXYZ(i, k, k, k); }
     c.needsUpdate = true;

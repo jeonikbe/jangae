@@ -154,7 +154,7 @@ async function doGaslightEnd(e) {
 async function doWake(e) {
   const M = F.megumi;
   if (M.trance) leaveTrance(M);
-  callout('復歸', '익배 복귀', CSSC.megumi, true);
+  callout('復歸', shortOf('megumi') + ' 복귀', CSSC.megumi, true);
   sayBubble(() => M.headPos(), '수고했어~', 0.44, 1000);
   hud(e);
   await wait(700);

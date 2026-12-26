@@ -76,9 +76,9 @@ const MOVES = {
   mahoraga:   { cost: 0,  min: 130, max: 170, block: 0.40 },
   // 조바오 (돌연변이 주해): 판다 핵 by default, 고릴라 핵 for a few turns, and a spare core that gets him back up once
   paw:        { cost: 0,  min: 50,  max: 70,  block: 0.40, bf: true },
-  belly:      { cost: 15, min: 70, max: 90, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
+  belly:      { cost: 15, min: 80, max: 100, block: 0.30 },   // 배치기: may knock the target off its feet for a turn
   gorilla:    { cost: 20, min: 0,   max: 0 },                  // 고릴라 핵: switch cores, then a punch at once
-  drum:       { cost: 35, min: 125, max: 140, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
+  drum:       { cost: 35, min: 120, max: 135, block: 0.20 },   // 드러밍 비트 (고릴라 핵 only): the impact passes through guard and 무하한's cut
   // 카시모 하예성: his cursed energy carries a charge — 여의봉 leaves 전하 in what it hits, 방전 follows it home
   rod:        { cost: 0,  min: 45,  max: 60,  block: 0.40, bf: true }, // 여의봉: a landed blow leaves 1 전하 (3 at most)
   bolt:       { cost: 30, min: 45,  max: 70, block: 0.30 },   // 방전: +boltPer for every 전하 in the target (all used up); a full charge stops it a turn; 천여주박 can't slip it
@@ -137,10 +137,10 @@ const MOVES = {
   ramja:      { cost: 30, min: 105, max: 120, block: 0.20 },            // 람자홈자홈자홈: the song stuck in their head (ramjaStun), 흥 +1
   zerotwo:    { cost: 25, min: 120, max: 135, block: 0.10 },            // 제로투: the dance, +grooveK a 흥 (capped), zerotwoCd
   // (V6.1) 은우: 확성기 (basic), 멸공, 애국 행진 (marchBurn: 기본 공격만), 계엄령 (martialStun: a turn stopped)
-  megaphone:  { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
+  megaphone:  { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   anticom:    { cost: 10, min: 85, max: 100, block: 0.30 },
   march:      { cost: 25, min: 110, max: 125, block: 0.20 },
-  martial:    { cost: 35, min: 155, max: 170, block: 0.10 },
+  martial:    { cost: 35, min: 145, max: 160, block: 0.10 },
   // (V8) 관현 (지오메트리 대시): 큐브 점프, 점프 링 (skips a beat: 비트 드롭 comes sooner), 중력 포탈 (flipBurn: 기본 공격만), 로켓 모드
   gdCube:     { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
   gdRing:     { cost: 10, min: 80, max: 95,  block: 0.30 },
@@ -285,15 +285,15 @@ const TUNE = {
   auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.7, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500)
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
-  rightAt: 0.5, rightDef: 0.59, extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): rightDef at rightAt of his HP or less; 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
+  rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
   // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 도사병 (soloAtk, soloDef: when no
   // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
   crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.3, soloDef: 0.15, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
-  // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25
-  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1,
+  // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
+  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.0001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1,
   // (V8) 관현: 재도전 (a 시도 for every blow he takes, tryMax at most, tryAtk and tryDef each), 비트 드롭 (every dropEvery-th attack of his +dropAtk), 중력 포탈, 로켓 모드.
   // 원자이: 소수 (primeAtk on his 2nd, 3rd, 5th, 7th … turn), 버림 (a blow at him is cut down to a multiple of floorN, 5 at least), 0으로 나누기, 적분 (intMax at most)
   tryAtk: 0.05, tryDef: 0.02, tryMax: 10, dropEvery: 4, dropAtk: 0.5, flipBurn: 0.3, shipCd: 2, primeAtk: 0.7, floorN: 25, zeroStun: 0.3, intK: 0.2, intMax: 70, intCd: 2,
@@ -363,7 +363,7 @@ const AI = {
   jaegyu: aiOf({ ce: 2, rest: 0.8, burn: 0.54, baffle: 15, aura: 2 }),
   jaegyuJ: aiOf({ ce: 1.21, rest: 0.45, burn: 0.54, hot: 60, calm: 80, shot: 30, idle: 50 }),
   jahom: aiOf({ ce: 2.2, rest: 0.5, stop: 0.7, idle: 10, up: 40, calm: 45 }),
-  eunwoo: aiOf({ ce: 0.9, rest: 0.7, stop: 1, burn: 0.6, dug: 70, push: 20 }), gwanhyun: aiOf({ ce: 1.2, rest: 1, burn: 0.6, drop: 100, keep: 80, skip: 20 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, heal: 0.7, assist: 0.7, finish: 150, keep: 75, idle: 30, setup: 15 }),
+  eunwoo: aiOf({ ce: 0.9, rest: 0.7, stop: 1, burn: 0.6, dig: 0, dug: 70, push: 20 }), gwanhyun: aiOf({ ce: 1.2, rest: 1, burn: 0.6, drop: 100, keep: 80, skip: 20 }), jungmin: aiOf({ ce: 1.2, rest: 0.45, heal: 0.7, assist: 0.7, finish: 150, keep: 75, idle: 30, setup: 15 }),
   yongmin: aiOf({ ce: 1.2, rest: 0.8, heal: 0.6, skip: 1, cold: 0.5, hold: 60, save: 260 }),
   wonjai: aiOf({ ce: 1.2, rest: 0.8, big: 40, wait: 60, sit: 60 })
 };
@@ -397,8 +397,8 @@ const PLAN = {
   jaegyuJ: (mv, t, x) => (mv === 'rest' ? (x.me.hype > 0 ? -x.A.hot : x.A.calm) : mv === 'shootJ' ? (x.me.hype > 0 ? x.A.shot : 0) : mv === 'liftJ' ? -x.A.idle : 0),
   // 코윤: waits for the other to use his turns up (두뇌 가속 fills meanwhile), 탄핵 for whoever lives off an increase
   koyun: (mv, t, x) => (mv === 'rest' ? (x.me.brain >= x.me.brainAt - 1 ? x.A.wait : 0) : 0),
-  // 은우: at half HP he digs in (우익), and what he rests back there is worth more than twice as much: he sits it out behind it and strikes in between
-  eunwoo: (mv, t, x) => (mv === 'rest' ? (x.hp <= TUNE.rightAt && !x.me.extreme ? x.A.dug : 0) : (mv === 'march' || mv === 'martial') && x.hp <= TUNE.rightAt ? x.A.push : 0),
+  // 은우: once he is dug in for good (우익's last step) what he rests back is worth several times as much: he sits it out behind it and strikes in between
+  eunwoo: (mv, t, x) => { const st = rightStep(x.me); return mv === 'rest' ? (st > 1 ? x.A.dug : st ? x.A.dig : 0) : (mv === 'march' || mv === 'martial') && st > 1 ? x.A.push : 0; },
   // 규언: until AURA +무한 the ball stays up (리프팅 is what fills it) and the 주력 is kept for later; from then on all out, no sitting down, no juggling
   jaegyu: (mv, t, x) => (x.me.auraInf ? (mv === 'rest' ? -80 : mv === 'liftG' ? -30 : 0) : mv === 'dribG' ? -x.A.baffle : 0),
   // 중민: an 어시스트 is never wasted — alone it waits for the 택배 크로스 (he sprays or sits down meanwhile), beside others it goes to whoever hits hardest next
@@ -431,6 +431,8 @@ const dropOn = (f, id = f.id) => id === 'gwanhyun' && (f.awake || f.beat >= TUNE
 // It is consumed on the next turn the fighter actually acts, so a paralysed fighter serves it after the paralysis.
 // where a fighter's own defence comes from (the log names it)
 const DEF_NAME = { yuta: '우유', hyungjin: '공부', jogo: '근육 갑옷', nobara: '단단한 광대', nanami: '여장', jaegyu: 'AURA', jaegyuJ: '신남', koyun: '사회주의', eunwoo: '우익', jungmin: '도사병', gwanhyun: '재도전' };
+// (V8.1) 은우's 우익: how far he has dug in (0 not yet, 1, 2); not in 극단주의자
+const rightStep = f => { let n = 0; if (!f.extreme && f.hp > 0) for (const t of TUNE.rightAt) if (f.hp <= f.maxHp * t) n++; return n; };
 const eqOf = f => !!f.socialBy || f.impeach > 0; // (V5.7) 「사회주의」, (V5.9) 탄핵: increases don't count
 function defOf(f) { const d = defOf0(f) + (f.crew ? TUNE.crewDef : 0) - (f.extreme ? TUNE.extremeDef : 0); return eqOf(f) && d > 0 ? 0 : d; } // (V6.2) 극단주의자: defence −extremeDef // (V5.7) 「사회주의」: no defence increase on 코윤's enemies
 function defOf0(f) {
@@ -442,7 +444,7 @@ function defOf0(f) {
   if (f.id === 'jaegyuJ') return f.hype > 0 ? TUNE.hypeDef : 0; // 재원's 신남
   if (f.id === 'gwanhyun') return TUNE.tryDef * f.tries; // (V8) 재도전
   if (f.id === 'jungmin') return f.solo ? TUNE.soloDef : 0; // (V7.3) 도사병 (V7.5; was 1인 2역)
-  if (f.id === 'eunwoo') return !f.extreme && f.hp > 0 && f.hp <= f.maxHp * TUNE.rightAt ? TUNE.rightDef : 0; // (V6.2) 우익 (보수): dug in at half HP or less
+  if (f.id === 'eunwoo') { const st = rightStep(f); return st ? TUNE.rightDef[st - 1] : 0; } // (V6.2) 우익 (보수), (V8.1) in two steps
   if (f.id === 'koyun') return domOn(f) ? TUNE.socialSelfDef : 0; // (V5.7) 「사회주의」: 코윤 a little more equal than the others
   return 0;
 }
@@ -478,11 +480,23 @@ function mulberry32(a) {
   };
 }
 
+/* (V8.1) A fighter's state has some 240 fields. Written as a plain object (or copied with Object.assign) that many turn it into a slow hash table, and
+   the copy kept with every event took nine tenths of a fight shown on the screen (17 ms a fight, now about 2). A constructor that names each field
+   keeps it a fast object: made once from the first fighter's fields, used for the fighters themselves and for every copy.
+   So a field has to be in newFighter's list: one added later would be left out of the copies */
+let FighterState = null;
+function stateOf(f) {
+  if (!FighterState) {
+    try { FighterState = new Function('f', Object.keys(f).map(k => 'this.' + k + '=f.' + k).join(';')); }
+    catch (err) { FighterState = function (x) { Object.assign(this, x); }; } // a page that doesn't allow it: slower, the same otherwise
+  }
+  return new FighterState(f);
+}
 function newFighter(id, team, slot, o) {
   const C = CHAR[id];
   const hpK = (o && o.hp && o.hp[id]) || 1, ceK = (o && o.ce && o.ce[id]) || 1;
   const hp = Math.max(5, r5(C.hp * hpK));
-  return {
+  return stateOf({
     id, team, slot, hp, maxHp: hp, ce: r5(C.ceStart * ceK), maxCe: r5(C.ceMax * ceK), rctMax: o && o.noRct ? 0 : C.rctMax,
     atkK: (o && o.atk && o.atk[id]) || 1, awake: !!(o && o.awaken && o.awaken[id]), noRest: false,
     burnout: 0, bind: 0, resting: false, restCd: 0, restFresh: false, stun: 0, stunBy: '', dom: 0, domFresh: false, domCd: 0, rct: 0, dead: false,
@@ -528,8 +542,9 @@ function newFighter(id, team, slot, o) {
     paid: false, tries: 0, beat: 0, nth: 0, prime: false, area: 0, // (V8) paid: gave the fight up for 용민's money (부자); 관현: 시도, attacks thrown since the last drop; 원자이: which turn of his own this is, whether it is a prime one, what he has dealt since his last 적분
     early: false, reachUsed: false, cold: 0, // (V7.5) 용민: 조퇴 (until his next turn), 최소성취보장's filling up spent; 감기 on anyone (his own turns left)
     crew: false, solo: false, assist: 0, // (V7.3) 중민's 팀워크 (he stands beside this one); 도사병 (중민 with nobody beside him); 어시스트 (1 waiting for the next attack, 2 the attack it goes into)
-    upperCd: 0, upperFresh: false
-  };
+    upperCd: 0, upperFresh: false,
+    extreme: false, gap: 0, studyNow: false, auraInfNow: false, filterUsed: false, filterNow: 0 // 극단주의자 (코윤 vs 은우); 홍림's 미세한 틈새 stage; what gutsCheck still has to announce; 홍찬's 보정 필터
+  });
 }
 
 // (V77) 재규: AURA (규언) and 신남 (재원) as an attack multiplier. (V84) Top level so the status chips use the same formula;
@@ -628,7 +643,7 @@ function simulate(seed, light, lineup, opts) {
   for (const f of all) stats.bf[f.id] = 0;
   const snap = () => {
     const o = {};
-    for (const f of all) { o[f.id] = Object.assign({}, f); if (f.summons.length) o[f.id].summons = f.summons.map(x => Object.assign({}, x)); }
+    for (const f of all) { o[f.id] = stateOf(f); if (f.summons.length) o[f.id].summons = f.summons.map(x => Object.assign({}, x)); }
     return o;
   };
   // (V7.4) n and s belong to every event (the turn, the snapshot): an event may not keep anything of its own there. AURA's step was in n, so the
@@ -756,7 +771,7 @@ function simulate(seed, light, lineup, opts) {
   const sureOn = (me, op) => me.id === 'gojo' || domOn(me); // (V68) 한길 「최강」: nothing blocks or dodges his blows; (V77) nobody slips a domain's sure hits
   // (V77) 젖음 (오줌받아라): no healing of any kind
   const wet = f => f.peeA > 0;
-  const strongest = me => (me.id === 'gojo' ? Math.max(0, ...enemiesOf(me).map(f => atkBonus(f))) : 0);
+  const strongest = me => (me.id === 'gojo' && !eqOf(me) ? Math.max(0, ...enemiesOf(me).map(f => atkBonus(f))) : 0);
   // every bonus that applies is noted on the event as e.up ([name, +fraction]); a 특급 cut on the defender's side goes to e.dn
   function atkMult(me, dmg, e, op) {
     const eq = eqOf(me); // (V5.7) 「사회주의」: increases don't count (decreases still do)
@@ -920,6 +935,7 @@ function simulate(seed, light, lineup, opts) {
   // Only the damage is copied (×2, 400 at most; no 완전현현 bonus on top); 무하한 meets it at that technique's tier.
   function copyTech(me, op, src) {
     op = redirect(me, op);
+    aimed[me.team][op.id] = aimedAt(me, op) + 1; // (V8.1) a single blow like any other
     me.ce -= costOf(me, MOVES.copy.cost);
     if (brainOn(op, me, 'copy', {})) return;
     const S = MOVES[src];
@@ -1011,7 +1027,7 @@ function simulate(seed, light, lineup, opts) {
   function hit(me, op, mv, opt) {
     opt = opt || {};
     op = redirect(me, op); // 탱커
-    aimed[me.team][op.id] = aimedAt(me, op) + 1;
+    if (!opt.counter) aimed[me.team][op.id] = aimedAt(me, op) + 1; // (V8.1) what 두뇌 가속 throws back was nobody's choice of a target
     me.ce -= costOf(me, MOVES[mv].cost);
     if (brainOn(op, me, mv, opt)) return; // (V77) 코윤 read it coming
     const M = MOVES[mv];

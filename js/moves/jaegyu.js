@@ -45,7 +45,7 @@ async function doPass(A, D, e) {
   }
   b.visible = false;
   await landHit(A, D, e, { at: to, how: 'gut', color: JGH, kd: 0.4 });
-  if (e.aura !== undefined) tag(mate || A, '규언 AURA +' + TUNE.passAura + ' → ' + e.aura, '#a8c0ff', 52);
+  if (e.aura !== undefined) tag(mate || A, shortOf('jaegyu') + ' AURA +' + TUNE.passAura + ' → ' + e.aura, '#a8c0ff', 52);
   await wait(220); camFree(4.5); A.setProp('soccer');
   go(A.stance(260)); A.hold = false;
 }

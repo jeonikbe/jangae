@@ -2,7 +2,7 @@
 /* ---------- particles: two pools (glowing additive, and plain dust/smoke) updated on the CPU ---------- */
 class Pool {
   constructor(max, blending, tex) {
-    this.max = max; this.n = 0;
+    this.max = max; this.n = 0; this.warm = 3;
     const g = new THREE.BufferGeometry();
     this.p = new Float32Array(max * 3); this.c = new Float32Array(max * 3); this.sz = new Float32Array(max); this.al = new Float32Array(max);
     this.v = new Float32Array(max * 3); this.life = new Float32Array(max); this.age = new Float32Array(max); this.s0 = new Float32Array(max);
@@ -61,7 +61,7 @@ class Pool {
     // (V85) send the GPU only the live particles (none when the pool is empty), not the whole pool every frame
     const g = this.geo, n = this.n;
     if (n) for (const a of this.attrs) { a.updateRange.count = n * a.itemSize; a.needsUpdate = true; }
-    g.setDrawRange(0, n);
+    g.setDrawRange(0, n); this.pts.visible = n > 0 || this.warm-- > 0; // (V8.1) an empty pool isn't drawn (but for the first frames, so its shader is ready)
   }
   clear() { this.n = 0; this.geo.setDrawRange(0, 0); }
 }
@@ -71,8 +71,17 @@ const DUST = new Pool(1600, THREE.NormalBlending, TEX.smoke);
 function poolScale() { const k = renderer.getPixelRatio() * view.h / (2 * Math.tan(camera.fov * Math.PI / 360)); ADD.mat.uniforms.scale.value = k; DUST.mat.uniforms.scale.value = k; }
 const colTmp = new THREE.Color();
 const dirTmp = new V3();
-// (V83) one vertex shader for the rim-lit glow materials (fx.js twice, events.js once)
+// (V83) one vertex shader for the rim-lit glow materials
 const RIM_VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
+// (V8.1) the four of them in one place, so their shaders can be made ahead of time too (app/boot.js WARM). a: the uniform a at the start
+const RIM_HEAD = 'uniform vec3 c; uniform float a; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), ';
+const RIM_KIND = {
+  dome: [RIM_HEAD + '1.6); gl_FragColor = vec4(c * (0.5 + f), (0.12 + f * 0.9) * a); }', { blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }], // a domain spreading out
+  shell: [RIM_HEAD + '2.2); gl_FragColor = vec4(c * (0.4 + f), (0.08 + f) * a); }', { blending: THREE.AdditiveBlending, side: THREE.DoubleSide }], // a shell round a body
+  lens: [RIM_HEAD + '2.); vec3 col = mix(vec3(0.), c * 1.6, f); gl_FragColor = vec4(col, (0.75 + f * 0.25) * a); }', {}], // dark inside, a bright rim
+  hole: [RIM_HEAD + '2.5); gl_FragColor = vec4(c * 2. * f, f * a); }', { blending: THREE.AdditiveBlending }] // the light round a black hole
+};
+const rimMat = (kind, color, a) => new THREE.ShaderMaterial(Object.assign({ uniforms: { c: { value: new THREE.Color(color) }, a: { value: a === undefined ? 1 : a } }, vertexShader: RIM_VS, fragmentShader: RIM_KIND[kind][0], transparent: true, depthWrite: false }, RIM_KIND[kind][1]));
 function randDir(out) { const u = rnd(-1, 1), a = rnd(0, TAU), s = Math.sqrt(1 - u * u); return out.set(s * Math.cos(a), u, s * Math.sin(a)); }
 function coneDir(out, dir, cone) {
   randDir(out);
@@ -228,12 +237,7 @@ function bolt(a, b, color, life, thick) {
 function barrier(D, from, color) {
   if (D.id === 'gojo' && typeof shieldUp === 'function') { shieldUp(D, from); return; } // 한길's 방패
   const at = D.chestPos();
-  const m = new THREE.Mesh(SPH, new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color || 0x8fe3ff) }, a: { value: 1 } },
-    vertexShader: RIM_VS,
-    fragmentShader: 'uniform vec3 c; uniform float a; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(c * (0.4 + f), (0.08 + f) * a); }',
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-  }));
+  const m = new THREE.Mesh(SPH, rimMat('shell', color || 0x8fe3ff));
   m.position.copy(at); m.scale.set(0.95, 1.25, 0.95);
   addFx(m, 650, p => { m.material.uniforms.a.value = 1 - p; const s = 1 + Math.sin(p * 30) * 0.03 * (1 - p); m.scale.set(0.95 * s, 1.25 * s, 0.95 * s); });
   const dir = from.clone().sub(at).normalize();
@@ -497,12 +501,7 @@ function groundCut(from, to, color, width, life) {
 }
 // a sphere of bent space: dark inside, a bright rim (「창」's pull)
 function lens(at, color, r0, r1, life) {
-  const m = new THREE.Mesh(SPH, new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color) }, a: { value: 0 } },
-    vertexShader: RIM_VS,
-    fragmentShader: 'uniform vec3 c; uniform float a; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.); vec3 col = mix(vec3(0.), c * 1.6, f); gl_FragColor = vec4(col, (0.75 + f * 0.25) * a); }',
-    transparent: true, depthWrite: false
-  }));
+  const m = new THREE.Mesh(SPH, rimMat('lens', color, 0));
   m.position.copy(at);
   return addFx(m, life, p => { const e = p < 0.8 ? EASE.out(p / 0.8) : 1 - EASE.in2((p - 0.8) / 0.2); m.scale.setScalar(Math.max(0.01, lerp(r0, r1, e))); m.material.uniforms.a.value = Math.min(1, p * 6) * (p > 0.85 ? (1 - p) / 0.15 : 1); m.rotation.y += 0.05; });
 }

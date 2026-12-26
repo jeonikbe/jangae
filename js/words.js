@@ -66,8 +66,8 @@ function batchim(word) {
 }
 const JOSA = { '이': ['이', '가'], '은': ['은', '는'], '을': ['을', '를'], '와': ['과', '와'], '의': ['의', '의'], '으로': ['으로', '로'] };
 function fmt(tpl, ctx) {
-  return tpl.replace(/\{([ADWLB])(이|은|을|와|의)?\}/g, (_, k, j) => {
-    const w = nameOf(ctx[k]);
+  return tpl.replace(/\{([ADWLB]|[a-z]\w+)(이|은|을|와|의)?\}/g, (_, k, j) => { // (V8.1: a fighter's id too, for one who is only spoken of)
+    const w = nameOf(k.length > 1 ? k : ctx[k]);
     if (!j) return w;
     const pair = JOSA[j];
     return w + (batchim(w) ? pair[0] : pair[1]);
@@ -192,7 +192,8 @@ const LINES = {
   speech: ['“내려다보지 마!” {A의} 고함이 쩌렁쩌렁 울린다.', '“키 얘기 하지 마!” 기세에 눌린 {D의} 몸이 굳는다.'],
   rika: ['{A}, 바닥을 박차고 뛰어올라 {D의} 턱에 어퍼컷을 꽂는다.', '작은 몸이 용수철처럼 튀어 오른다. {A의} 어퍼컷이 {D을} 띄운다.'],
   beam: ['“163이 어때서!” 거인이 된 {A}, 쌓인 분노를 실어 땅을 밟는다. 충격파가 {D을} 집어삼킨다.', '한 맺힌 163cm의 분노. 거대한 발이 {D} 위로 떨어진다. 방패도 버티지 못한다.'],
-  copy: ['거인이 된 {A}, 방금 {D이} 쓴 기술을 두 배 크기로 따라 한다.', '“그거, 나도 할 수 있어. 이제 키도 크거든.” {A}, 방금 본 기술을 그대로 되돌려준다.'],
+  copy: ['{A}, 방금 {D이} 쓴 기술을 더 세게 따라 한다.', '“그거, 나도 할 수 있어.” {A}, 방금 본 기술을 그대로 되돌려준다.'],
+  copyG: ['거인이 된 {A}, 방금 {D이} 쓴 기술을 훨씬 크게 따라 한다.', '“그거, 나도 할 수 있어. 이제 키도 크거든.” {A}, 방금 본 기술을 그대로 되돌려준다.'], // (V8.1) as a giant (he can copy without the milk too)
   // 야동
   blunt: ['{A}, 립스틱을 쓱 바르고 “음파” 한 번. 그 손으로 {D의} 뺨을 철썩 친다.', '{A}, 거울도 안 보고 립스틱을 바른다. 남은 손이 {D의} 옆구리에 꽂힌다.', '“색 예쁘지?” {A}, 립스틱 뚜껑을 닫으며 {D을} 후려친다.'],
   // 제웅
@@ -227,7 +228,7 @@ const LINES = {
   mstrike: ['“아으.” {A}, 귀찮다는 듯 {D의} 뒤통수를 찰싹 때린다.', '“아으, 진짜.” 한숨과 함께 {A의} 손바닥이 {D}에게 날아간다.', '{A}, “아으” 소리를 내며 {D을} 툭 친다.'],
   nocare: ['“안궁금해.” {A}, 고개를 돌린 채 손바닥을 내민다. 날아간 한마디가 {D의} 얼굴을 때린다.', '“어, 그래. 안궁금해.” {A의} 한마디에 {D}, 김이 확 샌다.'],
   pcbang: ['“스카 ㄱㄱ.” {A}, {D을} 스터디카페로 데려간다. 그런데 간판을 돌려 보니 PC방이다!', '“공부하러 가자.” {A}, {D의} 손을 끌고 간다. 도착한 곳은 24시 PC방. “한 판만 하고 가자.”'],
-  mahoraga: ['{A의} 말만 믿은 홍씨 가문의 최홍림, “앙잉!” 하며 {D의} 정강이를 걷어찬다.', '“앙잉..” 홍림의 반만 한 최홍림이 발끝으로 서서 {D}에게 주먹을 꽂는다. 작아도 아프다.'],
+  mahoraga: ['{A의} 말만 믿은 홍씨 가문의 최홍림, “앙잉!” 하며 {D의} 정강이를 걷어찬다.', '“앙잉..” {yuta의} 반만 한 최홍림이 발끝으로 서서 {D}에게 주먹을 꽂는다. 작아도 아프다.'],
   stunPcbang: ['PC방에 들어간 {A}, “한 판만 더”를 외치느라 한 턴을 날린다.', '{A}, 아직 PC방이다. 모니터 앞에서 일어날 생각이 없다.'],
   trance: ['{A}, 뒤로 빠져서 폰을 본다. 싸우는 건 최홍림뿐.', '“열심히 해~” {A은} 뒤에서 구경만 한다. 최홍림이 대신 싸운다.'],
   wake: ['{A}, 폰을 집어넣고 다시 앞으로 나선다. “수고했어~”'],
@@ -237,7 +238,7 @@ const LINES = {
   pawG: ['폭식 모드의 힘으로 던진 드럼통이 {D을} 짓뭉갠다.', '{A}, 입가를 닦고는 드럼통을 힘껏 내던진다.'],
   belly: ['{A}, 드럼통을 번쩍 들어 {D}에게 위에서 씌운다. 꼼짝 마!', '“들어가 있어.” 떨어진 드럼통이 {D을} 통째로 덮어 버린다.'],
   drum: ['폭식 모드 「드럼통 폭탄」 불붙은 드럼통이 {D} 앞에서 터진다! 폭발이 방어를 그대로 통과한다.', '치익… 쾅! {A의} 드럼통 폭탄이 {D의} 가드 너머에서 터진다.'],
-  drumK: ['폭식 모드 「드럼통 폭탄」 불붙은 드럼통이 {D} 앞에서 터진다! 하지만 좌익 앞에서는 방어를 뚫지 못한다.', '치익… 쾅! {A의} 드럼통 폭탄이 터졌지만, {D의} 방어는 뚫지 못했다.'],
+  drumK: ['폭식 모드 「드럼통 폭탄」 불붙은 드럼통이 {D} 앞에서 터진다! 하지만 굳게 버틴 {D의} 방어는 뚫지 못한다.', '치익… 쾅! {A의} 드럼통 폭탄이 터졌지만, {D의} 방어는 뚫지 못했다.'],
   stunBelly: ['드럼통에 갇힌 {A은} 아직 빠져나오지 못했다. 한 턴을 놓친다.', '드럼통 속에서 버둥대던 {A}, 겨우 빠져나오느라 한 턴을 놓친다.'],
   // 예성
   rod: ['{A의} 기름진 손이 {D의} 얼굴을 친다. 맞은 자리에 여드름이 옮는다.', '번들거리는 손바닥이 {D의} 턱을 올려친다.', '{A}, 기름 손으로 {D의} 볼을 문지른다. 여드름이 하나 생겼다.'],
@@ -251,7 +252,7 @@ const LINES = {
   erupt: ['{A}, 주먹으로 바닥을 내려찍는다. {D}의 발밑이 갈라지며 튀어 오른다.', '“하체 운동이다.” {A}의 발구르기에 {D}의 발밑이 터진다!'],
   meteor: ['“바벨 낙하.” 하늘에서 거대한 바벨이 {D} 위로 떨어진다!', '{A}, 바벨을 머리 위로 들어 올렸다가 그대로 {D}에게 내던진다!'],
   // 동연
-  gfist: ['{A의} 뱃살 펀치가 {D의} 복부에 꽂힌다. 조바오보다 한 수 위다.', '{A}, 배를 앞세워 {D을} 몰아붙인다.', '{A의} 묵직한 주먹이 {D의} 옆머리를 노린다.'],
+  gfist: ['{A의} 뱃살 펀치가 {D의} 복부에 꽂힌다. {panda}보다 한 수 위다.', '{A}, 배를 앞세워 {D을} 몰아붙인다.', '{A의} 묵직한 주먹이 {D의} 옆머리를 노린다.'],
   curse: ['{A}, 먹어 둔 덩어리 하나를 토해 낸다. 끈적한 덩어리가 {D}에게 달려든다.', '“우웩.” {A}의 입에서 튀어나온 덩어리가 {D을} 덮친다.'],
   bite: ['뱉어 낸 덩어리가 {D}에게 철썩 달라붙는다.', '{A의} 덩어리가 {D}에게 덤벼든다.'],
   horde: ['{A}, 뱃속의 덩어리를 한꺼번에 토해 낸다. 적 모두가 휩쓸린다.', '폭풍 같은 구토가 쏟아져 적에게 달려든다.'],
@@ -314,32 +315,32 @@ const LINES = {
   impeach: ['“탄핵합니다.” {A}, 판사봉을 {D의} 머리 위로 내리친다. 탕! 탕! 탕!', '{A}, 판결문을 읽는다. “주문, {D을} 파면한다.” 탕! 탕! 탕!'],
   counter: ['읽어 둔 그대로다. {A의} 왼손이 빈틈으로 바로 꽂힌다.', '“거기로 올 줄 알았어.” {A}, 왼손으로 받아친다.'],
   // (V77) 규언 · 재원
-  liftG: ['규언, 공을 차올린다. 리프팅하던 공을 {D}에게 걷어찬다.', '“봐, 리프팅.” 규언, 공을 튕기다 {D}에게 그대로 찬다.'],
-  liftJ: ['재원, 공을 발등에 올려 툭툭 튕긴다. 끝없이 이어지는 리프팅 끝에 공이 {D}에게 꽂힌다.', '재원의 리프팅은 멈출 줄 모른다. 마지막 한 번을 {D}에게 차 넣는다.'],
-  passG: ['규언, 패스를 한다. 삑! 공이 엉뚱하게 날아가 {D}에게 맞는다.', '“받아!” 규언의 패스가 빗나간다. 다행히 빗나간 곳에 {D이} 있었다.'],
-  passJ: ['재원의 완벽한 패스가 자로 잰 듯 {D}에게 꽂힌다.', '“지금!” 재원, 한 번에 {D을} 꿰뚫는 패스를 찔러 넣는다.'],
-  dribG: ['“어어?” 규언, 드리블하다 공이 발에 걸린다. 같이 넘어지며 {D을} 덮친다.', '규언의 드리블이 꼬인다. “어어?” 당황한 {D}도 같이 허둥댄다.'],
-  dribJ: ['슈슈슉! 재원, 공을 좌우로 굴리며 {D을} 순식간에 제친다. 지나가며 어깨로 친다.', '재원의 발재간에 {D의} 다리가 꼬인다. 슈슈슉!'],
-  shootG: ['규언, 있는 힘껏 슛을 찬다. 소녀 슛이다. 공이 데굴데굴 {D}에게 굴러간다.', '“슛!” 규언의 소녀 슛이 생각보다 아프게 {D}에게 맞는다.'],
-  shootJ: ['재원, 표정 하나 안 바꾸고 감아 찬다. 콜파머 슛이 {D}에게 꽂힌다!', '침착하게 한 번 보고, 감아 찬다. 재원의 콜파머 슛!'],
+  liftG: ['{A}, 공을 차올린다. 리프팅하던 공을 {D}에게 걷어찬다.', '“봐, 리프팅.” {A}, 공을 튕기다 {D}에게 그대로 찬다.'],
+  liftJ: ['{A}, 공을 발등에 올려 툭툭 튕긴다. 끝없이 이어지는 리프팅 끝에 공이 {D}에게 꽂힌다.', '{A의} 리프팅은 멈출 줄 모른다. 마지막 한 번을 {D}에게 차 넣는다.'],
+  passG: ['{A}, 패스를 한다. 삑! 공이 엉뚱하게 날아가 {D}에게 맞는다.', '“받아!” {A의} 패스가 빗나간다. 다행히 빗나간 곳에 {D이} 있었다.'],
+  passJ: ['{A의} 완벽한 패스가 자로 잰 듯 {D}에게 꽂힌다.', '“지금!” {A}, 한 번에 {D을} 꿰뚫는 패스를 찔러 넣는다.'],
+  dribG: ['“어어?” {A}, 드리블하다 공이 발에 걸린다. 같이 넘어지며 {D을} 덮친다.', '{A의} 드리블이 꼬인다. “어어?” 당황한 {D}도 같이 허둥댄다.'],
+  dribJ: ['슈슈슉! {A}, 공을 좌우로 굴리며 {D을} 순식간에 제친다. 지나가며 어깨로 친다.', '{A의} 발재간에 {D의} 다리가 꼬인다. 슈슈슉!'],
+  shootG: ['{A}, 있는 힘껏 슛을 찬다. 소녀 슛이다. 공이 데굴데굴 {D}에게 굴러간다.', '“슛!” {A의} 소녀 슛이 생각보다 아프게 {D}에게 맞는다.'],
+  shootJ: ['{A}, 표정 하나 안 바꾸고 감아 찬다. 콜파머 슛이 {D}에게 꽂힌다!', '침착하게 한 번 보고, 감아 찬다. {A의} 콜파머 슛!'],
   prodigy: ['{A}의 재능이 폭발한다. 노력 없이 터진 한 방이 {D을} 집어삼킨다!', '“이게 그렇게 어려워?” {A}, 아무렇지 않게 최고의 한 방을 날린다!']
 };
 // domains: card text, narration, arena mood
 const DOM = {
   gojo:   { jp: '', kr: '영역전개 「모루 지옥」', short: '모루 지옥', open: '하늘이 모루로 뒤덮인다. 떨어지는 모루가 적을 깔아뭉갠다.', end: '모루들이 땅속으로 가라앉는다.', mood: 'void', frame: 'neg' },
-  yuta:   { jp: '', kr: '영역전개 「소인국」', short: '소인국', open: '모든 게 작아진 나라. 여기서는 홍림이 제일 크다.', end: '소인국이 원래 크기로 돌아간다.', mood: 'swords', frame: 'neg' },
+  yuta:   { jp: '', kr: '영역전개 「소인국」', short: '소인국', open: '모든 게 작아진 나라. 여기서는 {A이} 제일 크다.', end: '소인국이 원래 크기로 돌아간다.', mood: 'swords', frame: 'neg' },
   megumi: { jp: '', kr: '영역전개 「밤샘 피시방」', short: '밤샘 피시방', open: '“오늘 밤샘 ㄱㄱ.” 사방이 24시 PC방으로 바뀐다. 끌려 들어온 적은 밤을 새우고 비틀거린다.', end: 'PC방 불이 켜진다. 아침이다.', mood: 'garden', frame: 'neg' },
   nanami: { jp: '', kr: '영역전개 「오줌받아라」', short: '오줌받아라', open: '사방이 공중화장실로 바뀐다. 지린내가 진동한다. “오줌받아라~”', end: '물 내리는 소리와 함께 화장실이 사라진다.', mood: 'toilet', frame: 'neg' },
-  koyun:  { jp: '', kr: '영역전개 「사회주의」', short: '사회주의', open: '사방에 붉은 깃발이 오른다. “모두 평등하다.” 적의 힘이 모두 몰수된다. 코윤만 조금 더 평등하다.', end: '깃발이 내려간다. 몰수했던 것들이 주인에게 돌아간다.', mood: 'social', frame: 'red' },
+  koyun:  { jp: '', kr: '영역전개 「사회주의」', short: '사회주의', open: '사방에 붉은 깃발이 오른다. “모두 평등하다.” 적의 힘이 모두 몰수된다. {A}만 조금 더 평등하다.', end: '깃발이 내려간다. 몰수했던 것들이 주인에게 돌아간다.', mood: 'social', frame: 'red' },
   nobara: { jp: '', kr: '영역전개 「광대지옥」', short: '광대지옥', open: '바닥이 갈라지고 거대한 광대뼈들이 가시처럼 솟아오른다. 여기서 때리면 자기 몸이 찔린다.', end: '광대뼈들이 땅속으로 가라앉는다.', mood: 'hell', frame: 'red' }
 };
 const FIN = { strike: '곡괭이질', claw: '겨드랑이 펀치', blackflash: '크리티컬', blue: '용암 양동이', red: '피스톤 펀치', purple: '다이아 검', selfPurple: '폭탄 블록', dismantle: '방귀', cleave: '발냄새', fuga: '양말 투척', world: '한 달 안 씻은 몸', shrine: '쓰레기장', void: '모루 지옥', swords: '소인국', tool: '코딱지', rope: '손키스', amp: '영역전연', copy: '따라 하기', slash: '정강이 차기', speech: '「내려다보지 마」', rika: '점프 어퍼컷', beam: '163의 분노', blunt: '립스틱 바르기', ratio: '여장하기', collapse: '러시아형 부르기', hammer: '광대뼈 치기', nail: '광대 연타', hairpin: '광대 폭발', resonance: '광대 승천', fist: '돌진', cloud: '학폭 보내기', soul: '돈 훔치기', spear: '이어폰 훔치기', bleed: '출혈', mstrike: '아으', nocare: '안궁금해', pcbang: '스카ㄱㄱ', mahoraga: '최홍림', garden: '밤샘 피시방', paw: '드럼통 던지기', belly: '드럼통 가두기', drum: '드럼통 폭탄', gorilla: '폭식 모드', decision: '판정', rod: '기름 손 펀치', bolt: '여드름 짜기', pimple: '여드름 폭탄', thunder: '고름 레이저', wave: '피지 폭풍', amber: '사춘기 대폭발의 대가', gfist: '뱃살 펀치', curse: '토해 내기', bite: '덩어리의 공격', horde: '폭풍 구토', uzumaki: '「역류」', jfist: '근육 펀치', insects: '드롭킥', erupt: '바닥 내려찍기', meteor: '바벨 낙하', volcano: '헬스장', scald: '근육통',
   angying: '앙잉 추가타', pen: '샤프 찌르기', quiz: '쪽지 시험', book: '문제집 내려치기', exam: '수능 한 방', dribble: '드리블 돌파', cross: '크로스오버', three: '3점슛', dunk: '덩크', court: '농구 코트',
-  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gdCube: '큐브 점프', gdRing: '점프 링', gdFlip: '중력 포탈', gdShip: '로켓 모드', wjSet: '삼각자 찌르기', wjFactor: '인수분해', wjZero: '0으로 나누기', wjInt: '적분', bribe: '돈다발', jmToe: '중민의 리프팅', jmPass: '스루패스', jmCross: '택배 크로스', ymBag: '빠따 후리기', ymEarly: '조퇴', ymSick: '병결', ymMin: '최소성취보장',
+  stick: '셀카봉', flash: '플래시 셀카', shot: '인생샷', mirror: '거울에 반사된 자기 공격', tap: '대충 툭', copycat: '한 번 보고 따라 하기', first: '공부 안 해도 1등', prodigy: '재능 폭발', hairWhip: '짜파게티 채찍', sauce: '짜장 범벅', ramja: '람자홈자홈자홈', zerotwo: '제로투', megaphone: '확성기', anticom: '멸공', march: '애국 행진', martial: '계엄령', gdCube: '큐브 점프', gdRing: '점프 링', gdFlip: '중력 포탈', gdShip: '로켓 모드', wjSet: '삼각자 찌르기', wjFactor: '인수분해', wjZero: '0으로 나누기', wjInt: '적분', bribe: '돈다발', jmToe: '리프팅', jmPass: '스루패스', jmCross: '택배 크로스', ymBag: '빠따 후리기', ymEarly: '조퇴', ymSick: '병결', ymMin: '최소성취보장',
   bag: '핸드백 후리기', heel: '하이힐 찍기', kiss: '뽀뽀 세례', twirl: '드레스 회오리', monster: '여장괴물 강림', toilet: '오줌받아라',
   butt: '광대 박치기', poke: '뾰족 광대 찌르기', drill: '광대 드릴', rise: '광대 승천', missile: '광대 미사일', hell: '광대지옥',
   jab: '왼손 잽', poison: '독 바르기', seize: '재산몰수', lefthook: '좌파 드래프트', impeach: '탄핵', counter: '두뇌 가속 반격', poisonTick: '독',
-  liftG: '규언의 리프팅', liftJ: '재원의 리프팅', passG: '삑사리 패스', passJ: '완벽한 패스', dribG: '어어? 드리블', dribJ: '슈슈슉 드리블', shootG: '소녀 슛', shootJ: '콜파머 슛' };
+  liftG: '리프팅', liftJ: '리프팅', passG: '삑사리 패스', passJ: '완벽한 패스', dribG: '어어? 드리블', dribJ: '슈슈슉 드리블', shootG: '소녀 슛', shootJ: '콜파머 슛' };
 const line = (key, v, ctx) => { const arr = LINES[key]; return fmt(arr[v % arr.length], ctx); };
 
 // who a hit landed on: 대하율 takes everything aimed at 익배 while it is out
@@ -396,7 +397,7 @@ function describe(e) {
       } else if (e.blocked) {
         text = line('block', e.v, ctx);
       } else {
-        const k2 = key === 'paw' && e.s && e.s[e.a] && e.s[e.a].gorilla > 0 ? 'pawG' : key === 'drum' && e.d === 'koyun' && !e.sub ? 'drumK' : key; // (V5.7) 좌익: the bomb doesn't pass 코윤's defence
+        const k2 = key === 'paw' && e.s && e.s[e.a] && e.s[e.a].gorilla > 0 ? 'pawG' : key === 'drum' && DRUM_PROOF.has(e.d) && e.dn && !e.sub ? 'drumK' : key === 'copy' && e.s && e.s[e.a] && e.s[e.a].rika > 0 ? 'copyG' : key; // (V5.7) 좌익: the bomb doesn't pass 코윤's defence, (V8.1) nor 은우's 우익 (V7.1: told as if it did)
         text = line(k2, e.v, ctx);
         if (e.swish) text += ' 링도 안 건드린 클린슛! (×' + TUNE.threeMult + ')';
         if (e.talent) text += ' 재능 발휘! (×' + TUNE.talentMult + ')';
@@ -418,7 +419,7 @@ function describe(e) {
         if (e.mv === 'liftG') text += ' (리프팅 ' + e.lift + '개)';
         if (e.liftAura) text += (e.lift ? ' 다섯 개 성공! AURA +' : ' 하나도 못 띄웠다. AURA −') + Math.abs(e.liftAura) + '.';
         if (e.seize) text += fmt(' 재산몰수! {D의} 주력 −' + e.seize + ', 그만큼 {A이} 가져갔다.', ctx);
-        if (e.aura !== undefined) text += ' 완벽한 패스를 받은 규언, AURA +' + TUNE.passAura + '. (지금 AURA ' + e.aura + ')';
+        if (e.aura !== undefined) text += ' 완벽한 패스를 받은 ' + names.jaegyu + ', AURA +' + TUNE.passAura + '. (지금 AURA ' + e.aura + ')';
         if (e.assistTo) text += (e.assistTo === e.a ? fmt(' 흐른 공은 {A이} 직접 다시 잡는다. 어시스트!', ctx) : ' 흐른 공은 ' + names[e.assistTo] + '에게. 어시스트!') + ' 다음 공격력 +' + Math.round(TUNE.assistAtk * 100) + '%.'; // (V7.3) 중민
         if (e.assistAura !== undefined) text += ' ' + names.jaegyu + ', AURA +' + TUNE.assistAura + '. (지금 AURA ' + e.assistAura + ')';
         if (e.assistHype) text += ' ' + names.jaegyuJ + ', 바로 신났다!';
@@ -426,7 +427,8 @@ function describe(e) {
         if (e.cold) text += fmt(' {D}, 감기가 옮았다! 자기 턴 ' + e.cold + '번 동안 공격력 −' + Math.round(TUNE.coldAtk * 100) + '%.', ctx); // (V7.5) 용민
         if (e.defCap) text += ' (방어력은 최대 ' + Math.round(TUNE.defCap * 100) + '%까지만 통한다)';
         if (e.crit) text += ' (크리티컬 · 방어 무시 · 주력 +' + TUNE.bfCe + ')';
-        if (e.burn) text += fmt(e.mv === 'dribG' ? ' 같이 넘어진 {D}, 다음 행동은 기본 공격뿐이다!' : e.mv === 'nocare' ? ' 김이 샌 {D}, 다음 행동은 기본 공격뿐이다!' : e.mv === 'quiz' ? ' 머리가 하얘진 {D}, 다음 행동은 기본 공격뿐이다!' : e.mv === 'first' ? ' 멘탈이 나간 {D}, 다음 행동은 기본 공격뿐이다!' : ' 허둥대는 {D}, 다음 행동은 기본 공격뿐이다!', ctx);
+        if (e.burn > 1) text += fmt(' 김이 샌 {D}, 앞으로 ' + e.burn + '번은 기본 공격뿐이다!', ctx); // (V8.1) 안궁금해 lasts two actions
+        else if (e.burn) text += fmt(e.mv === 'dribG' ? ' 같이 넘어진 {D}, 다음 행동은 기본 공격뿐이다!' : e.mv === 'quiz' ? ' 머리가 하얘진 {D}, 다음 행동은 기본 공격뿐이다!' : e.mv === 'first' ? ' 멘탈이 나간 {D}, 다음 행동은 기본 공격뿐이다!' : ' 허둥대는 {D}, 다음 행동은 기본 공격뿐이다!', ctx);
       }
       if (!e.blocked && !e.evaded) text += boostNote(e);
       if (e.early) text += fmt(' {A은} 이제 집에 있다. 다음 자기 턴까지 회피 ' + Math.round((TUNE.skipP + TUNE.earlyP) * 100) + '%.', ctx); // (V7.5) whether it landed or not
@@ -449,8 +451,8 @@ function describe(e) {
       if (e.rikaCe) text += ' (우유 기운 · 주력 +' + e.rikaCe + ')';
       if (e.sub) {
         const nm = shName(e.sub);
-        text += ' 익배 대신 ' + jo(nm, '이') + ' 맞았다.';
-        text += e.subBroke ? ' ' + jo(nm, '이') + ' 쓰러졌다! 익배가 다시 앞으로 나선다. (가스라이팅은 이번 판에 다시 못 쓴다)' : ' (' + nm + ' 남은 체력 ' + e.subHp + ')';
+        text += ' ' + names[e.d] + ' 대신 ' + jo(nm, '이') + ' 맞았다.';
+        text += e.subBroke ? ' ' + jo(nm, '이') + ' 쓰러졌다! ' + jo(names[e.d], '이') + ' 다시 앞으로 나선다. (가스라이팅은 이번 판에 다시 못 쓴다)' : ' (' + nm + ' 남은 체력 ' + e.subHp + ')';
       }
       if (e.broke) text += ' ' + jo(META[e.mv].ko, '은') + ' 이번 판에서는 더 쓸 수 없다.';
       if (e.shk && !e.crit) return { who: e.a, title: META.mahoraga.kr, line: text, amt: e.blocked ? '무효' : e.evaded ? (e.goalSave ? '무적' : '회피') : '−' + e.dmg, amtKind: e.blocked || e.evaded ? 'block' : '' };
@@ -460,7 +462,7 @@ function describe(e) {
     case 'aoe': {
       const tot = e.hits.reduce((s, h) => s + h.dmg, 0), back = e.hits.reduce((s, h) => s + (h.back || 0), 0);
       const parts = e.hits.map(h => hitName(h) + (h.n ? ' 자국 ' + h.n + '개' : '') + (h.blocked ? ' 방패에 막힘' : h.evaded ? (h.goalSave ? ' 무적' : ' 회피') : ' −' + h.dmg + (h.stunned ? ' · 정지' : ''))).join(', ');
-      return { who: e.a, title: (e.crit ? '크리티컬 · ' : '') + META[e.mv].kr, line: line(e.mv, e.v, ctx) + (e.crit ? ' 크리티컬이 터졌다!' : '') + ' (' + parts + ')' + (back ? fmt(' 광대지옥 안이라 {A}도 ' + back + '의 피해를 입었다.', ctx) : '') + (e.mv === 'horde' ? ' (뱃속 ' + e.left + ' · 뱉은 덩어리 ' + e.out + ')' : '') + splitNote(e) + (e.crit ? ' (크리티컬 존 진입)' : '') + shNote(e.sh) + (e.hits.some(h => h.sub) ? ' 익배를 노린 공격은 모두 최홍림이 받아 냈다.' : ''), amt: noHit(e.hits, tot, e.sh) || '−' + tot, amtKind: noHit(e.hits, tot, e.sh) ? 'block' : e.crit ? 'crit' : '' };
+      return { who: e.a, title: (e.crit ? '크리티컬 · ' : '') + META[e.mv].kr, line: line(e.mv, e.v, ctx) + (e.crit ? ' 크리티컬이 터졌다!' : '') + ' (' + parts + ')' + (back ? fmt(' 광대지옥 안이라 {A}도 ' + back + '의 피해를 입었다.', ctx) : '') + (e.mv === 'horde' ? ' (뱃속 ' + e.left + ' · 뱉은 덩어리 ' + e.out + ')' : '') + splitNote(e) + (e.crit ? ' (크리티컬 존 진입)' : '') + shNote(e.sh) + (e.hits.some(h => h.sub) ? ' ' + jo(names.megumi, '을') + ' 노린 공격은 모두 최홍림이 받아 냈다.' : ''), amt: noHit(e.hits, tot, e.sh) || '−' + tot, amtKind: noHit(e.hits, tot, e.sh) ? 'block' : e.crit ? 'crit' : '' };
     }
     case 'rct': {
       const nm = rctName(e.a);
@@ -473,7 +475,7 @@ function describe(e) {
     case 'stun':
       return { who: e.a, title: '행동 불가', line: line(e.by === 'void' ? 'stun' : e.by === 'blackflash' ? 'stunBf' : e.by === 'pcbang' ? 'stunPcbang' : e.by === 'belly' ? 'stunBelly' : e.by === 'cross' ? 'stunCross' : e.by === 'flash' ? 'stunFlash' : e.by === 'bolt' ? 'stunBolt' : e.by === 'erupt' ? 'stunErupt' : e.by === 'heel' ? 'stunHeel' : e.by === 'twirl' ? 'stunTwirl' : e.by === 'rise' ? 'stunRise' : e.by === 'shootJ' ? 'stunShoot' : e.by === 'ramja' ? 'stunRamja' : e.by === 'martial' ? 'stunMartial' : e.by === 'lowfreq' ? 'stunLow' : e.by === 'wjZero' ? 'stunZero' : 'stunTool', e.v, ctx) };
     case 'summon':
-      return { who: e.a, title: '가스라이팅 · ' + SH_NAME.mahoraga.full, line: line('sum_mahoraga', 0, ctx) + (e.turns < 99 ? ' (' + e.turns + '턴 동안 최홍림이 대신 싸운다 · 익배는 공격받지 않는다 · 한 판에 한 번)' : ' (한 판에 한 번)'), amt: 'HP ' + e.hp, amtKind: 'crit' };
+      return { who: e.a, title: '가스라이팅 · ' + SH_NAME.mahoraga.full, line: line('sum_mahoraga', 0, ctx) + (e.turns < 99 ? ' (' + e.turns + '턴 동안 최홍림이 대신 싸운다 · ' + jo(names[e.a], '은') + ' 공격받지 않는다 · 한 판에 한 번)' : ' (한 판에 한 번)'), amt: 'HP ' + e.hp, amtKind: 'crit' };
     case 'rest':
       return { who: e.a, title: '자연회복 · 휴식', line: fmt('{A}, 공격을 멈추고 숨을 고른다. 다음 턴에 몸이 회복된다.', ctx), amt: '휴식', amtKind: 'block' };
     case 'restHeal':
@@ -485,9 +487,9 @@ function describe(e) {
     case 'gaslightEnd':
       return { who: e.a, title: '최홍림 정신 차림', line: line('gaslightEnd', 0, ctx) + ' (가스라이팅은 이번 판에 다시 못 쓴다)' };
     case 'wake':
-      return { who: e.a, title: '익배 복귀', line: line('wake', 0, ctx), amt: '복귀', amtKind: 'heal' };
+      return { who: e.a, title: names[e.a] + ' 복귀', line: line('wake', 0, ctx), amt: '복귀', amtKind: 'heal' };
     case 'domain':
-      return { who: e.a, title: DOM[e.a].kr, line: DOM[e.a].open };
+      return { who: e.a, title: DOM[e.a].kr, line: fmt(DOM[e.a].open, ctx) };
     case 'clash': // (V66) both domains rise at once; (V89) 즉시 판정 — the odds settle it on the spot (clashWin)
       return { who: e.a, title: '영역 대결', line: fmt('두 영역이 정면으로 부딪친다! {A의} 영역과 받아친 {B의} 영역, 승부는 한순간에 갈린다. (이길 확률 {A} ' + e.p + '% : {B} ' + (100 - e.p) + '%)', ctx) };
     case 'clashWin':
@@ -495,15 +497,15 @@ function describe(e) {
     case 'void': {
       const tot = e.hits.reduce((s, h) => s + (h.dmg || 0), 0), who = e.hits.filter(h => !h.sub).map(h => names[h.d]).join(', ');
       const simple = e.hits.filter(h => h.simple).map(h => names[h.d]);
-      const mg = e.hits.some(h => h.sub) ? ' 최홍림이 익배 대신 깔렸다.' : '';
+      const mg = e.hits.some(h => h.sub) ? ' 최홍림이 ' + names.megumi + ' 대신 깔렸다.' : '';
       return { who: e.a, title: '모루 지옥', line: (who ? '모루가 ' + who + ' 위로 떨어져 납작하게 깔아뭉갠다.' + (e.stun ? ' 행동 불가 ' + e.stun + '턴, 영역 안에서의 공격은 반드시 맞는다.' : '') : '모루가 쏟아져 내린다.') + mg + ' ' + domNote(e, ctx) + (simple.length ? ' ' + jo(simple.join(', '), '은') + ' 간이영역으로 영역 피해를 ' + Math.round((1 - TUNE.simpleDmg) * 100) + '% 줄였다.' : '') + (e.ignored ? ' ' + jo(listNames(e.ignored), '은') + ' 주력이 없어 영역이 찾지 못했다.' : '') + splitNote(e) + shNote(e.sh), amt: noHit(e.hits, tot, e.sh) || '−' + tot };
     }
     case 'swords': case 'garden': case 'toilet': case 'hell': case 'social': {
       const tot = e.hits.reduce((s, h) => s + (h.dmg || 0), 0), who = e.hits.map(hitName).join(', ');
       const title = DOM[e.a].short;
-      const lead = { swords: '소인국의 거인 홍림이 ', garden: '날아드는 키보드와 컵라면이 ', toilet: '하늘에서 쏟아지는 오줌이 ', hell: '바닥에서 솟은 거대한 광대뼈가 ', social: '하늘에서 떨어지는 「평등」 도장이 ' }[e.t];
+      const lead = { swords: fmt('소인국의 거인 {A이} ', ctx), garden: '날아드는 키보드와 컵라면이 ', toilet: '하늘에서 쏟아지는 오줌이 ', hell: '바닥에서 솟은 거대한 광대뼈가 ', social: '하늘에서 떨어지는 「평등」 도장이 ' }[e.t];
       let extra = {
-        swords: ' 영역이 열린 동안 홍림 방어력 +' + Math.round(TUNE.swordSelfDef * 100) + '%, 공격력 +' + Math.round(TUNE.swordSelfAtk * 100) + '%.',
+        swords: ' 영역이 열린 동안 ' + names[e.a] + ' 방어력 +' + Math.round(TUNE.swordSelfDef * 100) + '%, 공격력 +' + Math.round(TUNE.swordSelfAtk * 100) + '%.',
         garden: ' 영역이 열린 동안 밤을 새운 적은 주력이 ' + TUNE.gardenCost + '배로 든다.',
         toilet: fmt(' 영역이 열린 동안 {A}, 공격하기 전마다 오줌을 발사한다. 맞을 때마다 공격력 −' + Math.round(TUNE.peeAtk * 100) + '%, 방어력 −' + Math.round(TUNE.peeDef * 100) + '%가 함께 쌓이고 (최대 ' + TUNE.peeMax + '겹), 젖은 동안은 체력을 회복할 수 없다.', ctx),
         hell: ' 영역이 열린 동안 적은 준 피해의 ' + Math.round(TUNE.hellBack * 100) + '%를 자기가 입는다.'
@@ -542,7 +544,7 @@ function describe(e) {
     case 'mirrorEnd':
       return { who: e.a, title: '거울 치움', line: fmt('아무도 거울에 비치지 않았다. {A}, 거울을 접는다.', ctx) };
     case 'scald':
-      return { who: e.a, title: '근육통', line: fmt('주환에게 맞은 자리가 아직 욱신거린다. {A}, 근육통에 몸을 떤다.' + (e.left ? ' (남은 근육통 ' + e.left + '턴)' : ' 근육통이 가라앉는다.'), ctx), amt: '−' + e.dmg };
+      return { who: e.a, title: '근육통', line: fmt('{jogo}에게 맞은 자리가 아직 욱신거린다. {A}, 근육통에 몸을 떤다.' + (e.left ? ' (남은 근육통 ' + e.left + '턴)' : ' 근육통이 가라앉는다.'), ctx), amt: '−' + e.dmg };
     case 'guts':
       return { who: e.a, title: '단단한 광대', line: fmt('“내 광대는 안 부러져.” 쓰러질 만큼 맞고도 {A은} 광대로 버텨 냈다. 체력 ' + jo(String(TUNE.gutsHp), '으로') + ' 다시 일어선다. (주력 +' + e.ce + ')', ctx), amt: 'HP ' + TUNE.gutsHp, amtKind: 'heal' };
     case 'core':
@@ -564,23 +566,23 @@ function describe(e) {
     case 'outEnd':
       return { who: e.a, title: '덩어리 회수', line: fmt('뱉어 놨던 덩어리를 {A}, 다시 주워 먹는다. (뱃속 ' + e.stock + ')', ctx) };
     case 'brain': // (V77) 코윤 read the technique: it never happens
-      return { who: e.a, title: '두뇌 가속', line: fmt('{A}, ' + (e.shk ? '최홍림의' : '{D의}') + ' 「' + META[e.mv].ko + '」' + (batchim(META[e.mv].ko) ? '을' : '를') + ' 미리 읽었다! 기술은 나오지 않고' + (e.shk || !MOVES[e.mv].cost ? '' : ' (주력은 그대로 쓰였다)') + ', 코윤의 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
+      return { who: e.a, title: '두뇌 가속', line: fmt('{A}, ' + (e.shk ? '최홍림의' : '{D의}') + ' 「' + META[e.mv].ko + '」' + (batchim(META[e.mv].ko) ? '을' : '를') + ' 미리 읽었다! 기술은 나오지 않고' + (e.shk || !MOVES[e.mv].cost ? '' : ' (주력은 그대로 쓰였다)') + ', {A의} 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
     case 'aura': { // (V77) 규언's turn: AURA up or down
       const pa = wholePct(e.aura * TUNE.auraAtkK), pd = wholePct(e.aura * TUNE.auraDefK), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = ±1% atk, ±1% def
-      return { who: e.a, title: 'AURA ' + (e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '그대로'), line: (!e.step ? '규언, 눈을 감고 AURA를 느껴 본다. 아무 변화도 없다.' : e.step > 0 ? '규언, 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : '규언, AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + (pa || pd ? ' · 규언의 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%' : '') + ')', amt: e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '±0', amtKind: e.step >= 0 ? 'crit' : 'block' };
+      return { who: e.a, title: 'AURA ' + (e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '그대로'), line: names[e.a] + (!e.step ? ', 눈을 감고 AURA를 느껴 본다. 아무 변화도 없다.' : e.step > 0 ? ', 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : ', AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + (pa || pd ? ' · 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%' : '') + ')', amt: e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '±0', amtKind: e.step >= 0 ? 'crit' : 'block' };
     }
     case 'auraInf':
-      return { who: e.a, title: 'AURA +무한', line: '규언의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 규언은 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 하지만 자기 턴마다 ' + Math.round(TUNE.auraBreakP * 100) + '% 확률로 깨진다.', amt: '∞', amtKind: 'crit' };
+      return { who: e.a, title: 'AURA +무한', line: names[e.a] + '의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 ' + jo(names[e.a], '은') + ' 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 하지만 자기 턴마다 ' + Math.round(TUNE.auraBreakP * 100) + '% 확률로 깨진다.', amt: '∞', amtKind: 'crit' };
     case 'auraBreak': // (V7.5)
-      return { who: e.a, title: 'AURA +무한 깨짐', line: '쨍그랑! 규언의 AURA +무한이 깨졌다. AURA가 0이 됐다. 다시 ' + TUNE.auraInf + '까지 모아야 한다.', amt: 'AURA 0', amtKind: 'block' };
+      return { who: e.a, title: 'AURA +무한 깨짐', line: '쨍그랑! ' + names[e.a] + '의 AURA +무한이 깨졌다. AURA가 0이 됐다. 다시 ' + TUNE.auraInf + '까지 모아야 한다.', amt: 'AURA 0', amtKind: 'block' };
     case 'goal': // (V6.4)
-      return { who: e.a, title: '세리머니', line: '골~! 재원이 콜파머 세리머니를 한다. 다음 자기 턴까지 재원은 무적이다.' };
+      return { who: e.a, title: '세리머니', line: fmt('골~! {A이} 콜파머 세리머니를 한다. 다음 자기 턴까지 {A은} 무적이다.', ctx) };
     case 'goalEnd':
       return { who: e.a, title: '', line: '' };
     case 'sing': // (V6.4)
       return { who: e.by, title: '중독성', line: fmt('{A}, 자기도 모르게 「람자홈자홈자홈」을 흥얼거린다. 이번 차례는 기본 공격만!', ctx) };
     case 'hype':
-      return { who: e.a, title: '신남', line: '골 넣는 상상만으로 재원이 신났다! ' + e.turns + '턴 동안 재원의 공격력 +' + Math.round(TUNE.hypeAtk * 100) + '%, 방어력 +' + Math.round(TUNE.hypeDef * 100) + '%.', amt: '↑', amtKind: 'crit' };
+      return { who: e.a, title: '신남', line: fmt('골 넣는 상상만으로 {A이} 신났다! ', ctx) + e.turns + '턴 동안 공격력 +' + Math.round(TUNE.hypeAtk * 100) + '%, 방어력 +' + Math.round(TUNE.hypeDef * 100) + '%.', amt: '↑', amtKind: 'crit' };
     case 'bribe': // (V8) 용민's 부자
       return { who: e.a, title: '부자', line: fmt(e.v % 2 ? '“이 정도면 되지?” {A}, {D}에게 돈다발을 쥐여 준다. {D}, 돈을 세어 보더니 기권한다!' : '{A}, 말없이 돈다발을 꺼낸다. {D}, 냉큼 받고 싸움을 그만둔다!', ctx), amt: '매수', amtKind: 'crit' };
     case 'ko':

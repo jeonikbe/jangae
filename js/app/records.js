@@ -1,6 +1,6 @@
 'use strict';
 /* ---------- history, highlights and replays ---------- */
-const okRec = x => !!x && typeof x === 'object' && Array.isArray(x.L) && x.L.length === 2 && x.L.every(Array.isArray); // (V6.3) a damaged entry is skipped
+const okRec = x => !!x && typeof x === 'object' && Array.isArray(x.L) && x.L.length === 2 && x.L.every(Array.isArray) && (x.w === 0 || x.w === 1); // (V6.3) a damaged entry is skipped
 function recordBattle(e) {
   if (!battle || battle.recorded || mode.kind === 'replay') return; // a replay is not a new fight
   battle.recorded = true;

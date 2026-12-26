@@ -27,7 +27,35 @@ label in a saved game into the new one):
 | V1.3 | V45 | V2.8 | V65 | V5.0 | V88 |
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
-| | | | | V8 | V7.5, V8.1 (folded into it) |
+| | | | | V8 | V7.5, the V8.1 of 12.24 (folded into it) |
+| | | | | V8.1 | the one of 12.26 |
+
+V8.1 (the user's list, 2026.12.26: 용민's 부자 rarer, 은우's 우익 in two steps, balance of 1급 and below, 도감, update list, optimisation, 최적화 모드, bugs). It is a version of its own again; the V8.1 of 12.24 stays folded into V8:
+- 용민 부자 `bribeP` 0.001 → 0.0001 (0.01% a turn; 101 in 1.13 million of his turns).
+- 은우 우익: `rightAt` [0.6, 0.35], `rightDef` [0.25, 0.75] (was 0.5 and 0.59): the last step reached counts, they don't add up (`rightStep`). The chip reads 우익 1/2, 2/2. His AI sits it out behind the second step (`dug`), not the first (`dig` 0).
+- Balance (the user: change nothing that needs no change). Four numbers, two fighters:
+  - 은우: the new 우익 alone took him from 34.3 to 42.6, among the 3급. megaphone 60–75 → 55–70, martial 155–170 → 145–160: 38.0, and 은우–코윤 stays even (49).
+  - 조바오: 드럼통 가두기 was worth nothing (without it he won 0.4 points more, 15,400 fights each way; now 2.8 fewer): belly 70–90 → 80–100, and drum 125–140 → 120–135 so that he stays where he was.
+  - The other moves of the 15 are worth having (`tools/moves.js`; the smallest: 삑사리 패스 0.9, 멸공 0.9, 크로스오버 1.7, 뾰족 광대 찌르기 2.0): not touched.
+  - PRE (10000 a pair, released only; only the pairs with 은우, 조바오 or 용민 worked out again, 6,000 fights without them the same on both engines): 한길 99.1 · 야동 92.4 · 홍림 89.8 | 예성 55.9 · 대도 54.2 | 제웅 52.1 | 조바오 44.2 · 자홈 44.0 · 호창 43.0 · 용민 42.5 | 재원 40.2 · 원자이 40.1 · 은우 38.0 · 코윤 37.2 · 관현 34.8 · 규언 34.1 · 익배 32.7 · 중민 25.7 (the weakest in 1:1 on purpose).
+  - Left and told to the user: 은우 beats 호창 93% (was 86), 중민 90 (83), 용민 77 (67). It is the 75% alone: without resting behind it he won 45% against 호창 (before his damage went down).
+- The engine is faster, the rules the same (2,400 fights in all sizes compared event for event): a fighter's state has some 240 fields, and as a plain object the browser kept it as a slow hash table. `stateOf` makes it with a constructor that names each field: a fight for the screen some 17–25 → 2 ms, one for the 1000판 1.9 → 1.1 ms. **A new field has to be in `newFighter`'s list**, one added later is left out of the snapshots. In a fight by hand the whole of it is worked out again at every pick, so that is where it is felt.
+- Shaders made ahead of time (`WARM` in `app/boot.js`): the browser stood still 0.05 to 0.6 s for each new one, in the middle of a fight (11 of them in 최적화 모드). Now one every fifth of a second from the first second on the menu. `tools/ui_shaders.js` (new) plays everyone and prints any made in mid-fight: none in either mode. A new kind of material in a move → run it, and add the kind to `WARM`. The four rim-lit glows come from `rimMat` (fx.js) now.
+- 최적화 모드: a body nothing has stirred for a second is left alone (`Fighter.still`: no joints, feet, fingers or bones; `frozen` for core.js), and the two sides don't circle, so that they do stand still. The same pose to 0.00 cm as without it (33,500 bodies looked at). Three a side 2.26 → 1.65 ms a frame, 1:1 1.17 → 1.02, the home stage 1.13 → 0.66 (this computer; not measured on a phone).
+- Both modes: the feet no longer have every joint of the body worked out for them (`legPlaces`; every bone the same as before over 900 frames), the rings on the floor and the particle pools are not drawn while there is nothing to see of them, 용민's bat is 5 pieces instead of 10.
+- Bugs fixed:
+  1. 드럼통 폭탄 against a dug-in 은우 was told as going through his defence; it hasn't since V7.1.
+  2. 홍림 copying a technique was always 「거인이 된」 and 「두 배」: he can without the milk, and it is ×1.5.
+  3. 「결정타는 규언의 규언의 리프팅」 (재원, 중민 too).
+  4. 안궁금해 lasts two actions; the narration said the next one.
+  5. A fighter renamed in the 도감 kept the old name in the narration (규언, 재원, 코윤, 익배, 홍림, 주환, 조바오). `{gojo}`, any id, works in `fmt` now.
+  6. 한길 under 탄핵 opening 모루 지옥 still had 최강 on its first blow, and on his chip.
+  7. In team fights 따라 하기 didn't count when the AI spreads its blows out, and 두뇌 가속's counter did.
+  8. A record without a winner in it stopped the 기록 screen.
+  9. 도감: 부자 would have read 0% (`p` keeps two decimals now); 제웅's line spoke of his locked domain.
+- The update list in the game (the user: short): 403 lines → 244, a third of the letters; versions and days as they were, fixes that stood under 시스템 moved to 버그 수정. The long form is in the history of `js/app/updates.js`.
+- `tools/lines.js` (new) reads every line and chip of random fights for holes, particles, names twice and old names after a rename: 845,000 lines and 2.4 million chips, nothing left.
+- golden `5336 fights 443d00ba22d4f6ba`, manual `120 manual fights, 2431 stops af9daf8cb2b13c45`, fuzz 3500 no problems.
 
 V8, third part (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭; pushed as V8.1 first, then folded into V8, so a fight saved under V8.1 reads V8):
 - Before, only the first of the winners was quoted (`FX[id].quoteKr`), and 대전 1인 showed no line at all. Now `showResult` fills `#rsQuotes` with a line for each fighter of the winning team: face, name, line. The fallen ones of the team are in it too, and after a loss in 대전 1인 it is the other side's lines. 토너먼트 and 다시 보기 use the same screen, so they have it as well.

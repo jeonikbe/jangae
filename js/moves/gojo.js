@@ -11,7 +11,7 @@ async function doBlue(A, D, e) {
   flow(A, [['pailW', 170, EASE.inOut, { q: -0.7 }], ['pail', 45]]); snd('whoosh'); // low and back, then up from the hips: it leaves at the top of the swing
   await wait(220);
   flow(A, [['pailF', 110], ['pailF', 200], ['pailDown', 260, EASE.inOut]]);
-  const from = pail ? pail.localToWorld(new V3(0, -0.05, 0.04)) : A.handPos('r'), to = new V3(D.pos.x, 0.1, D.pos.z).addScaledVector(dirFrom(D, A), e.blocked ? 0.9 : 0);
+  const from = pail ? (pail.updateWorldMatrix(true, false), pail).localToWorld(new V3(0, -0.05, 0.04)) : A.handPos('r'), to = new V3(D.pos.x, 0.1, D.pos.z).addScaledVector(dirFrom(D, A), e.blocked ? 0.9 : 0);
   const blob = new THREE.Group(); blob.add(outlined(SPH, gagMat(0xff7a1a), 1.06)); blob.scale.setScalar(0.12);
   go(tween(420, p => { blob.scale.setScalar(Math.min(0.22, 0.12 + p * 0.4)); emit(ADD, { at: blob.position, n: 3, speed: [0.2, 1], color: [0xffb040, 0xff6a1a], size: [0.08, 0.18], life: [0.2, 0.4], grav: 2 }); }));
   await throwMesh(blob, from, to, 380, 1.6, 6);

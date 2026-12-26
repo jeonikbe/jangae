@@ -157,7 +157,8 @@ function buildProps(f) {
   // (V8) 용민's bat: a taped grip, a knob at the end, a silver barrel with a band round it
   mk('bat', g => {
     part(turned([[0, -0.115], [0.026, -0.112], [0.028, -0.1], [0.024, -0.088], [0.0155, -0.08], [0.0155, 0.2], [0, 0.201]], 14), dark, g, 0, 0, 0, 0.005);
-    for (let i = 0; i < 6; i++) part(turned([[0.0157, -0.006], [0.0172, 0], [0.0157, 0.006]], 12), f.mat(0x2c2f3a), g, 0, 0, -0.05 + i * 0.045, 0);
+    const tape = f.mat(0x2c2f3a); // (V8.1) one for all six turns of it: they are drawn as one
+    for (let i = 0; i < 6; i++) part(turned([[0.0157, -0.006], [0.0172, 0], [0.0157, 0.006]], 12), tape, g, 0, 0, -0.05 + i * 0.045, 0);
     part(turned([[0.0145, 0.198], [0.0155, 0.26], [0.0205, 0.37], [0.0305, 0.49], [0.0365, 0.58], [0.038, 0.68], [0.0375, 0.79], [0.033, 0.815], [0.02, 0.828], [0, 0.83]], 18), steel, g, 0, 0, 0, 0.0055);
     for (const [a, b, c] of [[0.56, 0.585, 0xff8fcf], [0.6, 0.7, 0x2f4a7c]]) part(turned([[0.0372, a], [0.0388, a + 0.003], [0.0388, b - 0.003], [0.0372, b]], 18), f.mat(c), g, 0, 0, 0, 0);
   });

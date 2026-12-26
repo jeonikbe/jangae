@@ -93,7 +93,7 @@ function formation(dt) {
   if (dt <= 0) return;
   let held = false;
   for (const id of ST.on) if (F[id].hold) held = true;
-  if (ST.live && !held) ST.orbit += dt * 0.045;
+  if (ST.live && !held && !LITE) ST.orbit += dt * 0.045; // (V8.1) 최적화 모드: they keep their places, so whoever isn't fighting stands still
   FIDGET_OK = !held; // nobody in the middle of something: a little thing of their own may start (motion.js)
   for (const id of ST.on) {
     const f = F[id];
@@ -205,9 +205,7 @@ function infAura(f, st, dt, rt) {
     // the black hole, far behind him
     const bh = new THREE.Group();
     const core = new THREE.Mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
-    const rim = new THREE.Mesh(SPH, new THREE.ShaderMaterial({ uniforms: { c: { value: new THREE.Color(0x5a8cff) } }, vertexShader: RIM_VS,
-      fragmentShader: 'uniform vec3 c; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.5); gl_FragColor = vec4(c * 2. * f, f); }',
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const rim = new THREE.Mesh(SPH, rimMat('hole', 0x5a8cff));
     const disk = new THREE.Mesh(BH_DISK, addMat(0x3d6dff, 0.5)), disk2 = new THREE.Mesh(BH_DISK, addMat(0xcfe0ff, 0.45)), glow = glowSprite(0x3d6dff, 16, 0.35);
     for (const m of [disk, disk2, glow]) m.material.fog = false; // far away, it still shows through the fog
     core.scale.setScalar(2.2); rim.scale.setScalar(2.9); disk.scale.setScalar(8); disk2.scale.setScalar(4.8);

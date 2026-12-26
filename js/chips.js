@@ -5,7 +5,7 @@
 const simpleOn = (f, s) => !!f.simpleVs && !!s[f.simpleVs] && s[f.simpleVs].dom > 0;
 const pctOf = v => Math.round(v * 1000) / 10; // a whole percent, or one decimal when it isn't (앤드류's 공부: 1.5% a stage)
 // 한길's 최강: the highest attack increase among the enemies still standing
-const strongestOf = (id, f, s) => (id !== 'gojo' ? 0 : Math.max(0, ...Object.keys(s).filter(k => s[k].team !== f.team && s[k].hp > 0).map(k => atkBonus(s[k], k))));
+const strongestOf = (id, f, s) => (id !== 'gojo' || eqOf(f) ? 0 : Math.max(0, ...Object.keys(s).filter(k => s[k].team !== f.team && s[k].hp > 0).map(k => atkBonus(s[k], k))));
 function chipsFor(id, f, s) {
   const out = []; // (V6.2) the 공격력/방어력 chip stays even on a fighter that is down
   const allies = Object.keys(s).filter(k => k !== id && s[k].team === f.team && s[k].hp > 0);
@@ -56,7 +56,7 @@ function chipsFor(id, f, s) {
   if (id === 'gwanhyun') { if (f.tries) out.push(['시도 ' + f.tries + '/' + TUNE.tryMax, f.tries >= TUNE.tryMax ? 'hot' : 'on']); out.push(dropOn(f, id) ? ['비트 드롭 준비', 'hot'] : ['박자 ' + (f.beat + 1) + '/' + TUNE.dropEvery, 'on']); } // (V8)
   if (id === 'wonjai') { const sum = Math.min(TUNE.intMax, r5(f.area * TUNE.intK)); out.push(f.prime ? ['소수 턴' + (isPrime(f.nth) ? ' · ' + f.nth : ''), 'hot'] : [f.nth + '턴째 · 다음 소수 ' + nextPrime(f.nth + 1), 'on']); if (sum) out.push(['적분 +' + sum, sum >= TUNE.intMax ? 'hot' : 'on']); } // (V8)
   if (f.extreme) out.push(['극단주의자', 'hot']); // (V6.2) 코윤 vs 은우, one on one
-  else if (id === 'eunwoo' && f.hp > 0 && f.hp <= f.maxHp * TUNE.rightAt) out.push(['우익', 'on']); // (V6.2) 보수: dug in
+  else if (id === 'eunwoo' && rightStep(f)) out.push(['우익 ' + rightStep(f) + '/' + TUNE.rightAt.length, rightStep(f) >= TUNE.rightAt.length ? 'hot' : 'on']); // (V6.2) 보수: dug in; (V8.1) how far
   if (f.resting) out.push(['휴식 중', 'on']);
   // ---- 3. what is being done to this fighter ----
   if (f.stun > 0) out.push(['행동 불가', 'warn']);

@@ -37,12 +37,7 @@ async function doStun(e) {
 }
 // a domain spreads out from its owner and swallows the world
 function domainSphere(at, color, life, size, alpha) {
-  const m = new THREE.Mesh(SPH, new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color) }, a: { value: 1 } },
-    vertexShader: RIM_VS,
-    fragmentShader: 'uniform vec3 c; uniform float a; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1. - abs(dot(vN, vV)), 1.6); gl_FragColor = vec4(c * (0.5 + f), (0.12 + f * 0.9) * a); }',
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
-  }));
+  const m = new THREE.Mesh(SPH, rimMat('dome', color));
   m.position.copy(at);
   const a0 = alpha || 1;
   addFx(m, life || 1100, p => { m.scale.setScalar(0.3 + EASE.in2(p) * (size || 60)); m.material.uniforms.a.value = a0 * (1 - p * 0.85); });
@@ -330,7 +325,7 @@ async function doDomainHits(e) {
     if (h.sub) tag(D, '최홍림이 대신 맞았다', CSSC.maho, 52);
     if (h.burn) { tag(D, '밤샘 · 다음 행동 ' + h.burn + '번은 기본 공격만', '#9be8ee', 52); sayBubble(() => D.headPos(), 'zzZ', 0.36, 1000); }
     // (V66) what the domain does to them for as long as it stays open
-    { const fx = { swords: ['소인국 · 홍림 공격력 +' + Math.round(TUNE.swordSelfAtk * 100) + '% · 방어력 +' + Math.round(TUNE.swordSelfDef * 100) + '%', '#d8c4ff'], garden: ['밤샘 피시방 · 주력 ' + TUNE.gardenCost + '배', '#9be8ee'], toilet: ['오줌받아라 · 맞을 때마다 젖음이 쌓인다 · 회복 불가', '#f2d43a'], hell: ['광대지옥 · 준 피해의 ' + Math.round(TUNE.hellBack * 100) + '% 반사', '#ff8a7a'] }[kind];
+    { const fx = { swords: ['소인국 · ' + shortOf('yuta') + ' 공격력 +' + Math.round(TUNE.swordSelfAtk * 100) + '% · 방어력 +' + Math.round(TUNE.swordSelfDef * 100) + '%', '#d8c4ff'], garden: ['밤샘 피시방 · 주력 ' + TUNE.gardenCost + '배', '#9be8ee'], toilet: ['오줌받아라 · 맞을 때마다 젖음이 쌓인다 · 회복 불가', '#f2d43a'], hell: ['광대지옥 · 준 피해의 ' + Math.round(TUNE.hellBack * 100) + '% 반사', '#ff8a7a'] }[kind];
       if (fx && D.id !== 'maho' && !h.sub && e.turns) tag(D, fx[0] + ' (' + e.turns + '턴)', fx[1], 78); }
     D.noWalk = false; D.hold = held; if (up) flow(D, [['stagger', 120, EASE.inOut], [D.base, 280, EASE.inOut]]);
     hud(e);

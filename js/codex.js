@@ -339,7 +339,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <p>확성기를 늘 들고 다니는 극우청년이에요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>우익</b><span class="ab-meta">체력 {{p('rightAt')}}% 이하 · 방어력 +{{p('rightDef')}}%</span></div><p>몰리면 보수적으로 버텨요.</p></li>
+          <li><div class="ab-head"><b>우익</b><span class="ab-meta">{{TUNE.rightAt.map((v, i) => '체력 ' + round(v * 100) + '% 이하 방어력 +' + round(TUNE.rightDef[i] * 100) + '%').join(' · ')}}</span></div><p>몰릴수록 보수적으로 버텨요. 두 단계는 더해지지 않고, 더 몰리면 두 번째로 바뀌어요.</p></li>
           <li><div class="ab-head"><b>극단주의자</b><span class="ab-meta">코윤과 1대1 · 피해 +{{p('extremeAtk')}}% · 방어력 −{{p('extremeDef')}}% · 우익·좌익 꺼짐</span></div><p>코윤과 1대1이면 둘 다 극단으로 치달아요.</p></li>
         </ul>
         <h4>능력</h4>
@@ -441,8 +441,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
   const num = v => (Number.isInteger(v) ? v : Math.round(v * 1000) / 1000);
   const H = {
     d: mv => (MOVES[mv].min === MOVES[mv].max ? String(MOVES[mv].min) : MOVES[mv].min + '–' + MOVES[mv].max), c: mv => MOVES[mv].cost, six: n => costOf({ id: 'gojo', sixEyes: true }, n),
-    t: k => num(TUNE[k]), p: k => Math.round(TUNE[k] * 1000) / 10, r: k => TUNE[k][0] + '–' + TUNE[k][1],
-    dr: k => r5(Math.round(TUNE[k][0] * TUNE.domDmgK)) + '–' + r5(Math.round(TUNE[k][1] * TUNE.domDmgK)), // (V77) a domain's hits, with its +N% (domDmgK) // p: a whole percent, or one decimal (공부 1.5%)
+    t: k => num(TUNE[k]), p: k => Math.round(TUNE[k] * 1e4) / 100, r: k => TUNE[k][0] + '–' + TUNE[k][1],
+    dr: k => r5(Math.round(TUNE[k][0] * TUNE.domDmgK)) + '–' + r5(Math.round(TUNE[k][1] * TUNE.domDmgK)), // (V77) a domain's hits, with its +N% (domDmgK) // p: a percent, two decimals at most (부자 0.01%)
     ch: (i, k) => CHAR[i][k], sk: (k, f) => SHIKI[k][f], round: Math.round,
     // (V7) who is in which grade, strongest first, from the engine (the unreleased only in 관리자 모드)
     grades: () => ['특급', '1급', '2급', '3급', '4급'].map((g, i) => {

@@ -153,7 +153,7 @@ Object.assign(Fighter.prototype, {
       const o = p.o === undefined ? 0.01 : p.o; if (o) lines.push(Object.assign({}, x, { grow: o }));
     }
     this.skinList = null;
-    const skel = new THREE.Skeleton(units, boneInv), groups = new Map();
+    const skel = new THREE.Skeleton(units, boneInv), groups = new Map(), upd = skel.update; skel.update = () => { if (!this.sway.frozen) upd.call(skel); }; // (V8.1) not while it stands still in 최적화 모드
     this.skel = skel; this.skins = [];
     for (const x of fills) {
       const map = x.map || (x.mat && x.mat.map) || null, soft = x.soft || (x.mat && x.mat.gradientMap === GRAD_SOFT), k = map ? 'm' + map.uuid : soft ? 's' : 'c';
@@ -277,7 +277,7 @@ Object.assign(Fighter.prototype, {
      pk: how much the floor holds the body (0 in the air), sway: the weight shifting over the feet ([x, y, z], body units) */
   stand(dt, pk, w, sway, GT) {
     const J = this.j, H = J.hips, B = this.B.h, fl = this.root.position.y, M = this.marks, ankle = -M[0].position.y;
-    this.root.updateMatrixWorld(true);
+    this.legPlaces();
     let min = Infinity; for (const m of M) min = Math.min(min, m.matrixWorld.elements[13]);
     this.plantOff = (fl - min) / B * pk;
     const up = this.plantOff * (1 - w), legs = _legs, locked = !REDUCE && !!this.face && pk > 0.6 && w < 0.5 && this.vel.length() < 6 * B; // (not in a lunge: there the pose has them)
@@ -296,7 +296,7 @@ Object.assign(Fighter.prototype, {
     // the hips: over the planted feet, or carried by the stride
     const gy = w > 0.001 ? this.gaitHips(GT) : null;
     H.position.x += sway[0] * (1 - w) + (gy ? gy[0] * w : 0); H.position.y += up + sway[1] * (1 - w) + (gy ? gy[1] * w : 0); H.position.z += sway[2] * (1 - w);
-    H.updateMatrixWorld(true);
+    placeOf(H);
     let need = 0;
     for (let i = 0; i < 2; i++) {
       const g = legs[i], L = this.foot[g.s]; g.on = Math.max(g.w, w); if (g.on < 0.01) continue;
@@ -311,8 +311,14 @@ Object.assign(Fighter.prototype, {
       // too far apart for the legs: the hips come down until both reach
       _fA.copy(g.to); H.worldToLocal(_fA).sub(J[g.s + 'Hip'].position); const d = _fA.length(); if (d > 0.872) need = Math.max(need, (d - 0.872) * g.on * 1.15 * (1 - w * 0.6));
     }
-    if (need > 0) { H.position.y -= Math.min(need, 0.2); H.updateMatrixWorld(true); }
+    if (need > 0) { H.position.y -= Math.min(need, 0.2); placeOf(H); }
     for (let i = 0; i < 2; i++) { const g = legs[i]; if (g.on >= 0.01) this.legTo(g); else { const t = J[g.s + 'To']; if (t) t.rotation.x = 0; } }
+  },
+  // (V8.1) where the pelvis, the legs and the soles are in the world, and nothing else of the body (every joint, finger and prop used to be worked out
+  // for the feet's sake, up to three times a frame; the drawing works them all out once anyway)
+  legPlaces() {
+    if (!this.legChain) { const L = new Set(), up = o => { if (o === this.root.parent || L.has(o)) return; up(o.parent); L.add(o); }; for (const m of this.marks) up(m); this.legChain = [...L]; }
+    for (const o of this.legChain) placeOf(o);
   },
   // one foot's place on the floor (L): it holds, or it is on its way (L.t: 0 to 1) to where the pose wants it (g)
   step(L, g, dt, hold, other, OL) {
@@ -392,5 +398,6 @@ Object.assign(Fighter.prototype, {
     }
   }
 });
+const placeOf = o => { o.updateMatrix(); o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); };
 const _hq = [0, 0, 0, 0], _iq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _hw = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _e = new THREE.Euler(), _tip = new V3(0, -0.2, 0), _fA = new V3(), _fK = new V3(), _fH = new V3(), _fT = new V3();
 const _go = [0, 0], _gf = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], _legs = ['l', 'r'].map(s => ({ s, p: new V3(), q: new THREE.Quaternion(), pole: new V3(), to: new V3(), tq: new THREE.Quaternion(), yaw: 0, w: 0, on: 0, heel: 0, pit: 0 }));

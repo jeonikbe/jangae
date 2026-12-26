@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- the fighter ---------- */
 const GIANT_SIZE = 1.75; // 홍림's 우유 원샷: this much bigger than his (small) self
+const _calm = new Float64Array(22); // what a body is compared by from frame to frame (still)
 class Fighter {
   constructor(id) {
     this.id = id; this.s = SPEC[id]; this.kind = this.s.kind || 'human';
@@ -55,6 +56,7 @@ class Fighter {
   tipPos(out) { // the end of whatever is in the right hand
     const p = this.prop && this.props[this.prop];
     if (!p) return this.handPos('r', out);
+    p.updateWorldMatrix(true, false);
     return p.localToWorld((out || new V3()).set(0, 0, this.prop === 'hammer' ? 0.26 : this.prop === 'dagger' ? 0.36 : this.prop === 'staff' ? 1.0 : 0.85));
   }
   forward() { return new V3(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
@@ -126,6 +128,7 @@ class Fighter {
     this.root.visible = a > 0.01;
   }
   reset(x, z) {
+    this.calmT = 0; this.sway.frozen = false;
     this.root.position.set(x, this.hover, z); this.body.rotation.set(0, 0, 0); this.body.position.set(0, 0, 0);
     for (const k in this.spr) this.spr[k] = 0;
     this.sway.rotation.set(0, 0, 0); this.sway.scale.set(1, 1, 1); this.prevY = 0;
@@ -205,9 +208,28 @@ class Fighter {
     if (f.t >= a + b + c || (f.cut && w < 0.01)) { this.fid = null; this.fidT = rnd(5, 10); return null; }
     return f;
   }
+  /* (V8.1) 최적화 모드: a body nothing has stirred for a second keeps the pose it stands in. Its joints, feet, fingers and bones (most of what a
+     body costs a frame) are not worked out again until something about it changes: a pose asked for, a step, a turn, the enemy its eyes are on,
+     what it holds, its size … (the numbers below). core.js leaves a frozen branch alone, and rig.js its bones */
+  still(dt) {
+    const p = this.root.position, b = this.body.position, r = this.body.rotation, k = this.body.scale, f = this.face, N = _calm, V = this.calmV || (this.calmV = new Float64Array(N.length).fill(NaN));
+    N[0] = p.x; N[1] = p.y; N[2] = p.z; N[3] = this.yaw; N[4] = this.lockYaw === null ? 99 : this.lockYaw; N[5] = b.x; N[6] = b.y; N[7] = b.z; N[8] = r.x; N[9] = r.y; N[10] = r.z; N[11] = k.x; N[12] = k.y; N[13] = k.z;
+    N[14] = f ? f.x : 99; N[15] = f ? f.z : 99; N[16] = f ? heightAt(f) : 0; N[17] = this.sizeTo; N[18] = this.glowEyes; N[19] = this.alpha; N[20] = this.plantKeep;
+    N[21] = (this.down ? 1 : 0) + (this.hold ? 2 : 0) + (this.trance ? 4 : 0) + (this.noWalk ? 8 : 0) + (this.plantKO ? 16 : 0) + (this.dressLvl || 0) * 32 + (this.form === 'gorilla' ? 1024 : 0);
+    let same = !this.anim && !this.amberOn && !this.dazed && !(this.jit > 0) && !(this.links && this.flail) && this.calmP === this.prop && this.calmO === this.pose;
+    for (let i = 0; i < N.length; i++) if (!(Math.abs(V[i] - N[i]) < 1e-4)) { same = false; V[i] = N[i]; }
+    this.calmP = this.prop; this.calmO = this.pose;
+    this.calmT = same ? (this.calmT || 0) + dt : 0;
+    return (this.sway.frozen = this.calmT > 1);
+  }
   update(dt, rt) {
     if (!this.root.visible) return;
     if (this.liteOn !== LITE) this.setLiteBody(LITE);
+    if (!LITE) { this.sway.frozen = false; this.move(dt, rt); } else if (!this.still(dt)) this.move(dt, rt);
+    this.showOn(dt, rt);
+  }
+  // the pose of this frame: the joints, the walk, the feet on the floor, the loose things
+  move(dt, rt) {
     if (this.anim) {
       const a = this.anim; a.t += dt;
       if (a.t >= a.due) { a.due = Infinity; a.res(); }
@@ -365,7 +387,7 @@ class Fighter {
       // (and takes hold gradually on the way down) instead of all at once
       const air = this.root.position.y - this.hover, pk = REDUCE ? (air < 0.02 ? 1 : 0) : clamp(1 - air / 0.14, 0, 1);
       if (this.down) { // the knees giving way: the feet stay on the floor, no more
-        this.root.updateMatrixWorld(true);
+        this.legPlaces();
         let min = Infinity; for (const m of this.marks) min = Math.min(min, m.matrixWorld.elements[13]);
         this.plantOff = (this.root.position.y - min) / this.B.h * pk; H.position.y += this.plantOff;
       } else if (pk > 0) this.stand(dt, pk, w * pk, swayV, GT);
@@ -387,6 +409,9 @@ class Fighter {
       this.links[0].rotation.x = lerp(this.links[0].rotation.x, Math.sin(rt * 9) * 0.6 * sw2 + 0.15, 1 - Math.exp(-dt * 10));
       this.links[1].rotation.x = lerp(this.links[1].rotation.x, Math.sin(rt * 9 + 1) * 0.8 * sw2 + 0.2, 1 - Math.exp(-dt * 10));
     }
+  }
+  // what shows on it: the flash of a blow, the eyes, the face, the shadow and the ring on the floor, its aura
+  showOn(dt, rt) {
     if (this.flashV > 0.01) {
       for (const m of this.mats) m.emissive.copy(this.flashC).multiplyScalar(this.flashV);
       this.flashV *= Math.exp(-dt * 9);
@@ -401,8 +426,7 @@ class Fighter {
     this.shadow.position.set(this.root.position.x, 0.015, this.root.position.z);
     const sc = clamp(1 - y * 0.18, 0.4, 1) * (this.down ? 1.5 : 1) * this.B.h;
     this.shadow.scale.set(sc, sc, sc); this.shadow.material.opacity = clamp(1 - y * 0.25, 0.25, 1) * this.alpha;
-    this.ring.position.set(this.root.position.x, 0.02, this.root.position.z);
-    this.ring.material.opacity = lerp(this.ring.material.opacity, this.ringOn * (0.55 + Math.sin(rt * 4) * 0.25), 1 - Math.exp(-dt * 8));
+    { const R = this.ring, o = R.material.opacity = lerp(R.material.opacity, this.ringOn * (0.55 + Math.sin(rt * 4) * 0.25), 1 - Math.exp(-dt * 8)); R.position.set(this.root.position.x, 0.02, this.root.position.z); R.visible = o > 0.004; } // (V8.1) not drawn while there is nothing to see of it
     if (this.aura && dt > 0) {
       this.auraT += dt * this.aura.rate;
       while (this.auraT > 1) {
