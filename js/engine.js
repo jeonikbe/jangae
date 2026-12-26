@@ -197,7 +197,7 @@ const TUNE = {
   sixEyesCut: 0.15,                             // 크리에이티브 모드: every blow that lands deals 15% less (adds to 방패's cut)
   sixEyesRate: 0.5,                             // 크리에이티브 모드: techniques cost half
   sixEyesDomCd: 4,                              // (V5.2) 크리에이티브 모드: 한길 waits only this many of his turns (not domCdAfter) after his domain closes
-  infinityGuard: 0.65,                          // 방패: a blow it doesn't stop lands 35% lighter (V89: the same against every grade)
+  infinityGuard: 0.7,                           // 방패: a blow it doesn't stop lands 30% lighter (V8.1: from 35%; V89: the same against every grade)
   eyesLostAt: 400,                              // 크리에이티브 모드 is lost for good at HP <= 400 (서바이벌 모드)
   // 옷코츠 유타
   gapAt: [10, 25, 45], gapMax: 3, gapP: [0.2, 0.5, 0.9], // (V77) // (V68) from game turn 15 / 30 / 50: 10% / 40% / 80%           // 미세한 틈새 (홍림, V49): a stage every gapEvery game turns (gapMax at most); each attack of his finds the gap gapP × stage of the time and goes through defence, 방패 and dodge
@@ -205,14 +205,14 @@ const TUNE = {
   speechBind: 0.9, speechTurns: 2, speechCd: 3, // 고함: 90% → the target's next 2 turns are strikes / 반전술식 only; cooldown
   beamCd: 3,                                    // 순애 cooldown
   copyMult: 1.5, copyMax: 300, copyPer: 99,   // (V77) always, 300 at most        // 카피 (copyPer times per 완전현현): an enemy's just-used technique, thrown back for double damage, 360 at most
-  rikaFrom: 6, rikaTurns: 4, rikaCd: 5, rikaDmg: 1.3, rikaDef: 0.4, rikaCe: 30, rikaStrikeCe: 5, // 우유 원샷: from game turn rikaFrom+1, rikaTurns of 홍림's turns, back rikaCd of his turns after it ends
+  rikaFrom: 6, rikaTurns: 4, rikaCd: 5, rikaDmg: 1.3, rikaDef: 0.35, rikaCe: 30, rikaStrikeCe: 5, // 우유 원샷: from game turn rikaFrom+1, rikaTurns of 홍림's turns, back rikaCd of his turns after it ends
   swordHits: 3, swordDmg: [65, 80], swordDef: 0, // 소인국: stomps on every enemy (V66: their attacks are cut by swordAtk while it is open; no more swordDef)
   // 나나미 켄토
   nanamiBf: 0.3,                                // (V77) 치명적인 매력
   simpleCost: 25, simpleDmg: 0.25,              // 간이영역 (anyone, V66): cast against an enemy domain → that domain's own damage −75% and it stays open simpleTurns; gone when it closes
   // (V66) 야동: a stage of 여장 every dressEvery game turns (dressMax: a full 여장괴물 at turn 30), each dressAtk more damage and dressDef less taken;
   // as a full 여장괴물 dressHeal HP back every turn of hers. 하이힐's stop, 뽀뽀's drain, 회오리's stop and wait, 여장괴물 강림 from stage monsterAt
-  dressEvery: 5, dressMax: 6, dressAtk: 0.06, dressDef: 0.03, dressHeal: 40, heelStun: 0.35, kissDrain: 0.5, kissCd: 3, twirlStun: 0.35, twirlCd: 4, monsterAt: 2, monsterCd: 2,
+  dressEvery: 5, dressMax: 6, dressAtk: 0.05, dressDef: 0.03, dressHeal: 40, heelStun: 0.35, kissDrain: 0.5, kissCd: 3, twirlStun: 0.35, twirlCd: 4, monsterAt: 2, monsterCd: 2,
   // (V66) 제웅: 단단한 광대 (nobaraArmor), 뾰족한 광대 (thorns of every single blow that lands on her goes back), 광대 드릴's wound, 광대 승천's stop, 미사일's wait
   thorns: 0.1, drillCut: 0.2, drillTurns: 3, riseStun: 0.2, missileCd: 3,
   cloudCd: 2, soulCd: 1, spearCd: 3, spearBurn: 1, spearBreach: 1, // 토우지's tools: own turns of cooldown; 천역모 seals the target's techniques for its next N actions (breach: 토우지's next attack also passes 무하한)
@@ -278,7 +278,7 @@ const TUNE = {
   // (V5.7) 좌익: against leftFoes 코윤 deals leftAtk more and takes leftDef less; 조바오's 드럼통 doesn't work on him (드럼통 가두기 never shuts
   // him in, 드럼통 폭탄 doesn't cut past his defence).
   // 「사회주의」 (engine id social): socialHits blows on every enemy; while it is open every enemy attack and defence increase is gone, and 코윤 has socialSelfDef
-  leftAtk: 0.1, leftDef: 0.1, socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
+  leftAtk: 0.05, leftDef: 0.05, /* (V8.1) 0.1 → 0.05: two more to use it on */ socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
