@@ -310,7 +310,7 @@ const GRADE_N = { gojo: 0, yuta: 0, nanami: 0, kashimo: 1, toji: 1, panda: 3, no
 // (V5.8) a domain that exists but can't be used for now (the user: 코윤's 「사회주의」 locked); CHAR[id].domain is null meanwhile
 const DOMAIN_LOCKED = { koyun: 'social', nobara: 'hell', megumi: 'garden' }; // (V5.8) 제웅's 「광대지옥」 and 익배's 「밤샘 피시방」 too
 const DRUM_PROOF = new Set(['koyun', 'eunwoo']); // (V7.1) 드럼통 폭탄 doesn't cut past 좌익's or 우익's defence (it alone won 조바오 99% against 은우)
-const LEFT_FOES = new Set(['gojo', 'yuta', 'panda', 'chaeho', 'hyungjin', 'gwanhyun', 'eunwoo']); // (V5.7) 코윤's 좌익: 우파 only (V6.1): 한길·홍림·조바오·채호·앤드류·관현·은우
+const LEFT_FOES = new Set(['gojo', 'yuta', 'panda', 'chaeho', 'hyungjin', 'gwanhyun', 'eunwoo', 'wonjai', 'yongmin']); // (V5.7) 코윤's 좌익: 우파 only (V6.1): 한길·홍림·조바오·채호·앤드류·관현·은우, (V8.1, the user) 원자이·용민
 const SLOTS = {
   gojo: ['strike', 'blue', 'red', 'purple', 'selfPurple'], yuta: ['slash', 'speech', 'rika', 'beam', 'copy'],
   kashimo: ['rod', 'bolt', 'wave', 'thunder', 'pimple'], koyun: ['jab', 'seize', 'lefthook', 'impeach'], jaegyu: ['liftG', 'passG', 'dribG', 'shootG'], jaegyuJ: ['liftJ', 'passJ', 'dribJ', null, 'shootJ'], jahom: ['hairWhip', 'sauce', 'ramja', 'zerotwo'], eunwoo: ['megaphone', 'anticom', 'march', 'martial'], gwanhyun: ['gdCube', 'gdRing', 'gdFlip', 'gdShip'], jungmin: ['jmToe', 'jmPass', 'spray', 'jmCross'], yongmin: ['ymBag', 'ymEarly', 'ymSick', 'ymMin'], wonjai: ['wjSet', 'wjFactor', 'wjZero', 'wjInt'], megumi: ['mstrike', 'nocare', 'pcbang', 'gaslight'], jogo: ['jfist', 'insects', 'erupt', 'meteor'],
