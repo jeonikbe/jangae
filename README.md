@@ -28,7 +28,7 @@ label in a saved game into the new one):
 | V1.4 | V46 | V3.0 | V66 (등급·체력·영역 재설계) | V5.1 | V89 |
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 | | | | | V8 | V7.5, the V8.1 of 12.24 (folded into it) |
-| | | | | V8.1 | the one of 12.26 |
+| | | | | V8.1 | the one of 12.26 (its fourth part: 12.27) |
 
 V8.1 (the user's list, 2026.12.26: 용민's 부자 rarer, 은우's 우익 in two steps, balance of 1급 and below, 도감, update list, optimisation, 최적화 모드, bugs). It is a version of its own again; the V8.1 of 12.24 stays folded into V8:
 - 용민 부자 `bribeP` 0.001 → 0.0001 (0.01% a turn; 101 in 1.13 million of his turns).
@@ -60,7 +60,12 @@ V8.1 (the user's list, 2026.12.26: 용민's 부자 rarer, 은우's 우익 in two
   9. 도감: 부자 would have read 0% (`p` keeps two decimals now); 제웅's line spoke of his locked domain.
 - The update list in the game (the user: short): 403 lines → 244, a third of the letters; versions and days as they were, fixes that stood under 시스템 moved to 버그 수정. The long form is in the history of `js/app/updates.js`.
 - `tools/lines.js` (new) reads every line and chip of random fights for holes, particles, names twice and old names after a rename: 845,000 lines and 2.4 million chips, nothing left.
-- golden `5336 fights 5e7383c17dd0b4a1`, manual `120 manual fights, 2438 stops da98ae183c093a06`, fuzz 1500 no problems.
+- Fourth part (the user, 2026.12.27: the win rate depended on the order the fighters were picked in; still V8.1):
+  - Team fights: a side's members took their turns in the order they were picked, so the first pick always moved first (and took the 선공 −40%), and ties (`foes[0]`, equal HP, equal domains) went to the earlier pick. The same teams, only the order changed (old engine, 3,000 to 5,000 fights each): 원자이·호창 46.1 / 호창·원자이 40.9, 자홈·관현 37.5 / 33.6, 재원·대도 84.4 / 80.1, 채호·자홈·관현 68.7 / 채호·관현·자홈 62.4. Now `simulate` puts each side in the roster's order and draws the order of its turns from the seed: the same seed gives the same fight, event for event, however the teams were picked (4,314 fights) and with the two sides swapped (6,000 fights). `slot` in the state is the place in the line-up as picked. The lone 특급 of a side of three still comes every other turn.
+  - A decision with both sides on exactly the same share of HP always went to the first team (up to 0.4% of the fights of a pair, all with 은우). It is drawn now.
+  - 1:1 was even already (253 pairs, 2,000 fights each way: the difference is chance) and is the same fight for fight as before (4,048), so PRE stands. No balance number touched.
+  - A team fight saved before this plays out differently in 다시 보기 (the result says so when it ends another way).
+- golden `5336 fights 2be48c81a1f4c79a`, manual `120 manual fights, 2448 stops b67805b1de4b915b`, fuzz 1500 no problems (before the fourth part: `5e7383c17dd0b4a1`, 2438 stops `da98ae183c093a06`).
 
 V8, third part (the user, 2026.12.24: every winner's own line on the result, in 대전 1인, 대전 2인 and AI 매칭; pushed as V8.1 first, then folded into V8, so a fight saved under V8.1 reads V8):
 - Before, only the first of the winners was quoted (`FX[id].quoteKr`), and 대전 1인 showed no line at all. Now `showResult` fills `#rsQuotes` with a line for each fighter of the winning team: face, name, line. The fallen ones of the team are in it too, and after a loss in 대전 1인 it is the other side's lines. 토너먼트 and 다시 보기 use the same screen, so they have it as well.

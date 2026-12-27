@@ -630,7 +630,12 @@ function simulate(seed, light, lineup, opts) {
   const rng = mulberry32(seed >>> 0);
   const rint = (a, b) => a + Math.floor((b - a + 1) * rng());
   const roll = (a, b) => a + 5 * rint(0, Math.round((b - a) / 5)); // a damage roll: min–max in steps of 5
-  const teams = [lineup[0].map((id, i) => newFighter(id, 0, i, O)), lineup[1].map((id, i) => newFighter(id, 1, i, O))];
+  // (V8.1) the order a team was picked in decides nothing: its members take their turns (and win their ties) in an order drawn for each fight. Put in the
+  // roster's order first, so the same seed gives the same fight however they were picked; drawn for the side that moves first first, so with the sides
+  // swapped it is the same fight too. slot: where each stands in the line-up. One a side draws nothing
+  const coin = rng() < 0.5 ? 0 : 1, first = O.first === 0 || O.first === 1 ? O.first : coin;
+  const teams = lineup.map((L, t) => L.map((id, i) => newFighter(id, t, i, O)).sort((a, b) => CHAR_IDS.indexOf(a.id) - CHAR_IDS.indexOf(b.id)));
+  for (const T of [teams[first], teams[1 - first]]) for (let i = T.length - 1; i > 0; i--) { const j = rint(0, i); [T[i], T[j]] = [T[j], T[i]]; }
   if (teams[0].length === 1 && teams[1].length === 1 && [teams[0][0].id, teams[1][0].id].sort().join() === 'eunwoo,koyun') for (const t of teams) t[0].extreme = true; // (V6.2) 극단주의자: 코윤 vs 은우, one on one
   const all = teams[0].concat(teams[1]);
   const F = {};
@@ -649,7 +654,6 @@ function simulate(seed, light, lineup, opts) {
   // (V7.4) n and s belong to every event (the turn, the snapshot): an event may not keep anything of its own there. AURA's step was in n, so the
   // turn number wrote over it and 규언's AURA was told as rising (by the turn number) even when it fell
   const push = e => { e.n = turn; if (!light) e.s = snap(); ev.push(e); return e; };
-  const coin = rng() < 0.5 ? 0 : 1, first = O.first === 0 || O.first === 1 ? O.first : coin;
   // 후공 보정: the side that moves second starts with a little more 주력
   // (V5.5) 후공 보정: the side that moves second starts with secondCe more 주력
   if (TUNE.secondCe) for (const f of teams[1 - first]) if (f.maxCe) f.ce = Math.min(f.maxCe, f.ce + TUNE.secondCe);
@@ -2043,7 +2047,7 @@ function simulate(seed, light, lineup, opts) {
   if (pending) return { ev, pending, winner: null, turns: turn, stats, lineup };
   if (winner === null) {
     const frac = t => teams[t].reduce((s, f) => s + f.hp, 0) / teams[t].reduce((s, f) => s + f.maxHp, 0);
-    winner = frac(0) >= frac(1) ? 0 : 1; finisher = 'decision'; finBy = null;
+    winner = frac(0) === frac(1) ? (rng() < 0.5 ? first : 1 - first) : frac(0) > frac(1) ? 0 : 1; finisher = 'decision'; finBy = null; // (V8.1) exactly even: drawn (it was always the first team's)
   }
   push({ t: 'end', w: winner, turns: turn, fin: finisher, by: finBy, bf: stats.bf });
   return { ev, winner, turns: turn, fin: finisher, by: finBy, stats, lineup };
