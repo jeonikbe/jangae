@@ -3,7 +3,7 @@
    The cube, the spikes, the portal and the ship are this game's own shapes ---------- */
 const GH = 0x9bdc00, GHC = 0x35d6ff, GHY = 0xffd83a, GHP = 0xff5ad2;
 // what he turns into: a square block with a face on each side
-function cubeMesh(k) {
+const cubeMesh = whole(k => {
   const g = new THREE.Group(), add = (m, x, y, z, sx, sy, sz, ol) => { const b = ol ? outlined(GAG_BOX, gagMat(m), 1.06) : new THREE.Mesh(GAG_BOX, gagMat(m)); b.position.set(x, y, z); b.scale.set(sx, sy, sz); g.add(b); return b; };
   add(0x20a8cc, 0, 0, 0, 1, 1, 1, true);
   for (const s of [1, -1]) {
@@ -13,7 +13,7 @@ function cubeMesh(k) {
   }
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 const SPIKE_GEO = (() => { const g = new THREE.ConeGeometry(0.5, 1, 4); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); g.userData.keep = true; return g; })();
 // a spike standing on the floor (up −1: hanging from above), there for a moment
 function gdSpike(at, h, life, up) {
@@ -142,7 +142,7 @@ async function doGdFlip(A, D, e) {
   go(A.stance(260)); A.hold = false;
 }
 // the ship the cube flies in: a stubby hull with a fin, the flame behind it (nose along +z)
-function gdShipMesh() {
+const gdShipMesh = whole(() => {
   const g = new THREE.Group(), add = (geo, c, x, y, z, k) => { const m = outlined(geo, gagMat(c), k || 1.05); m.position.set(x, y, z); g.add(m); return m; };
   const hull = new THREE.CylinderGeometry(0.2, 0.42, 1.5, 8); hull.rotateX(Math.PI / 2); hull.scale(1.15, 0.7, 1); add(hull, GH, 0, 0, 0.1);
   const nose = new THREE.ConeGeometry(0.2, 0.42, 8); nose.rotateX(Math.PI / 2); nose.scale(1.15, 0.7, 1); add(nose, 0x20a8cc, 0, 0, 1.05);
@@ -151,7 +151,7 @@ function gdShipMesh() {
   const c = cubeMesh(0.56); c.position.set(0, 0.42, 0.12); g.add(c);
   g.scale.setScalar(0.85);
   return g;
-}
+});
 // 로켓 모드: he folds into the cube, the ship catches it, and it weaves through a corridor of spikes into them
 async function doGdShip(A, D, e) {
   if (!e.copied && !seenCut.has('gwanhyunShip')) { seenCut.add('gwanhyunShip'); await cutin('gwanhyun', '', '로켓 모드', 'gwanhyun', teamOfFighter(A.id) === 1); }

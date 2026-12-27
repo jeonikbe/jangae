@@ -107,10 +107,23 @@ measureInsets = () => {
   const ctl = hole.querySelector('.model-ctl');
   if (ctl && ctl.childElementCount) view.bottom += ctl.getBoundingClientRect().height + 10;
 };
+/* (V8.2) What lies further down a long screen is laid out a few pieces at a time just after the screen is up, not in the tap that opens it (업데이트: 1,700
+   elements). Until its turn the browser skips a piece (`.later` in style.css), unless it is in view */
+let layList = [], layT = 0;
+function layLater(list, n) {
+  clearTimeout(layT);
+  for (const x of list) x.classList.add('later');
+  layList = list.concat(layList.filter(x => !list.includes(x))); // (one still waiting goes on waiting, after these)
+  const step = () => { for (const x of layList.splice(0, n)) x.classList.remove('later'); if (layList.length) layT = setTimeout(step, 16); };
+  if (layList.length) layT = setTimeout(step, 30);
+}
 function showScreen(name) {
   const was = curView;
   curView = name;
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== name;
+  // (V8.2) the entrance's class goes on before anything is laid out: put on at the end it had every style of the screen worked out twice. (The view was hidden until now, so its animations start afresh by themselves)
+  const enter = was !== name && VIEWS[name] && !REDUCE ? $(VIEWS[name]) : null;
+  if (enter) enter.classList.add('enter');
   const fight = name === 'battle';
   hudEl.hidden = !fight; dockEl.hidden = !fight;
   if (!fight) { resultEl.hidden = true; skillsEl.hidden = true; }
@@ -120,10 +133,7 @@ function showScreen(name) {
   else { cam.orbit = null; requestAnimationFrame(resize); }
   const sc = VIEWS[name] && $(VIEWS[name]).querySelector('.scroll');
   if (sc && was !== name) sc.scrollTop = 0;
-  if (was !== name && VIEWS[name] && !REDUCE) { // the entrance plays once, then the class comes off (a finished animation would still hold its transform's stacking)
-    const v = $(VIEWS[name]); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
-    clearTimeout(showScreen.enterT); showScreen.enterT = setTimeout(() => v.classList.remove('enter'), 1100);
-  }
+  if (enter) { clearTimeout(showScreen.enterT); showScreen.enterT = setTimeout(() => enter.classList.remove('enter'), 1100); } // the entrance plays once, then the class comes off (a finished animation would still hold its transform's stacking)
 }
 // back: the tournament returns to AI 매칭, everything else to the start
 document.querySelectorAll('.view .back').forEach(b => b.addEventListener('click', () => showScreen(curView === 'tour' ? 'ai' : 'home')));

@@ -139,9 +139,25 @@ function setupBloom() {
       rt.samples = 4;
     }
     composer = new THREE.EffectComposer(renderer, rt);
-    if (rt) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(window.innerWidth || 1, window.innerHeight || 1); }
-    composer.addPass(new THREE.RenderPass(scene, camera));
+    const main = new THREE.RenderPass(scene, camera);
+    if (rt) {
+      // (V8.2) Only the colour is brought down from the four samples to one. three.js copied the depth and the stencil down too, after the scene and again
+      // after the glow, though nothing reads them, and with the stencil the driver has to stop and wait for the graphics card: 16 ms a frame against 4. The
+      // buffer is still made with both (the depth needs them); they are only not copied. And the scene is always drawn into the same buffer: the other one is
+      // only ever between the grade and an impact, a flat picture, so it is a plain one without samples or depth
+      composer.renderTarget1 = composer.writeBuffer = new THREE.WebGLRenderTarget(rt.width, rt.height, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false });
+      const draw = main.render;
+      main.render = function (r, write, read) {
+        if (gradePass) gradePass.needsSwap = impactPass.enabled;
+        read.depthBuffer = read.stencilBuffer = true; r.setRenderTarget(read); read.depthBuffer = read.stencilBuffer = false; // (made here the first time, and after a change of size)
+        draw.apply(this, arguments);
+      };
+      composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(window.innerWidth || 1, window.innerHeight || 1);
+    }
+    composer.addPass(main);
     bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.4, 0.9);
+    for (const t of [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical]) t.depthBuffer = false; // (V8.2) flat pictures: no depth buffer each
+    { const size = bloom.setSize; bloom.setSize = (w, h) => size.call(bloom, Math.round(w * 0.5), Math.round(h * 0.5)); } // bloom at half resolution (V8.2: here, or every resize(), at each launch too, made its eleven buffers twice over: at full size and back)
     composer.addPass(bloom);
     if (THREE.ShaderPass) {
       gradePass = new THREE.ShaderPass(GRADE_SHADER); gradePass.uniforms.aspect.value = (window.innerWidth || 1) / (window.innerHeight || 1); composer.addPass(gradePass);
@@ -221,7 +237,6 @@ function resize() {
   if (composer) {
     if (composer.setPixelRatio) composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
-    if (bloom) bloom.setSize(Math.round(w * renderer.getPixelRatio() * 0.5), Math.round(h * renderer.getPixelRatio() * 0.5)); // bloom at half resolution
     if (gradePass) gradePass.uniforms.aspect.value = w / h;
   }
 }

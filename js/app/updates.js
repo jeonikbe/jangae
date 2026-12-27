@@ -18,6 +18,10 @@ const UPD_KINDS = {
 // small updates close to each other are gathered into one (old). V43 and before come from the user's notes and an earlier
 // summary; the fighter removed in V67 is left out by name. (V8.1, the user) short: what changed in a few words, the numbers are in README.md.
 const UPDATES = [
+  { v: 'V8.2', d: '2026.12.27', h: '전체 최적화', c: {
+    opt: ['전투 화면을 그리는 시간이 크게 줄었어요. 장면마다 하던 쓸모없는 복사를 없앴어요.', '1000판, 토너먼트 바로 결과, 도감 승률 계산이 훨씬 빨라졌어요.', '업데이트와 도감이 더 빨리 열리고, 캐릭터 고르기가 더 가벼워졌어요. 관리자 모드도요.', '게임이 더 빨리 켜지고, 메모리를 덜 써요.', '최적화 모드: 화면 여는 속도와 전투 계산이 빨라졌어요.'],
+    qol: ['직접 싸울 때 기술을 누르면 더 빨리 반응해요.', '게임을 켜고 처음 누를 때, 첫 큰 기술이 나올 때 멈칫하던 끊김을 없앴어요.'],
+    fix: ['도감에서 승률을 다시 계산하면 화질이 떨어진 채로 남던 문제.'] } },
   { v: 'V8.1', d: '2026.12.26', c: {
     bal: ['용민 부자: 확률 0.1% → 0.01%.', '은우 우익이 두 단계로: 체력 60% 이하 방어력 +25%, 35% 이하 +75%. 대신 확성기·계엄령 피해 감소.', '조바오: 드럼통 가두기 피해 증가, 드럼통 폭탄 피해 조금 감소.', '코윤 좌익: 원자이와 용민에게도 통하고, 증가량은 10% → 5%.', '특급 패시브 조금 약화: 한길 방패, 홍림 우유 원샷 방어력, 야동 여장 공격력.'],
     opt: ['전투 도중 화면이 멈칫하던 끊김을 크게 줄였어요.', '전투 계산이 훨씬 빨라졌어요.', '최적화 모드: 가만히 있는 캐릭터는 계산을 쉬어서 더 가벼워요.'],
@@ -235,9 +239,11 @@ const UPDATES = [
 $('updSub').textContent = UPDATES[0].v + ' · 버전별로 바뀐 점'; // (V5.2) one short line (the keywords are on the screen itself)
 let updKind = null; // the keyword picked to filter by (null: every version)
 const updDay = d => { const [y, m, dd] = d.split('.').map(Number); return new Date(y, m - 1, dd); };
+const updIcon = {}; // (V8.2) each keyword's icon is read from its text once, then copied (some 160 chips)
 const updChip = (k, tag) => {
   const c = el(tag || 'span', 'ukc k-' + k, UPD_KINDS[k].k);
-  c.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + UPD_KINDS[k].i + '"/></svg>');
+  if (!updIcon[k]) { const t = el('div'); t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + UPD_KINDS[k].i + '"/></svg>'; updIcon[k] = t.firstChild; }
+  c.prepend(updIcon[k].cloneNode(true));
   return c;
 };
 // (V89) an update line: an unreleased fighter's name shows only in 관리자 모드 (CSS swaps it for ??? otherwise)
@@ -302,17 +308,19 @@ function renderUpd(again) {
     });
   }
   keys.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === updKind)));
-  let shown = 0;
+  let shown = 0; const far = []; // (V8.2) the cards further down that have to be laid out: all of them when the screen opens, those with something back in view after a keyword
   for (const grp of list.children) { // a group with nothing shown hides, and its count is what is shown
-    let n = 0;
+    let n = 0; if (!again && shown > 1) far.push(grp);
     for (const li of grp.lastChild.children) {
-      const on = !updKind || li.dataset.k.split(' ').includes(updKind); li.hidden = !on;
+      const on = !updKind || li.dataset.k.split(' ').includes(updKind); let lay = !again || li.hidden; li.hidden = !on;
       if (!on) continue;
+      for (const box of li.querySelectorAll('.upd-g')) { const off = !!updKind && box.dataset.k !== updKind; if (box.hidden && !off) lay = true; box.hidden = off; } // only the picked kind's changes
+      if (lay && shown + n > 1) far.push(li);
       li.style.setProperty('--i', Math.min(shown + n++, 8));
-      for (const box of li.querySelectorAll('.upd-g')) box.hidden = !!updKind && box.dataset.k !== updKind; // only the picked kind's changes
     }
     grp.hidden = !n; grp.firstChild.lastChild.textContent = n + '번'; shown += n;
   }
-  list.classList.remove('re'); if (again) { void list.offsetWidth; list.classList.add('re'); }
+  layLater(far, 4);
+  list.classList.toggle('re', !!again); list.classList.toggle('b'); // (V8.2) the same entrance under two names in turn: another name starts it afresh by itself (it took a style pass of its own)
   $('uDesc').textContent = updKind ? UPD_KINDS[updKind].d + ' · ' + shown + '개' : '키워드를 누르면 그 종류의 업데이트만 모아 봐요.';
 }

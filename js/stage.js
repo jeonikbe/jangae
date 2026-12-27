@@ -414,18 +414,21 @@ function buildHud(L) {
   }));
 }
 // a one-shot class on a plate (hit, heal): restarted if it is already running, taken off when it has played
-function platePulse(P0, cls, ms) {
-  const pl = P0.pl;
-  pl.classList.remove('hit', 'heal'); void pl.offsetWidth; pl.classList.add(cls);
-  clearTimeout(P0.pulseT); P0.pulseT = setTimeout(() => pl.classList.remove(cls), ms);
+// (V8.2) all the plates of one event together (L: [plate, class, ms]): the page is laid out once for them, not once for each fighter hit
+function platePulse(L) {
+  if (!L.length) return;
+  for (const [P0] of L) P0.pl.classList.remove('hit', 'heal');
+  void hudEl.offsetWidth;
+  for (const [P0, cls, ms] of L) { const pl = P0.pl; pl.classList.add(cls); clearTimeout(P0.pulseT); P0.pulseT = setTimeout(() => pl.classList.remove(cls), ms); }
 }
 function hudSet(s, n) {
   if (!s) return;
+  const pulse = [];
   for (const id of Object.keys(plates)) {
     const f = s[id]; if (!f) continue;
     const P0 = plates[id];
     const hp = clamp(f.hp / f.maxHp, 0, 1), ce = f.maxCe ? clamp(f.ce / f.maxCe, 0, 1) : 0;
-    if (P0.lastHp !== undefined && !REDUCE) { if (f.hp < P0.lastHp - 0.5) platePulse(P0, 'hit', 460); else if (f.hp > P0.lastHp + 0.5) platePulse(P0, 'heal', 760); }
+    if (P0.lastHp !== undefined && !REDUCE) { if (f.hp < P0.lastHp - 0.5) pulse.push([P0, 'hit', 460]); else if (f.hp > P0.lastHp + 0.5) pulse.push([P0, 'heal', 760]); }
     P0.lastHp = f.hp;
     P0.hp.querySelector('.fill').style.width = (hp * 100).toFixed(1) + '%';
     P0.hp.querySelector('.ghost').style.width = (hp * 100).toFixed(1) + '%';
@@ -453,6 +456,7 @@ function hudSet(s, n) {
       }
     }
   }
+  platePulse(pulse);
   if (n !== undefined) $('turn').textContent = Math.max(1, n) + '턴';
   // the picture's edge goes red while one of my own fighters is nearly done (only when I am playing a side)
   const mine = typeof battle !== 'undefined' && battle && battle.side !== null && !battle.done ? battle.L[battle.side] : null;
@@ -533,8 +537,7 @@ function setCap(who, title, line) {
   capEl.style.setProperty('--wc', lead && CSSC[lead] ? CSSC[lead] : '#3a3f5c'); // the band's edge takes the speaker's colour
   capEl.querySelector('.ttl').textContent = title || '';
   capEl.querySelector('.txt').textContent = line || '';
-  fitCap();
-  capEl.classList.remove('in'); void capEl.offsetWidth; capEl.classList.add('in');
+  capEl.classList.remove('in'); fitCap(); capEl.classList.add('in'); // (V8.2: fitCap has the page laid out; it was done once more to start the line's slide again)
 }
 // (V7.4) the whole line is there to read: one too long for its box is set smaller and in more lines (on a phone one line in eight used to end in 「…」)
 function fitCap() {
@@ -546,5 +549,5 @@ function fitCap() {
 function capEvent(e) {
   let d;
   try { d = describe(e); } catch (err) { d = { who: e.a, title: '', line: '' }; }
-  if (d && (d.title || d.line)) setCap(d.who, d.title, d.line);
+  if (d && (d.title || d.line)) { setCap(d.who, d.title, d.line); return true; } // (true: the page has just been laid out)
 }

@@ -10,6 +10,10 @@ function pickArena(seed, env) {
 }
 function showWhere(id) { $('where').textContent = envOf(id).name; }
 
+// (V8.2) the portraits are fetched while the menu is looked at: the pickers, the VS screen and the cut-ins used to open with empty frames on a slow line
+const PICS = [];
+window.addEventListener('load', () => { for (const id of PLAY()) if (/^img/.test(IMG[id])) { const p = new Image(); p.src = IMG[id]; PICS.push(p); } });
+
 /* ---------- a fight: run the engine, stage its events, stop for the player's pick ---------- */
 let battle = null, pickCancel = null, pickResolve = null, pickFoe = null;
 let mode = { kind: 'quick', title: '빠른 대전', back: 'quick', env: 'school', tags: [] };
@@ -68,7 +72,7 @@ async function startBattle(L, opts, seed, picks) {
         const pk = await askPick(battle.res.pending);
         if (id !== runId || !pk) return;
         battle.ctl.picks.push(pk);
-        battle.res = simulate(battle.seed, false, battle.L, runOpts());
+        battle.res = battle.res.go ? battle.res.go() : simulate(battle.seed, false, battle.L, runOpts()); // (V8.2) on from where it stopped; after an answer to a domain or a second move, all of it again
         for (let j = battle.ev.length; j < battle.res.ev.length; j++) battle.ev.push(battle.res.ev[j]);
         continue;
       }
@@ -156,7 +160,6 @@ function renderSkills(p) {
   skillsEl.classList.remove('picked');
   skillsEl.classList.toggle('wait', !p);
   dockEl.classList.toggle('wait', !p); // (V5.2) off my turn the hand is hidden and the narration takes its place (it keeps its space, so nothing moves)
-  fitCap(); // (V7.4) its box has just changed
   if (!p) {
     // face down while the other side moves (invisible: they only hold the hand's height)
     $('skWho').textContent = battle && battle.pvp ? '곧 다음 차례예요' : '상대의 차례'; $('skSub').textContent = '부적을 길게 누르면 설명이 나와요'; // (V6.3) 2인 has no AI side
@@ -164,10 +167,11 @@ function renderSkills(p) {
     if (lead) { skillsEl.style.setProperty('--c', CSSC[lead]); $('skFace').dataset.c = lead; }
     for (let n = 0; n < lastCount; n++) { const b = el('button', 'sk back'); b.type = 'button'; b.disabled = true; b.tabIndex = -1; const k = el('span', 'k', '부'); b.append(k); skRow.append(b); }
     for (let n = 0; n < 2; n++) { const b = el('button', 'ut back'); b.type = 'button'; b.disabled = true; b.tabIndex = -1; skUt.append(b); }
+    fitCap(); // (V7.4) its box has just changed
     return;
   }
   lastFace = me;
-  skillsEl.classList.remove('myturn'); void skillsEl.offsetWidth; skillsEl.classList.add('myturn'); // the hand opens: its header lights up for a beat
+  skillsEl.classList.remove('myturn');
   const snap = p.s || battle.ev[battle.ev.length - 1].s, s = snap[me];
   // only the basic strike left: why (고함 locks it too)
   const forced = p.opts.length !== 1 ? '' : s.bind > 0 ? '고함에 눌려 이번엔 기본 공격만 쓸 수 있어요' : s.burnout > 0 ? '허둥대서 이번엔 기본 공격만 쓸 수 있어요' : '이번엔 기본 공격만 쓸 수 있어요';
@@ -219,6 +223,8 @@ function renderSkills(p) {
     b.addEventListener('click', () => choose(o, p, b));
     skUt.append(b); n++;
   }
+  // (V8.2) last, so that the page is laid out once for the whole hand (it was three times): the caption's box has just changed (V7.4), and the hand opens: its header lights up for a beat
+  fitCap(); void skillsEl.offsetWidth; skillsEl.classList.add('myturn');
 }
 // V50.3: hold a talisman down (or rest the mouse on it) to read what it does — the 도감's own entry for it (so the words and the
 // numbers are the codex's), and why it is sealed. Sealed talismans let the pointer through to the hand, so they can be read too.
@@ -464,7 +470,7 @@ function skipToEnd() {
   for (const id of battle.L[1 - end.w]) if (!F[id].down) layDown(F[id], true);
   for (const id of battle.L[0].concat(battle.L[1])) if (F[id].down) layDown(F[id], true); // one caught mid-fall (V50.1: the knees go first) lies flat too
   for (const id of battle.L[end.w]) { const f = F[id]; if (!f.down) { f.hold = true; f.to(P[SPEC[id].win], 300).then(() => startCheer(f)); } }
-  capEvent(end);
+  // (V8.2) the last event gets no caption here: the result hides the dock it would stand in before it is ever drawn
   battle.done = true; ST.live = false;
   finishBattle(end);
 }

@@ -464,7 +464,7 @@ async function cutin(id, kanji, kr, colorId, right) {
   cutEl.style.setProperty('--cc', CSSC[colorId || id] || '#fff');
   cutEl.classList.toggle('r', right === undefined ? teamOfFighter(id) === 1 : !!right);
   cutEl.hidden = false;
-  for (const el of cutEl.querySelectorAll('.band, .cimg, .ctext')) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  { const L = cutEl.querySelectorAll('.band, .cimg, .ctext'); for (const el of L) el.style.animation = 'none'; void cutEl.offsetWidth; for (const el of L) el.style.animation = ''; } // (V8.2: laid out once for the three)
   snd('cut');
   try { await wait(1150); } finally { cutEl.hidden = true; }
 }

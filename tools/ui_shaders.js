@@ -1,9 +1,10 @@
 // node ui_shaders.js <site> <lite 0|1> [seconds]: is every shader a fight needs made ahead of time (app/boot.js WARM)? Fights with everyone in them, played fast; prints
-// each shader made in the middle of one, with the event it was made for and what sets it apart from the others of its type. One made as a fight is set up (intro) is no hitch
+// each shader made in the middle of one, with the event it was made for and what sets it apart from the others of its type. One made as a fight is set up (intro) is no hitch.
+// (V8.2) perf.slow = 0: steps of 50 ms looked like a slow device, the glow was dropped after a second and a half and its passes were never looked at
 const path = require('path'), site = path.resolve(process.argv[2]), lite = +process.argv[3], T = 1000 * (+process.argv[4] || 60), { open } = require('./page.js');
 (async () => {
   const { page, errs, close } = await open(site, { w: 390, h: 844, lite: !!lite }), t0 = Date.now();
-  const run = n => page.evaluate(async n => { for (let k = 0; k < n && !(battle && battle.done); k++) { __step(1, 50); for (let q = 0; q < 12; q++) await null; } return !!battle && battle.done; }, n);
+  const run = n => page.evaluate(async n => { for (let k = 0; k < n && !(battle && battle.done); k++) { perf.slow = 0; __step(1, 50); for (let q = 0; q < 12; q++) await null; } return !!battle && battle.done; }, n);
   const N0 = await page.evaluate(() => { window.__log = []; const P = renderer.info.programs, push = P.push; P.push = function (p) { const e = battle && battle.at ? battle.ev[battle.at - 1] : null; __log.push({ at: e ? e.t + ' ' + (e.mv || '') + ' ' + (e.a || '') : curView, key: p.cacheKey }); return push.apply(this, arguments); }; return P.length; });
   await run(120); const ahead = await page.evaluate(() => { const n = __log.length; __log.length = 0; setAdmin(true); return n; });
   const ids = await page.evaluate(() => IDS.slice()), L = []; for (let i = 0; i < ids.length; i += 4) { const q = ids.slice(i, i + 4); while (q.length < 4) q.push(ids.find(x => !q.includes(x))); L.push([q.slice(0, 2), q.slice(2)]); }

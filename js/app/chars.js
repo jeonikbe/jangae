@@ -59,18 +59,19 @@ function applyModelPose() {
   else f.stance(400);
 }
 function renderChars() {
-  const tabs = $('chTabs'); tabs.textContent = '';
   const locked = lockedIds();
   if (chSel !== 'rules' && (chSel === 'locked' ? !locked.length : !IDS.includes(chSel) || LOCKED(chSel))) chSel = strongOrder()[0];
-  for (const id of strongOrder().concat(locked.length ? ['locked'] : [], ['rules'])) {
+  // (V8.2) a tab is made again only when its name changed; which one is open is only marked
+  patchList($('chTabs'), strongOrder().concat(locked.length ? ['locked'] : [], ['rules']).map(id => [id + '\n' + (FX[id] ? shortOf(id) : ''), () => {
     const b = el('button', 'ct' + (id === 'rules' || id === 'locked' ? ' rule' : '')); b.type = 'button'; b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', String(chSel === id));
+    b.dataset.id = id;
     if (id === 'rules') { const a = el('span', 'av rule', '규'); b.append(a, el('span', '', '공통 규칙')); }
     else if (id === 'locked') b.append(el('span', 'av rule q', '?'), el('span', '', '미출시'));
     else { b.style.setProperty('--fc', FX[id].col); b.append(avatar(id), el('span', '', shortOf(id))); }
     b.addEventListener('click', () => { chSel = id; chComp = null; chPose = 'stance'; renderChars(); hideCast(); measureInsets(); applyView(); if (id !== 'rules' && id !== 'locked') modelScene(id); else rosterScene(); $('chScroll').scrollTop = 0; });
-    tabs.append(b);
-  }
+    return b;
+  }]));
+  for (const b of $('chTabs').children) b.setAttribute('aria-selected', String(b.dataset.id === chSel));
   const hero = $('chHero'); hero.textContent = '';
   document.querySelectorAll('#chBody .fighter-card, #chBody .common').forEach(x => x.classList.remove('show'));
   const old = $('chExtra'); if (old) old.remove();
@@ -112,7 +113,7 @@ function renderChars() {
     const d = el('div'); d.append(el('small', '', k), el('b', '', v)); qs.append(d);
   }
   extra.append(qs);
-  const card = $('card-' + id); if (card) card.classList.add('show');
+  const card = $('card-' + id); if (card) { card.classList.add('show'); layLater([card], 1); }
   if (matrix && matrix[id]) {
     const opp = PLAY().filter(x => x !== id && matrix[id][x] !== undefined).sort((x, y) => matrix[id][y] - matrix[id][x]);
     const hard = opp; // (V5.7) 특급 count among the hard ones too (V77–V5.6 they were left out below 특급)
@@ -139,7 +140,7 @@ function renderDex() {
   $('dSub').textContent = DEX_SUB[dexTab];
   $('mCtl').hidden = dexTab !== 'char';
   if (dexTab === 'char') renderChars();
-  else if (dexTab === 'rate') { renderRate(); renderCmp(); }
+  else if (dexTab === 'rate') { renderRate(); renderCmp(); layLater([$('rateMat').closest('.card')], 1); } // (V8.2) the table, far below, is half of the work (its card, not the table's own box: that would forget how far it was scrolled)
   else { renderRec(); renderSaves(); }
 }
 function dexScene() {

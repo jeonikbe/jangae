@@ -95,19 +95,23 @@ const pixelRatio = () => (LITE ? LITE_PR[perf.lite] : perf.step >= 2 ? 1 : PR);
    too small to see, one every fifth of a second from the first second on the menu. (Which kinds there are: tools/ui_shaders.js.) */
 const WARM = () => {
   const one = m => new THREE.Mesh(PLANE, m), many = m => new THREE.InstancedMesh(PLANE, m, 1), flat = o => new THREE.MeshBasicMaterial(o), two = { side: THREE.DoubleSide }, back = { side: THREE.BackSide }, pic = { map: TEX.dot };
-  return [() => glowSprite(0, 1), () => new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({ fog: false }, pic))), () => one(flat({})), () => one(addMat(0)), () => one(flat(Object.assign({}, two, pic))), () => one(flat(back)), () => many(flat({})), () => one(toonRim(0, two)), () => one(toonRim(0, pic)), () => many(toon(0)), () => one(toon(0, Object.assign({}, back, pic)))]
-    .concat(Object.keys(RIM_KIND).map(k => () => one(rimMat(k, 0))), LITE ? [] : [() => many(flat(back)), () => many(flat(pic)), () => one(toon(0, two)), () => many(toon(0, two)), () => new THREE.Line(PLANE, new THREE.LineBasicMaterial({ color: 0 }))]);
+  return [() => glowSprite(0, 1), () => new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({ fog: false }, pic))), () => one(flat({})), () => one(addMat(0)), () => one(flat(Object.assign({}, two, pic))), () => one(flat(back)), () => many(flat({})), () => one(toonRim(0, two)), () => one(toonRim(0, pic)), () => many(toon(0)), () => one(toon(0, Object.assign({}, back, pic))),
+    // (V8.2) what a hand holds (it was ready only if somebody on the menu's stage held the like); and what used to be made while the page loaded: the domains' sets, the balls' skins
+    () => one(toonRim(0)), () => { domSet('void'); domSet('swords'); return true; }, () => { domSet('toilet'); return true; }, () => { ballSkin('ball'); ballSkin('soccer'); return true; }]
+    .concat(Object.keys(RIM_KIND).map(k => () => one(rimMat(k, 0))), LITE ? [] : [warmImpact, () => many(flat(back)), () => many(flat(pic)), () => one(toon(0, two)), () => many(toon(0, two)), () => new THREE.Line(PLANE, new THREE.LineBasicMaterial({ color: 0 }))]);
 };
+// (V8.2) the impact pass too: the first big blow of every visit stood still for it. Drawn into the buffer that nothing shows
+const warmImpact = () => { if (impactPass) { impactPass.renderToScreen = false; impactPass.render(renderer, composer.writeBuffer, composer.readBuffer); renderer.setRenderTarget(null); } return true; };
 const warm = { list: null, t: 1, on: null };
 function warmStep(rdt) {
   warm.on = null;
   if (warm.list && !warm.list.length) return;
   if ((warm.t -= rdt) > 0) return;
   if (!warm.list) warm.list = WARM();
-  warm.t = 0.2; const o = warm.on = warm.list.shift()();
+  warm.t = 0.2; const o = warm.on = warm.list.shift()(); if (o === true) return;
   o.frustumCulled = false; o.scale.setScalar(1e-4); o.position.copy(cam.look); scene.add(o);
 }
-function warmDone() { const o = warm.on; if (!o) return; scene.remove(o); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
+function warmDone() { const o = warm.on; if (!o || o === true) return; scene.remove(o); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); }
 function setLite(on) {
   on = !!on;
   LITE = on; REDUCE = REDUCE_OS || on;
@@ -143,6 +147,8 @@ function boot() {
   buildCast();
   setTheme('school');
   resize();
+  // (V8.2) one body first, and the graphics driver is asked for the shaders of what is on the screen: it makes them while the other bodies are built (the first picture stood waiting for them). What is hidden is
+  // left out (three.js would ask for all of it); 최적화 모드 has too few shaders to gain by it
   showScreen('home');
   camCut(new V3(0, 6, 18), new V3(0, 1.2, 0));
   let last = performance.now();

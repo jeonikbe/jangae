@@ -50,7 +50,7 @@ async function doMarch(A, D, e) {
   go(A.stance(260)); A.hold = false;
 }
 // (V7.4, the user) 국회의사당: broad steps, a row of tall columns under a flat roof, the green dome on its drum. Its front looks along +z
-function assemblyMesh() {
+const assemblyMesh = whole(() => {
   const g = new THREE.Group(), stone = gagMat(0xd9d5c9), pale = gagMat(0xf0ece0), shade = gagMat(0x4a5260), roof = gagMat(0xc9c4b6), green = gagMat(0x6fa08e), green2 = gagMat(0x568474), add = (geo, m, x, y, z, k) => { const p = k ? outlined(geo, m, k) : new THREE.Mesh(geo, m); p.position.set(x, y, z); g.add(p); return p; }, box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
   for (let i = 0; i < 4; i++) add(box(9.6 - i * 0.5, 0.16, 4.6 - i * 0.42), i % 2 ? pale : stone, 0, 0.08 + i * 0.16, i * -0.05, i ? 0 : 1.012);
   add(box(7.2, 2.5, 2.5), shade, 0, 1.85, -0.25, 1.015); // the hall behind the columns, its windows dark
@@ -63,7 +63,7 @@ function assemblyMesh() {
   for (let i = 0; i < 10; i++) { const r = add(new THREE.TorusGeometry(1.73, 0.022, 4, 18, Math.PI), green2, 0, 4.18, -0.1); r.rotation.y = i / 10 * Math.PI; r.scale.y = 0.82; } // its ribs
   add(new THREE.CylinderGeometry(0.2, 0.26, 0.16, 14), green2, 0, 5.62, -0.1);
   return g;
-}
+});
 // 계엄령: 국회의사당 rises out of the ground behind the target, he reads it out through the megaphone, and everything stops
 async function doMartial(A, D, e) {
   if (!e.copied && !seenCut.has('eunwooMl')) { seenCut.add('eunwooMl'); await cutin('eunwoo', '', '계엄령', 'eunwoo', teamOfFighter(A.id) === 1); }

@@ -12,7 +12,15 @@ function lipsMark(g, x, y, k, rot) {
   g.beginPath(); g.moveTo(-13, 2); g.quadraticCurveTo(0, 14, 13, 2); g.quadraticCurveTo(0, 6, -13, 2); g.fill();
   g.restore();
 }
+// (V8.2) painted the first time it is drawn (three.js asks a texture for its picture then): under a photo face, and all but 원자이 wear one,
+// the four were never seen, and held 4 MB a body
 function drawFace(s, expr) {
+  const t = new THREE.Texture(); let c = null;
+  Object.defineProperty(t, 'image', { get: () => c || (c = paintFace(s, expr)), set: v => { c = v; } });
+  t.needsUpdate = true;
+  return t;
+}
+function paintFace(s, expr) {
   return canvasTex(512, 512, (g, W, H) => {
     g.clearRect(0, 0, W, H);
     const ink = '#17121a', eyeY = faceY(90) * H, browY = faceY(76) * H, mouthY = faceY(118) * H;
@@ -112,7 +120,7 @@ function drawFace(s, expr) {
       g.strokeStyle = 'rgba(150,80,70,.9)'; g.lineWidth = 5;
       g.beginPath(); g.moveTo(faceX(9) * W, faceY(113) * H); g.lineTo(faceX(14) * W, faceY(124) * H); g.stroke();
     }
-  });
+  }).image;
 }
 // the head (V7.2): a sphere made narrower, the cheeks running down into a round chin that stands forward under the brow, the nape
 // drawn in. Moves v, a point of the sphere, to where it belongs. jaw: how much the face narrows; w: its half width at the eyes / R

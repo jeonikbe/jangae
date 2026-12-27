@@ -451,7 +451,9 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
     }).join(', '), cap: (g, i) => SLOT_CAP[g][i]
   };
   const keys = Object.keys(H), vals = keys.map(k => H[k]);
-  const html = CODEX_T.replace(/\{\{(.*?)\}\}/g, (_, e) => String(new Function(...keys, 'return ' + e)(...vals)));
+  // (V8.2) all of them compiled as one function: one each (558) was most of the time this took
+  const RX = /\{\{(.*?)\}\}/g, out = new Function(...keys, 'return [' + Array.from(CODEX_T.matchAll(RX), m => '(' + m[1] + ')').join() + ']')(...vals); let at = 0;
+  const html = CODEX_T.replace(RX, () => String(out[at++]));
   $('chBody').innerHTML = html.replace(/<h3 id="codexName-/g, '<h3 class="cname" id="codexName-');
   // each card in its fighter's colours
   for (const id of IDS) { const c = $('card-' + id); if (c) { c.style.setProperty('--fc', FX[id].col); c.style.setProperty('--fh', FX[id].hi); c.style.setProperty('--fi', FX[id].ink); } }

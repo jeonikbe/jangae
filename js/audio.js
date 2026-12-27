@@ -3,31 +3,36 @@
    (V6.1) Three buses into one compressor: effects, music, and a shared room (a generated reverb) that both send a little to.
    The effects are layered (a body, a crack, a tail) and vary a little each time; the music is written here as patterns and played
    by a small look-ahead sequencer: a calm theme on the menus, a driving one in a fight. The 소리 switch turns all of it off. */
-const AU = { on: true, ctx: null, master: null, sfx: null, mus: null, room: null, noise: null, bgm: null, song: null };
+const AU = { on: true, ctx: null, master: null, sfx: null, mus: null, room: null, noise: null, bgm: null, song: null, rest: 0 };
 try { if (localStorage.getItem('jjk3d:sound') === '0') AU.on = false; } catch (err) { /* storage unavailable */ }
+/* (V8.2) Making all this takes 0.2 s on a computer (the sound device, the room's noise, the convolver's kernels), and the first tap of a visit stood still for it.
+   It is made in steps while the page settles; a tap that comes sooner makes what is still missing at once, as before. */
+function* auMake() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const a = new AC(); yield;
+  const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
+  AU.master = a.createGain(); AU.master.gain.value = 0.6; AU.master.connect(comp); comp.connect(a.destination);
+  // the room: two seconds of decaying noise, a little different left and right
+  const len = Math.floor(a.sampleRate * 2.2), ir = a.createBuffer(2, len, a.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6 + c * 0.3); yield; }
+  AU.room = a.createConvolver(); AU.room.buffer = ir; yield;
+  const roomOut = a.createGain(); roomOut.gain.value = 0.5; AU.room.connect(roomOut); roomOut.connect(AU.master);
+  AU.sfx = a.createGain(); AU.sfx.gain.value = 1; AU.sfx.connect(AU.master);
+  const sfxSend = a.createGain(); sfxSend.gain.value = 0.16; AU.sfx.connect(sfxSend); sfxSend.connect(AU.room);
+  AU.mus = a.createGain(); AU.mus.gain.value = 0.0001; AU.mus.connect(AU.master);
+  const musSend = a.createGain(); musSend.gain.value = 0.3; AU.mus.connect(musSend); musSend.connect(AU.room);
+  const nl = a.sampleRate, buf = a.createBuffer(1, nl, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < nl; i++) d[i] = Math.random() * 2 - 1;
+  AU.noise = buf; AU.ctx = a; // (last: whoever finds it finds all of it)
+}
+let auGen = null;
+// one step of it; true while there is more to do
+function auStep() { try { auGen = auGen || auMake(); if (!auGen.next().done) return true; } catch (err) { /* audio unavailable */ } auGen = null; return false; }
+document.addEventListener('DOMContentLoaded', () => { const step = () => { if (AU.on && !AU.ctx && auStep()) setTimeout(step, 60); }; setTimeout(step, 0); });
 function au() {
   if (!AU.on) return null;
-  if (!AU.ctx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    try {
-      const a = AU.ctx = new AC();
-      const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.2;
-      AU.master = a.createGain(); AU.master.gain.value = 0.6; AU.master.connect(comp); comp.connect(a.destination);
-      // the room: two seconds of decaying noise, a little different left and right
-      const len = Math.floor(a.sampleRate * 2.2), ir = a.createBuffer(2, len, a.sampleRate);
-      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6 + c * 0.3); }
-      AU.room = a.createConvolver(); AU.room.buffer = ir;
-      const roomOut = a.createGain(); roomOut.gain.value = 0.5; AU.room.connect(roomOut); roomOut.connect(AU.master);
-      AU.sfx = a.createGain(); AU.sfx.gain.value = 1; AU.sfx.connect(AU.master);
-      const sfxSend = a.createGain(); sfxSend.gain.value = 0.16; AU.sfx.connect(sfxSend); sfxSend.connect(AU.room);
-      AU.mus = a.createGain(); AU.mus.gain.value = 0.0001; AU.mus.connect(AU.master);
-      const musSend = a.createGain(); musSend.gain.value = 0.3; AU.mus.connect(musSend); musSend.connect(AU.room);
-      const nl = a.sampleRate, buf = a.createBuffer(1, nl, a.sampleRate), d = buf.getChannelData(0);
-      for (let i = 0; i < nl; i++) d[i] = Math.random() * 2 - 1;
-      AU.noise = buf;
-    } catch (err) { AU.ctx = null; return null; }
-  }
+  if (!AU.ctx) { while (auStep()); if (!AU.ctx) return null; }
   if (AU.ctx.state === 'suspended' && !document.hidden) AU.ctx.resume();
   return AU.ctx;
 }
@@ -144,7 +149,8 @@ function music(kind) {
   if (!a || !AU.mus) return;
   const now = a.currentTime;
   AU.mus.gain.cancelScheduledValues(now); AU.mus.gain.setValueAtTime(Math.max(0.0001, AU.mus.gain.value), now);
-  if (!kind || !AU.on) { AU.mus.gain.setTargetAtTime(0.0001, now, 0.3); return; }
+  // (V8.2) switched off: once the last effect has died away the sound device rests too (it went on playing silence); au() wakes it
+  if (!kind || !AU.on) { AU.mus.gain.setTargetAtTime(0.0001, now, 0.3); clearTimeout(AU.rest); AU.rest = setTimeout(() => { if (!AU.on) a.suspend(); }, 6000); return; }
   const S = SONGS[kind], spb = 60 / S.bpm / 4;
   AU.mus.gain.setTargetAtTime(S.vol, now + 0.05, 0.6);
   const song = { kind, next: now + 0.12, step: 0, timer: 0 };

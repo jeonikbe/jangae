@@ -22,8 +22,10 @@ function ballSkin(kind) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const ph = (x + 0.5) / W * TAU, th = (y + 0.5) / H * Math.PI, o = (y * W + x) * 4; d.set(-Math.cos(ph) * Math.sin(th), Math.cos(th), Math.sin(ph) * Math.sin(th)); let c;
       if (kind === 'soccer') {
-        let a = -9, b = -9, A = null; for (const p of C) { const s = Math.acos(clamp(d.dot(p.v), -1, 1)) * -1 - (p.k ? 0.055 : 0); if (s > a) { b = a; a = s; A = p; } else if (s > b) b = s; }
-        const e = smooth(0.012, 0.034, a - b); c = A.k ? [24, 24, 29] : [lerp(168, 246, e), lerp(168, 246, e), lerp(178, 244, e)];
+        // (V8.2) the two nearest patches of each colour by the dot product, then the angle of those four only (it was worked out for all 32 at every point: the same picture in a third of the time)
+        let b1 = -9, b2 = -9, w1 = -9, w2 = -9; for (const p of C) { const s = d.x * p.v.x + d.y * p.v.y + d.z * p.v.z; if (p.k) { if (s > b1) { b2 = b1; b1 = s; } else if (s > b2) b2 = s; } else if (s > w1) { w2 = w1; w1 = s; } else if (s > w2) w2 = s; }
+        const far = s => -Math.acos(clamp(s, -1, 1)), B1 = far(b1) - 0.055, W1 = far(w1), black = B1 > W1;
+        const e = smooth(0.012, 0.034, black ? B1 - Math.max(W1, far(b2) - 0.055) : W1 - Math.max(B1, far(w2))); c = black ? [24, 24, 29] : [lerp(168, 246, e), lerp(168, 246, e), lerp(178, 244, e)];
       } else {
         const s = Math.min(Math.abs(d.y), Math.abs(d.x), Math.abs(Math.abs(d.x) - 0.7) * 1.35), e = smooth(0.016, 0.03, s), n = 1 + 0.05 * Math.sin(x * 2.1 + y * 1.3) * Math.sin(y * 2.3 - x); c = [lerp(28, 232 * n, e), lerp(18, 112 * n, e), lerp(16, 42 * n, e)];
       }

@@ -72,6 +72,16 @@ outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; scene.add(outer);
 const step = new THREE.Mesh(new THREE.CylinderGeometry(18.6, 18.9, 0.35, 64, 1, true), toon(0x3a3f50));
 step.position.y = -0.1; scene.add(step);
 
+// (V8.2) scenery that only stands there is drawn in one go for each colour, not piece by piece (주술고전: 135 objects to 26, a domain's set 94 to 10): the same
+// pieces in the same places. What is instanced already, see-through or a sprite stays as it was
+function bakeSet(G) {
+  const stay = new Set(), off = [];
+  G.traverse(o => { if (o.isInstancedMesh) stay.add(o); else if (o.isMesh && !o.visible) off.push(o); });
+  for (const o of off) o.parent.remove(o); // (the windows that are not lit)
+  bakeUnit(G, stay);
+  for (const o of G.children) if (o.userData.baked) o.geometry.userData.keep = false; // (they go with the arena: dropArena)
+  const prune = o => { for (const c of o.children.slice()) { prune(c); if (c.type === 'Group' && !c.children.length) o.remove(c); } }; prune(G);
+}
 const themeObj = {};
 function themeGroup(id) {
   if (!themeObj[id]) { themeObj[id] = THEMES[id](); themeObj[id].visible = false; scene.add(themeObj[id]); }
@@ -110,9 +120,15 @@ const rain = (() => {
 })();
 
 /* ---------- domains: the world itself changes ---------- */
+// (V8.2) a domain's set is made when it is first asked for (domSet; on the menu, app/boot.js WARM), not while the page loads: the six took some 28 ms of it
+// here, and three belong to domains that are locked (engine.js DOMAIN_LOCKED)
+const DOM_SET = {}, DOM_MAKE = {};
+const domSet = k => { if (!DOM_SET[k]) bakeSet(DOM_SET[k] = DOM_MAKE[k]()); return DOM_SET[k]; };
+// (the restroom's puddles are made here all the same: see-through things at one distance are drawn in the order they were made, and the particles of fx.js belong over them)
+const PUDDLES = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xc8b02a, transparent: true, opacity: 0.55, depthWrite: false }), 16);
 const domMesh = (geo, mat, parent, x, y, z, ry, o) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; parent.add(m); if (o !== false) { const ol = new THREE.Mesh(geo, OUTL); ol.scale.setScalar(1.03); m.add(ol); } return m; };
 // 모루 지옥 (한길): anvils stand all round the fight and more hang over it on chains
-const voidRings = (() => {
+DOM_MAKE.void = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const spots = []; // [x, y, z, turn, size]
   for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; spots.push([Math.cos(a) * 15.2, 0, Math.sin(a) * 15.2, -a + Math.PI / 2, 1.7]); }
@@ -131,9 +147,9 @@ const voidRings = (() => {
   hung.forEach(([x, yy, z, , s], i) => { q.identity(); sc.set(1, 1, 1); pp.set(x, yy + 0.82 * s + 10, z); M.compose(pp, q, sc); chain.setMatrixAt(i, M); });
   G.add(chain);
   return G;
-})();
+};
 // 소인국 (홍림): a toy town springs up out of the ground — little houses with red roofs everywhere
-const swordField = (() => {
+DOM_MAKE.swords = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const list = [];
   for (let i = 0; i < 70; i++) { const a = rnd(0, TAU), r = Math.sqrt(rnd(0.08, 1)) * 16.5; list.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, rx: 0, rz: 0, ry: rnd(0, TAU), s: rnd(0.6, 1.1) }); }
@@ -144,9 +160,9 @@ const swordField = (() => {
   const meshes = [mk(wall, toon(0xf4ecd8)), mk(roof, toon(0xd84a3a)), mk(door, toon(0x6a4a2a))];
   G.userData = { list, meshes, M: new THREE.Matrix4(), q: new THREE.Quaternion(), e: new THREE.Euler(), s: new V3(), p: new V3() };
   return G;
-})();
+};
 function placeSwords(rise) {
-  const U = swordField.userData;
+  const U = domSet('swords').userData;
   U.list.forEach((o, i) => {
     U.e.set(o.rx, o.ry, o.rz); U.q.setFromEuler(U.e); U.s.setScalar(o.s * Math.max(0.001, rise)); U.p.set(o.x, 0, o.z);
     U.M.compose(U.p, U.q, U.s);
@@ -154,7 +170,6 @@ function placeSwords(rise) {
   });
   for (const m of U.meshes) m.instanceMatrix.needsUpdate = true;
 }
-placeSwords(0);
 // what the PC방 monitors show: a made-up game — a night field, a little hero facing two slimes, bars and a minimap
 const PC_SCREEN_TEX = canvasTex(256, 160, (g, w, h) => {
   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#16224a'); sky.addColorStop(1, '#30508a'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
@@ -172,7 +187,7 @@ const PC_SCREEN_TEX = canvasTex(256, 160, (g, w, h) => {
 });
 // 「밤샘 피시방」 (익배): an all-night PC방 rises round the fight — rows of desks with monitors and gaming chairs,
 // a wall with the shop's sign, lamps hanging low. Nothing in it glows (the screens are kept under the bloom line).
-const garden = (() => {
+DOM_MAKE.garden = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const spots = []; // [x, z, turn]: each seat faces the middle of the fight (its chair on the inner side)
   for (const [r, n, off] of [[13.6, 22, 0], [16.4, 26, 0.12]]) for (let i = 0; i < n; i++) { const a = i / n * TAU + off; spots.push([Math.cos(a) * r, Math.sin(a) * r, Math.atan2(-Math.cos(a), -Math.sin(a))]); }
@@ -209,9 +224,9 @@ const garden = (() => {
   for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = i % 2 ? 15 : 11; q.identity(); pp.set(Math.cos(a) * r, 6.4, Math.sin(a) * r); sc.set(1, 1, 1); M.compose(pp, q, sc); lamp.setMatrixAt(i, M); }
   G.add(lamp);
   return G;
-})();
+};
 // (V66) 「오줌받아라」 (야동): a public restroom rises round the fight — tiled walls, a ring of urinals between stall walls, puddles on the floor
-const toiletRoom = (() => {
+DOM_MAKE.toilet = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const tiles = canvasTex(256, 256, (g, w) => { g.fillStyle = '#efe6c2'; g.fillRect(0, 0, w, w); g.strokeStyle = '#b8ab78'; g.lineWidth = 4; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, w); g.stroke(); g.beginPath(); g.moveTo(0, i * w / 8); g.lineTo(w, i * w / 8); g.stroke(); } });
   tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(14, 3);
@@ -225,7 +240,7 @@ const toiletRoom = (() => {
     domMesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), steel, g, 0, 2.0, -0.1, 0, false);
   }
   // puddles (kept flat and dull: nothing on the floor glows)
-  const pud = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xc8b02a, transparent: true, opacity: 0.55, depthWrite: false }), 16);
+  const pud = PUDDLES;
   const M = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), pp = new V3(), sc = new V3();
   for (let i = 0; i < 16; i++) { const a = rnd(0, TAU), r = rnd(3, 14); pp.set(Math.cos(a) * r, 0.03 + i * 0.001, Math.sin(a) * r); const k = rnd(0.6, 1.6); sc.set(k, k * rnd(0.6, 1), 1); M.compose(pp, q, sc); pud.setMatrixAt(i, M); }
   G.add(pud);
@@ -234,10 +249,10 @@ const toiletRoom = (() => {
   if (document.fonts && document.fonts.load) document.fonts.load('104px "Black Han Sans"').then(() => { drawSign(signTex.image.getContext('2d'), 640, 240); signTex.needsUpdate = true; }).catch(() => {});
   for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.3, m = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.6), new THREE.MeshBasicMaterial({ map: signTex, color: 0xc8c8c8 })); m.position.set(Math.cos(a) * 19.3, 5.4, Math.sin(a) * 19.3); m.lookAt(0, 5.4, 0); G.add(m); }
   return G;
-})();
+};
 // (V5.7) 「사회주의」 (코윤): a grey square rises round the fight — red banners on tall poles, grey blocks behind them,
 // and the same sign three times: 모두 평등 (코윤은 조금 더 평등). Nothing in it glows.
-const socialSquare = (() => {
+DOM_MAKE.social = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const pole = toon(0x8a8c92), flag = toon(0xc8202a, { side: THREE.DoubleSide }), block = toon(0x7a7a82), win = toon(0x4a4a52);
   for (let i = 0; i < 18; i++) {
@@ -263,9 +278,9 @@ const socialSquare = (() => {
     m.position.set(Math.cos(a) * 19.6, 5.2, Math.sin(a) * 19.6); m.lookAt(0, 5.2, 0); G.add(m);
   }
   return G;
-})();
+};
 // (V66) 「광대지옥」 (제웅): a red hell rises round the fight — giant pointy cheekbones jut out of the ground on every side, cracks of red in the floor
-const hellPit = (() => {
+DOM_MAKE.hell = () => {
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const bone = toon(0xe8a888), tip = toon(0x8a1a1a);
   for (const [r, n, h0] of [[16.5, 16, 3], [18.5, 20, 5], [20.5, 24, 7]]) for (let i = 0; i < n; i++) { // (outside where the camera goes)
@@ -280,7 +295,7 @@ const hellPit = (() => {
     m.rotation.x = -Math.PI / 2; m.rotation.z = -a; m.position.set(Math.cos(a) * (r0 + len / 2), 0.03 + i * 0.001, Math.sin(a) * (r0 + len / 2)); G.add(m);
   }
   return G;
-})();
+};
 
 /* ---------- palettes: the arenas' (arenas.js) and the domains' ---------- */
 const ENV = Object.assign({}, ARENA_ENV, {
@@ -294,6 +309,7 @@ const ENV = Object.assign({}, ARENA_ENV, {
   social: { top: 0x4a1418, mid: 0x7a3434, bot: 0xb89088, fog: 0x6a4644, ground: 0x6a6468, outer: 0x4a4448, hs: 0xffe4dc, hg: 0x3a2c2c, hi: 0.82, key: 0.7, stars: 0, near: 24, far: 110, moon: 0, mote: 0xffd0b0 }
 });
 const DOMAIN_ENVS = ['void', 'swords', 'garden', 'toilet', 'hell', 'social'];
+const DOM_DEEP = { void: 7, garden: 16, toilet: 12, hell: 16, social: 16 }; // how far down each set starts
 let envBase = 'school', envName = 'school';
 const envW = { void: 0, swords: 0, garden: 0, toilet: 0, hell: 0, social: 0 };
 const cA = new THREE.Color(), cB = new THREE.Color();
@@ -326,7 +342,7 @@ function setTheme(id) {
   moteStyle(id);
   rain.visible = id === 'rooftop';
   for (const k of DOMAIN_ENVS) envW[k] = 0;
-  voidRings.visible = false; swordField.visible = false; garden.visible = false; toiletRoom.visible = false; hellPit.visible = false; socialSquare.visible = false;
+  for (const k in DOM_SET) DOM_SET[k].visible = false;
   applyEnv(ENV[id], ENV[id], 1);
 }
 // (V63) 최적화 모드 lets go of every arena built so far and of its floor picture (they are made again when next needed):
@@ -373,12 +389,7 @@ function setEnv(name, ms) {
   from.kc = key.color.getHex(); from.mc = moon.material.color.getHex();
   const to = ENV[name] || ENV[envBase];
   const prev = envName; envName = name;
-  if (name === 'void') voidRings.visible = true;
-  if (name === 'swords') swordField.visible = true;
-  if (name === 'garden') garden.visible = true;
-  if (name === 'toilet') toiletRoom.visible = true;
-  if (name === 'hell') hellPit.visible = true;
-  if (name === 'social') socialSquare.visible = true;
+  if (DOM_MAKE[name]) domSet(name).visible = true;
   const w0 = Object.assign({}, envW);
   const dressed0 = DOMAIN_ENVS.includes(prev) ? 0 : 1, dressed1 = DOMAIN_ENVS.includes(name) ? 0 : 1;
   return go(tween(ms || 700, p => {
@@ -388,12 +399,7 @@ function setEnv(name, ms) {
     const g = themeObj[envBase];
     if (g) { const dv = lerp(dressed0, dressed1, p); g.visible = dv > 0.02; g.position.y = -(1 - dv) * 40; }
   }, EASE.inOut).then(() => {
-    if (envName !== 'void') voidRings.visible = false;
-    if (envName !== 'swords') swordField.visible = false;
-    if (envName !== 'garden') garden.visible = false;
-    if (envName !== 'toilet') toiletRoom.visible = false;
-    if (envName !== 'hell') hellPit.visible = false;
-    if (envName !== 'social') socialSquare.visible = false;
+    for (const k in DOM_SET) if (k !== envName) DOM_SET[k].visible = false;
   }));
 }
 function updateWorld(dt, rt) {
@@ -426,12 +432,7 @@ function updateWorld(dt, rt) {
   }
   const rt0 = themeObj.rooftop;
   if (rt0 && rt0.visible) rt0.userData.blink.material.opacity = Math.sin(rt * 3) > 0.2 ? 1 : 0.15;
-  if (voidRings.visible) voidRings.position.y = -7 * (1 - EASE.out(envW.void));
-  if (swordField.visible) placeSwords(EASE.out(envW.swords));
-  if (garden.visible) garden.position.y = -16 * (1 - EASE.out(envW.garden)); // the PC방 rises out of the floor
-  if (toiletRoom.visible) toiletRoom.position.y = -12 * (1 - EASE.out(envW.toilet)); // (V66) the restroom rises out of the floor
-  if (hellPit.visible) hellPit.position.y = -16 * (1 - EASE.out(envW.hell));      // (V66) the cheekbones jut up out of hell
-  if (socialSquare.visible) socialSquare.position.y = -16 * (1 - EASE.out(envW.social)); // (V5.7) the square rises out of the floor
+  for (const k in DOM_SET) if (DOM_SET[k].visible) { if (k === 'swords') placeSwords(EASE.out(envW.swords)); else DOM_SET[k].position.y = -DOM_DEEP[k] * (1 - EASE.out(envW[k])); } // it rises out of the floor (소인국's houses grow)
   const col = themeObj.colony;
   if (col && col.visible) col.userData.dome.material.uniforms.t.value = rt;
 }

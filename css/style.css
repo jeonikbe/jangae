@@ -661,10 +661,12 @@ body.paused #game::after{content:"멈춤";position:absolute;left:50%;top:38%;z-i
 .view.enter .panel{animation:panelIn .42s var(--ease) both}
 .view.enter .mm{animation:itemIn .44s var(--ease) both}
 .view.enter .mm:nth-child(1){animation-delay:.07s}.view.enter .mm:nth-child(2){animation-delay:.14s}.view.enter .mm:nth-child(3){animation-delay:.21s}.view.enter .mm:nth-child(4){animation-delay:.28s}
-.view.enter .home-t>*{animation:itemIn .5s var(--ease) both}
-.view.enter .home-t>:nth-child(2){animation-delay:.08s}.view.enter .home-t>:nth-child(3){animation-delay:.16s}
-.view.enter .abar,.view.enter .scroll>*,.view.enter .tabs,.view.enter .actions{animation:itemIn .4s var(--ease) both}
-.view.enter .scroll>:nth-child(1){animation-delay:.06s}.view.enter .scroll>:nth-child(2){animation-delay:.11s}.view.enter .scroll>:nth-child(3){animation-delay:.16s}.view.enter .scroll>:nth-child(n+4){animation-delay:.2s}
+/* (V8.2) the pieces by name, and their delays on the pieces themselves: with `.view.enter .scroll>*` the browser worked out every element of the screen again when the class came on or off */
+.scroll>*{--d:.2s}.home-t>*{--d:0s}.home-t>:nth-child(2){--d:.08s}.home-t>:nth-child(3){--d:.16s}
+.scroll>:nth-child(1){--d:.06s}.scroll>:nth-child(2){--d:.11s}.scroll>:nth-child(3){--d:.16s}
+.view.enter .home-t>:is(.brush,h1,.sub){animation:itemIn .5s var(--ease) var(--d) both}
+.view.enter .scroll>:is(.seg,.teams2,.card,.tour-link,.champ,.pane,.upd-tl,.fine){animation:itemIn .4s var(--ease) var(--d) both}
+.view.enter .abar,.view.enter .tabs,.view.enter .actions{animation:itemIn .4s var(--ease) both}
 .view.enter .actions{animation-delay:.12s}
 @keyframes panelIn{from{opacity:0;transform:translateY(26px)}}
 @keyframes itemIn{from{opacity:0;transform:translateY(12px)}}
@@ -1023,9 +1025,13 @@ body.paused #game::after{content:"멈춤";position:absolute;left:50%;top:38%;z-i
 .upd.top .upd-t{color:var(--ink)}
 .upd.top .upd-g{border-left-color:rgba(27,20,22,.3)}
 .upd.top .upd-n li::marker{color:var(--cin)}
+/* (V8.2) not laid out yet, unless in view (main.js layLater) */
+.later{content-visibility:auto;contain-intrinsic-height:auto 290px;overflow-clip-margin:30px} /* (the height only: a width as well pushed the list past the edge of a 360px screen for that moment) */
 /* coming in: when the screen opens, and again for the cards a keyword shows */
 .view.enter .upd{animation:itemIn .4s var(--ease) both;animation-delay:calc(.14s + var(--i,0) * .045s)}
 .upd-tl.re .upd{animation:itemIn .3s var(--ease) both;animation-delay:calc(var(--i,0) * .035s)}
+.upd-tl.re.b .upd{animation-name:itemIn2}
+@keyframes itemIn2{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.view.enter .upd,.upd-tl.re .upd{animation-duration:.01s!important;animation-delay:0s!important}}
 body.lite .view.enter .upd,body.lite .upd-tl.re .upd{animation-duration:.01s!important;animation-delay:0s!important}
 /* ---------- V50.2: a phone on its side (short and wide): the fight stays in view ----------
@@ -1114,9 +1120,9 @@ body.lite .view.enter .upd,body.lite .upd-tl.re .upd{animation-duration:.01s!imp
   .plate.heal .bar.hp::before,
   .view.enter .panel,
   .view.enter .mm,
-  .view.enter .home-t>*,
+  .view.enter .home-t>:is(.brush,h1,.sub),
   .view.enter .abar,
-  .view.enter .scroll>*,
+  .view.enter .scroll>:is(.seg,.teams2,.card,.tour-link,.champ,.pane,.upd-tl,.fine),
   .view.enter .tabs,
   .view.enter .actions,
   .skills.myturn .sk-who b,
@@ -1135,7 +1141,7 @@ body.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 /* (V63) a note on the arena cards: 최적화 모드 always fights on its own stage */
 .lite-only{display:none}
 body.lite .lite-only{display:block}
-body.lite #cutin .cimg,body.lite #cutin .ctext,body.lite .chip,body.lite .sk,body.lite .ut,body.lite .rs-in,body.lite .rs-seal,body.lite .cap.in .cbody,body.lite .sk.chosen .stamp,body.lite .ut.chosen .stamp,body.lite .turn.tick,body.lite .cap.in .who,body.lite .rs-tile,body.lite .rs-q,body.lite .rs-board,body.lite .rb-bar i,body.lite .ft,body.lite .ft.out,body.lite .sk-tip,body.lite .chip-pop,body.lite #rsTitle,body.lite #rsTitle::after,body.lite .rs-btns .btn,body.lite .plate.hit .face,body.lite .plate.hit .bar.hp .fill,body.lite .plate.hit .vhp,body.lite .plate.heal .vhp,body.lite .plate.heal .face,body.lite .plate.heal .bar.hp::before,body.lite .view.enter .panel,body.lite .view.enter .mm,body.lite .view.enter .home-t>*,body.lite .view.enter .abar,body.lite .view.enter .scroll>*,body.lite .view.enter .tabs,body.lite .view.enter .actions,body.lite .skills.myturn .sk-who b,body.lite .skills.myturn .sk-face{animation-duration:.01s!important;animation-delay:0s!important}
+body.lite #cutin .cimg,body.lite #cutin .ctext,body.lite .chip,body.lite .sk,body.lite .ut,body.lite .rs-in,body.lite .rs-seal,body.lite .cap.in .cbody,body.lite .sk.chosen .stamp,body.lite .ut.chosen .stamp,body.lite .turn.tick,body.lite .cap.in .who,body.lite .rs-tile,body.lite .rs-q,body.lite .rs-board,body.lite .rb-bar i,body.lite .ft,body.lite .ft.out,body.lite .sk-tip,body.lite .chip-pop,body.lite #rsTitle,body.lite #rsTitle::after,body.lite .rs-btns .btn,body.lite .plate.hit .face,body.lite .plate.hit .bar.hp .fill,body.lite .plate.hit .vhp,body.lite .plate.heal .vhp,body.lite .plate.heal .face,body.lite .plate.heal .bar.hp::before,body.lite .view.enter .panel,body.lite .view.enter .mm,body.lite .view.enter .home-t>:is(.brush,h1,.sub),body.lite .view.enter .abar,body.lite .view.enter .scroll>:is(.seg,.teams2,.card,.tour-link,.champ,.pane,.upd-tl,.fine),body.lite .view.enter .tabs,body.lite .view.enter .actions,body.lite .skills.myturn .sk-who b,body.lite .skills.myturn .sk-face{animation-duration:.01s!important;animation-delay:0s!important}
 body.lite .num,body.lite .num.tag,body.lite #callout.on,body.lite #cutin .band,body.lite .vs-side,body.lite .vs-k,body.lite .vs-where{animation-name:holdFade!important;animation-timing-function:linear!important}
 /* (V7) an endless animation must be switched off, not made .01s long: the ring round the face of whoever's turn it is (and the
    last of an HP bar) ran a hundred times a second, flickering and repainting without a stop */

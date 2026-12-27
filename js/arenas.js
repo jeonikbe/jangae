@@ -222,6 +222,7 @@ const THEMES = {
     G.add(inst(new THREE.ConeGeometry(1, 1, 7), tree, around(44, 24, 46, (x, z) => { const h = rnd(7, 15); return { x, z, y: h / 2, sx: h * 0.22, sy: h, sz: h * 0.22 }; })
       .filter(o => !(o.z > 0 && Math.abs(Math.atan2(o.x, o.z)) < 0.62))));
     G.add(inst(new THREE.ConeGeometry(1, 1, 9), toon(0x0a0f14), around(14, 90, 130, (x, z) => { const h = rnd(18, 40); return { x, z, y: h / 2 - 2, sx: h * 1.4, sy: h, sz: h * 1.4 }; })));
+    bakeSet(G); // (V8.2: world.js; the other arenas are instanced nearly whole)
     return G;
   },
   shibuya: () => {

@@ -29,6 +29,31 @@ label in a saved game into the new one):
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 | | | | | V8 | V7.5, the V8.1 of 12.24 (folded into it) |
 | | | | | V8.1 | the one of 12.26 (its fourth part: 12.27) |
+| | | | | V8.2 | the one of 12.27 |
+
+V8.2 (the user, 2026.12.27: optimise everything: fights, AI 매칭, 도감, 업데이트, the code, 최적화 모드, 관리자 모드, how the game answers). Nothing else changes: no rule, number or text, golden and manual the same as V8.1's, PRE stands. Old and new measured turn about on one laptop (its cores make one run up to 2.5 times slower than the next: trust the ratios):
+
+| | V8.1 | V8.2 |
+|---|---|---|
+| a frame of a fight, normal mode, 390x844 (1:1, 3:3) | 18.1–18.5, 19.2–19.3 ms | 6.7–7.0, 7.6–8.1 ms |
+| the first fight of a visit starts in | 311–334 ms | 65–74 ms |
+| 업데이트 opened again (normal, 최적화, 관리자) | 87, 42, 65–75 ms | 12–18, 8, 9–12 ms |
+| 도감 opened again, its 승률 | 11–15, 27–33 ms | 7–8, 16 ms |
+| 도감's 승률 in 관리자 모드 | 33–41 ms | 17–19 ms |
+| a fight of the 1000판 (1:1, 3:3) | 0.55, 2.0 ms | 0.37, 1.3 ms |
+| the page up, 7 loads each | 1476 ms | 1306 ms |
+
+- Drawing (`core.js`): after every render into the multisampled buffer three.js brought depth and stencil down as well as colour, twice a frame, and the stencil made the driver wait for the card. Only colour now (`main.render` in `setupBloom` turns `depthBuffer` and `stencilBuffer` off after `setRenderTarget`; another three.js version needs another look), the scene always into the same buffer, the second one plain. Buffers about 80 → 44 bytes a pixel. A device that used to lose the glow after a second and a half may keep it now.
+- 최적화 모드 draws a frame as fast as before (0.5 to 0.7 ms: nothing left to take). It gains in the menus and the fights worked out.
+- Scenery that only stands there is one mesh a colour (`bakeSet`, world.js), and so is a rigid prop (`whole(make)`, gag.js: built the same every time, nobody may touch its pieces). A few edge pixels move by a rounding. A domain's set is made when first asked for (`DOM_MAKE`, `domSet`; see-through things in one must be made at load to be drawn under the particles: `PUDDLES`).
+- `WARM` (boot.js) also makes the impact pass, the surface of hand-held things, the domains' sets and the balls' skins on the menu: the first big blow of a visit stood still 40 to 100 ms.
+- Engine: `TUNE` and a fighter are made by constructors that name their fields; every entry of `MOVES` has the same fields (a new field has to be added to that list); the AI's list of options leaves out what only the page reads. **A snapshot (`e.s[id]`) may be shared by several events now: never write into one.** `simulate()` that stops for a turn's own move returns `go()`: with the pick added it carries on instead of playing all of it again (battle.js).
+- 도감 「이 기기에서 다시 계산」: up to four helper threads run engine.js itself (`manyFights`, records.js); where none may be started the page does it in slices. Bug fixed with it: the count made boot.js take the device for a slow one, and the glow and the pixels stayed down for good.
+- Menus: `patchList(box, [[key, make], …])` (pick.js) makes a piece again only when its key changed, so the key has to hold everything the piece shows. `layLater` and `.later` (main.js, style.css) lay out what is further down a few pieces at a time, for a third of a second after a screen opens. A new kind of direct child of `.scroll` or `.home-t` has to be added to the entrance's `:is(…)` lists in style.css. The focus stays on a tapped tab of the 도감.
+- Start: faces.js is the last script before boot.js (nothing may read `FACE_IMG` or `FACE_META` while loading), the fonts' stylesheet stands below the menu, the painted faces are drawn when first shown (35 to 110 MB less on the graphics card), the portraits are fetched after the load. The sound is built in steps after the load: the first tap of a visit took 80 to 240 ms, now 1 to 3. Switched off, the sound device rests after 6 s.
+- Tried and left out because it brought nothing or would have been seen: the shaders of the first picture asked for ahead (2%), helper threads for the 1000판, body makers rewritten, content-visibility for good, the turn ring's glow as opacity, a plainer room for the sound, the panels without blur. Turning 관리자 모드 on for the first time takes as long as before (the bodies).
+- `tools/perf.js` (new) prints these times for a site and a mode. `tools/ui_shaders.js` looked like a slow device, lost the glow and never saw its passes: fixed. Run the browser tools with GPU=1 and no more than two at a time.
+- Checked against V8.1: 90 fights by hand on the page event for event, about 4,700 fights in node with every option, 704 seeded pictures, some 2,800 of the menus, seven random walks through the menus on both versions side by side, domains opened first thing, the screen turned in the middle of an impact, 최적화 모드 switched in a fight, a lost graphics context, 15 fights of memory, file://, the single HTML, a sandboxed frame. Not tried on a real phone, Safari or Firefox.
 
 V8.1 (the user's list, 2026.12.26: 용민's 부자 rarer, 은우's 우익 in two steps, balance of 1급 and below, 도감, update list, optimisation, 최적화 모드, bugs). It is a version of its own again; the V8.1 of 12.24 stays folded into V8:
 - 용민 부자 `bribeP` 0.001 → 0.0001 (0.01% a turn; 101 in 1.13 million of his turns).
@@ -708,7 +733,7 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 |---|---|
 | `index.html` | all markup: home, menus, battle HUD, deck, result, codex holder |
 | `css/style.css` | the whole look (talisman theme; tokens at the top) |
-| `js/engine.js` | the rules: seeded `simulate()`, MOVES, TUNE (all numbers), CHAR, SHIKI, the AI |
+| `js/engine.js` | the rules: seeded `simulate()`, MOVES, TUNE (all numbers), CHAR, SHIKI, the AI; also what the 도감's helper threads run (V8.2) |
 | `js/words.js` | names (FX), Korean/Japanese labels (META), narration lines |
 | `js/data/pre.js` | precomputed win-rate matrix (`PRE`) |
 | `js/data/faces.js` | the face cut-outs (`FACE_IMG`, embedded images) and their measurements (`FACE_META`) |

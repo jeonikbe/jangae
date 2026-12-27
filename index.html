@@ -6,7 +6,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Yuji+Boku&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 
 <div id="game">
@@ -77,7 +76,7 @@
   <!-- ============ menus: the 3D stage shows through each screen's window ============ -->
   <section class="view home" id="vHome" aria-labelledby="homeTitle">
     <div class="hole">
-      <p class="ver" id="homeVer">V8.1</p>
+      <p class="ver" id="homeVer">V8.2</p>
       <div class="home-t">
         <p class="brush" lang="ja" aria-hidden="true">障礙大戰<span class="seal">立體</span></p>
         <h1 id="homeTitle">장애대전</h1>
@@ -233,6 +232,8 @@
   <div class="overlay" id="nogl" hidden><p>이 기기에서는 3D 화면(WebGL)을 켤 수 없어요. 다른 브라우저나 기기에서 열어 주세요.</p></div>
 </div>
 
+<!-- (V8.2) the fonts' stylesheet stands below the menu: in the head it kept the whole page blank until it had come. The scripts still wait for it (they ask document.fonts for what it names) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Yuji+Boku&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -243,7 +244,6 @@
 <script src="js/engine.js"></script>
 <script src="js/words.js"></script>
 <script src="js/data/pre.js"></script>
-<script src="js/data/faces.js"></script>
 <script src="js/core.js"></script>
 <script src="js/codex.js"></script>
 <script src="js/arenas.js"></script>
@@ -305,4 +305,6 @@
 <script src="js/app/chars.js"></script>
 <script src="js/app/sim.js"></script>
 <script src="js/app/updates.js"></script>
+<!-- (V8.2) last: a third of the download, and only boot.js needs it, so on a slow connection the others run while it comes -->
+<script src="js/data/faces.js"></script>
 <script src="js/app/boot.js"></script>

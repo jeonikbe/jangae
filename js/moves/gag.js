@@ -4,6 +4,16 @@ const GAG_BOX = new THREE.BoxGeometry(1, 1, 1); GAG_BOX.userData.keep = true; OU
 const GAG_MAT = {};
 const gagMat = c => { if (!GAG_MAT[c]) { GAG_MAT[c] = toon(c); GAG_MAT[c].userData.keep = true; } return GAG_MAT[c]; };
 const outlined = (geo, mat, k) => { const m = new THREE.Mesh(geo, mat); const o = new THREE.Mesh(geo, OUTL); o.scale.setScalar(k || 1.06); m.add(o); return m; };
+// (V8.2) a prop that moves in one piece is put together once and kept, one mesh a colour: piece by piece the anvils of one 「모루 지옥」 were 72 draw calls, 은우's
+// 국회의사당 69, 대도's crew 60. make(k): the prop at a size, built the same every time; nothing may reach for its pieces afterwards
+// (호창's hoop stays in pieces: two of its faces lie on each other, and which one shows hangs on the order they are drawn in)
+const whole = make => {
+  let L = null, s = 1;
+  return k => {
+    if (!L) { const g = make(1); s = g.scale.x; bakeUnit(g, new Set()); L = g.children.filter(m => m.isMesh).map(m => [m.geometry, m.material]); }
+    const g = new THREE.Group(); for (const [geo, mat] of L) g.add(new THREE.Mesh(geo, mat)); g.scale.setScalar(s * (k || 1)); return g;
+  };
+};
 // block palettes: [side, top]
 const BLOCK = { grass: [0x8a5a34, 0x5fb03a], dirt: [0x8a5a34, 0x7a4e2c], stone: [0x6a6d75, 0x80838c], wood: [0xb8874a, 0xc99a58], diamond: [0x5ff0e6, 0x9ff8f0], lava: [0xff6a1a, 0xffb040], tnt: [0xd8322a, 0xd8322a], gold: [0xf2c230, 0xffe070] };
 // one voxel block: a cube with a coloured top slab (and a white band for the bomb)
@@ -96,7 +106,7 @@ function shieldUp(D, from) {
   snd('block');
 }
 // an anvil (한길's 모루 지옥): a heavy iron body with a horn
-function anvilMesh(k) {
+const anvilMesh = whole(k => {
   const g = new THREE.Group(), iron = gagMat(0x4a4e58), dark = gagMat(0x3a3d45), face = gagMat(0x8a909c);
   const base = outlined(GAG_BOX, dark, 1.04); base.scale.set(0.9, 0.22, 0.6); base.position.y = 0.11; g.add(base);
   const waist = outlined(GAG_BOX, iron, 1.05); waist.scale.set(0.45, 0.3, 0.38); waist.position.y = 0.37; g.add(waist);
@@ -105,7 +115,7 @@ function anvilMesh(k) {
   const horn = outlined(new THREE.ConeGeometry(0.25, 0.6, 12), iron, 1.05); horn.rotation.z = -Math.PI / 2; horn.position.set(0.85, 0.68, 0); horn.scale.set(1, 1, 0.85); g.add(horn);
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 // an anvil out of the sky onto a point (o.y: where its base stops; o.stay: how long it sits there); resolves when it lands
 function anvilDrop(at, k, o) {
   o = o || {};
@@ -140,7 +150,7 @@ function gooBlob(r) {
   return g;
 }
 // gym gear: a barbell (long bar, stacked plates) and a dumbbell
-function barbellMesh(k) {
+const barbellMesh = whole(k => {
   const g = new THREE.Group(), steel = gagMat(0xc9ccd4), plate = gagMat(0x1c1c22), rim = gagMat(0xd8322a);
   const bar = outlined(new THREE.CylinderGeometry(0.06, 0.06, 4.2, 10), steel, 1.1); bar.rotation.z = Math.PI / 2; g.add(bar);
   for (const sx of [1, -1]) for (let i = 0; i < 3; i++) {
@@ -149,7 +159,7 @@ function barbellMesh(k) {
   }
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 // a thrown thing flying along an arc and spinning; resolves on arrival
 // (V78) each flight keeps its own "landed" flag. Before, the flag sat on the object: kicking the same ball again (재규's
 // 콜파머 슛, 완벽한 패스, 삑사리 패스) while the last flight's few extra frames were still running let that old flight take the
@@ -228,7 +238,7 @@ function earbudMesh() {
   return g;
 }
 // a delinquent (대도's 학폭 보내기): black tracksuit with white stripes, a cap on backwards, a scowl (this game's own design)
-function thugMesh(k) {
+const thugMesh = whole(k => {
   const g = new THREE.Group(), suit = gagMat(0x1c1d22), skin = gagMat(0xe8c4a8), white = gagMat(0xf2f2f2), ink = gagMat(0x141414);
   const body = outlined(new THREE.CylinderGeometry(0.2, 0.24, 0.62, 12), suit, 1.06); body.position.y = 0.95; g.add(body);
   for (const sx of [1, -1]) { const st = new THREE.Mesh(GAG_BOX, white); st.scale.set(0.02, 0.6, 0.05); st.position.set(sx * 0.225, 0.95, 0); g.add(st); }
@@ -243,7 +253,7 @@ function thugMesh(k) {
   }
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 // the brawl cloud: a ball of dust with fists, feet and stars popping out of it
 function brawlCloud(at, ms, k) {
   k = k || 1;
@@ -315,7 +325,7 @@ function sayBubble(at, text, size, ms, ink, side) {
 const PC_SCREEN_MAT = new THREE.MeshBasicMaterial({ map: PC_SCREEN_TEX, color: 0xc4c4c4 }); PC_SCREEN_MAT.userData.keep = true;
 // one PC방 seat: a desk with a monitor (its screen on the chair side), keyboard and mouse, and a gaming chair.
 // The chair is at local z +0.62 and faces −z (the monitor). This game's own design.
-function pcSeatMesh(k) {
+const pcSeatMesh = whole(k => {
   const g = new THREE.Group(), desk = gagMat(0x34343c), black = gagMat(0x141418), chair = gagMat(0xc8322a), chairD = gagMat(0x1c1c22), grey = gagMat(0x8a8e98);
   const box = (sx, sy, sz, m, x, y, z, ol) => { const b = ol === false ? new THREE.Mesh(GAG_BOX, m) : outlined(GAG_BOX, m, 1.04); b.scale.set(sx, sy, sz); b.position.set(x, y, z); g.add(b); return b; };
   box(1.3, 0.06, 0.62, desk, 0, 0.76, 0);
@@ -331,7 +341,7 @@ function pcSeatMesh(k) {
   for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, f = box(0.36, 0.04, 0.05, black, Math.cos(a) * 0.16, 0.03, 0.62 + Math.sin(a) * 0.16, false); f.rotation.y = -a; }
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 // a sign board that flips over: 스터디카페 on the front, 24시 PC방 on the back (스카ㄱㄱ: it was a PC방 all along)
 function signTex(text, bg, ink, edge) {
   return fontTex(512, 192, (g, w, h) => {
@@ -349,13 +359,13 @@ function flipSign() {
   return g;
 }
 // a keyboard, an energy drink and a cup of ramen (what flies round 「밤샘 피시방」)
-function keyboardMesh(k) {
+const keyboardMesh = whole(k => {
   const g = new THREE.Group();
   const b = outlined(GAG_BOX, gagMat(0x1c1c22), 1.05); b.scale.set(0.6, 0.04, 0.2); g.add(b);
   for (let r = 0; r < 3; r++) { const row = new THREE.Mesh(GAG_BOX, gagMat(0x8a8e98)); row.scale.set(0.54, 0.012, 0.035); row.position.set(0, 0.025, -0.06 + r * 0.06); g.add(row); }
   g.scale.setScalar(k || 1);
   return g;
-}
+});
 function canMesh(k) {
   const g = new THREE.Group();
   g.add(outlined(new THREE.CylinderGeometry(0.07, 0.07, 0.24, 14), gagMat(0x2a7a3a), 1.08));
@@ -382,10 +392,9 @@ function phoneMesh() {
 
 /* ---------- V35: 앤드류 (공부), 호창 (농구), 홍찬 (거울 셀카), 채호 (재능충), 야동 (화장) ---------- */
 // a basketball and (V77) a football in the air, with the skins of the ones in the hand (props.js ballSkin)
-const BALL_MAT = toon(0xffffff, { map: ballSkin('ball') }); BALL_MAT.userData.keep = true;
-function ballMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.16, 30, 20), BALL_MAT, 1.07); }
-const SOCCER_MAT = toon(0xffffff, { map: ballSkin('soccer') }); SOCCER_MAT.userData.keep = true;
-function soccerMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.15, 30, 20), SOCCER_MAT, 1.07); }
+const BALL_MAT = {}, ballMat = k => { if (!BALL_MAT[k]) { BALL_MAT[k] = toon(0xffffff, { map: ballSkin(k) }); BALL_MAT[k].userData.keep = true; } return BALL_MAT[k]; }; // (V8.2: when first thrown; both skins were painted while the page loaded)
+function ballMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.16, 30, 20), ballMat('ball'), 1.07); }
+function soccerMesh(r) { return outlined(new THREE.SphereGeometry(r || 0.15, 30, 20), ballMat('soccer'), 1.07); }
 // a hoop: a backboard, an orange rim and a net of white strings, on a pole
 function hoopMesh(k) {
   const g = new THREE.Group(), white = gagMat(0xf2f2f2), red = gagMat(0xd8322a), grey = gagMat(0x5a5e68), net = gagMat(0xe8e8ee);

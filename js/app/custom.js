@@ -58,26 +58,22 @@ function renderAi() {
   $('aGo').disabled = !ok; $('aSim').disabled = !ok;
   const size = L[0].length + ':' + L[1].length;
   $('aSize').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === size)));
-  const rl = $('aRules'); rl.textContent = '';
-  for (const [k, lab, sub] of AI_RULES) rl.append(toggleRow(lab, sub, () => !!ai.rules[k], v => { ai.rules[k] = v; saveAi(); $('aRuleNote').textContent = aiRuleNote(); }));
-  const fs = $('aFirst'); fs.textContent = '';
-  for (const [v, lab] of [[-1, '무작위'], [0, 'A팀'], [1, 'B팀']]) {
+  // (V8.2) the switches and the special rules are made once: only a tap on one changes it, and that tap marks it itself
+  patchList($('aRules'), AI_RULES.map(([k, lab, sub]) => [k, () => toggleRow(lab, sub, () => !!ai.rules[k], v => { ai.rules[k] = v; saveAi(); $('aRuleNote').textContent = aiRuleNote(); })]));
+  patchList($('aFirst'), [[-1, '무작위'], [0, 'A팀'], [1, 'B팀']].map(([v, lab]) => [lab + (ai.first === v), () => {
     const b = el('button', '', lab); b.type = 'button'; b.setAttribute('aria-pressed', String(ai.first === v));
     b.addEventListener('click', () => { ai.first = v; saveAi(); renderAi(); });
-    fs.append(b);
-  }
-  const g = $('aMuts'); g.textContent = '';
-  for (const R of LAB_RULES) {
+    return b;
+  }]));
+  patchList($('aMuts'), LAB_RULES.map(R => [R.k, () => {
     const b = el('button', 'mut'); b.type = 'button'; b.setAttribute('aria-pressed', String(!!ai.muts[R.k]));
     const ic = el('i', '', R.i); 
     b.append(ic, el('b', '', R.name), el('span', '', R.sub));
     b.addEventListener('click', () => { ai.muts[R.k] = !ai.muts[R.k]; b.setAttribute('aria-pressed', String(ai.muts[R.k])); saveAi(); $('aRuleNote').textContent = aiRuleNote(); });
-    g.append(b);
-  }
-  const a = $('aAwake'); a.textContent = '';
+    return b;
+  }]));
   const ins = L[0].concat(L[1]);
-  if (!ins.length) a.append(el('p', 'empty-note', '팀에 넣은 캐릭터가 여기 나와요.'));
-  for (const id of ins) a.append(toggleRow(shortOf(id) + ' · ' + AWAKE[id][0], AWAKE[id][1], () => !!ai.awake[id], v => { ai.awake[id] = v; saveAi(); $('aRuleNote').textContent = aiRuleNote(); }, avatar(id)));
+  patchList($('aAwake'), ins.length ? ins.map(id => [id + '\n' + shortOf(id), () => toggleRow(shortOf(id) + ' · ' + AWAKE[id][0], AWAKE[id][1], () => !!ai.awake[id], v => { ai.awake[id] = v; saveAi(); $('aRuleNote').textContent = aiRuleNote(); }, avatar(id))]) : [['', () => el('p', 'empty-note', '팀에 넣은 캐릭터가 여기 나와요.')]]);
   $('aRuleNote').textContent = aiRuleNote();
   envCards($('aEnv'), ai.env, id => { ai.env = id; saveAi(); setTheme(previewEnv(id)); renderAi(); });
 }

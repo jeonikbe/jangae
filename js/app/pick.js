@@ -1,5 +1,13 @@
 'use strict';
 /* ---------- picking teams: two teams of one to three (TEAM_MAX), filled from the roster ---------- */
+/* (V8.2) A list brought up to date in place: `items` is [key, make] for each piece, and a piece is made again only when its key (all that it shows)
+   is another. Every tap made both teams, the whole roster and the stages again, and had them all laid out. */
+function patchList(box, items) {
+  const had = box.keys0 || [];
+  items.forEach(([key, make], i) => { if (had[i] === key) return; const o = box.children[i], x = make(); if (o) o.replaceWith(x); else box.append(x); });
+  while (box.children.length > items.length) box.lastElementChild.remove();
+  box.keys0 = items.map(x => x[0]);
+}
 // tap a team to aim at it, then tap fighters: one in the aimed team comes out, one elsewhere goes in (or moves over)
 function makeTeams(teamsEl, gridEl, labels, init, onChange) {
   // (V85) two teams whatever was saved: a broken save (not two lists) used to stop the whole screen
@@ -29,8 +37,7 @@ function makeTeams(teamsEl, gridEl, labels, init, onChange) {
   }
   function render() {
     prune();
-    teamsEl.textContent = '';
-    st.T.forEach((t, ti) => {
+    const team = (t, ti) => {
       const box = el('button', 'team' + (ti === st.active ? ' on' : '')); box.type = 'button';
       box.setAttribute('aria-pressed', String(ti === st.active));
       box.setAttribute('aria-label', labels[ti] + ' 고르기, ' + (t.length ? t.map(id => names[id]).join(', ') : '비어 있음'));
@@ -44,12 +51,11 @@ function makeTeams(teamsEl, gridEl, labels, init, onChange) {
       }
       box.append(hd, list);
       box.addEventListener('click', () => { st.active = ti; render(); });
-      teamsEl.append(box);
-      if (!ti) { const v = el('span', 'vs', 'VS'); teamsEl.append(v); }
-    });
-    gridEl.textContent = '';
-    for (const id of strongOrder()) {
-      const at = st.T[0].includes(id) ? 0 : st.T[1].includes(id) ? 1 : -1;
+      return box;
+    };
+    const both = st.T.map((t, ti) => [[ti === st.active, labels[ti]].concat(t, t.map(id => names[id])).join('\n'), () => team(t, ti)]);
+    patchList(teamsEl, [both[0], ['VS', () => el('span', 'vs', 'VS')], both[1]]);
+    const card = (id, at) => {
       const b = el('button', 'pick rp' + (at >= 0 ? ' t' + at : '')); b.type = 'button';
       b.style.setProperty('--fc', FX[id].col);
       b.setAttribute('aria-pressed', String(at >= 0));
@@ -57,8 +63,9 @@ function makeTeams(teamsEl, gridEl, labels, init, onChange) {
       const tg = el('span', 'tag', at >= 0 ? labels[at].slice(0, 2) : ''); tg.hidden = at < 0;
       b.append(tg, avatar(id), el('b', '', shortOf(id)), el('span', 'grade' + (GRADE[id] === '\ud2b9\uae09' ? ' sp' : ''), GRADE[id] || '\u00a0')); // a blank line keeps the cards level
       b.addEventListener('click', () => add(id));
-      gridEl.append(b);
-    }
+      return b;
+    };
+    patchList(gridEl, strongOrder().map(id => { const at = st.T[0].includes(id) ? 0 : st.T[1].includes(id) ? 1 : -1; return [[id, names[id], at < 0 ? '' : labels[at]].join('\n'), () => card(id, at)]; }));
   }
   st.render = render;
   st.lineup = L;
@@ -79,16 +86,15 @@ function makeTeams(teamsEl, gridEl, labels, init, onChange) {
 }
 const lineupHint = (L, labels) => L.map((t, i) => (t.length ? t.map(shortOf).join('·') : labels[i] + ' 비어 있음')).join('  VS  ');
 function envCards(box, cur, onPick) {
-  box.textContent = '';
-  for (const E of [RANDOM_ENV].concat(ENVS)) {
+  patchList(box, [RANDOM_ENV].concat(ENVS).map(E => [E.id + (cur === E.id), () => {
     const b = el('button', 'env' + (E === RANDOM_ENV ? ' random' : '')); b.type = 'button'; b.dataset.env = E.id;
     if (E.e1) { b.style.setProperty('--e1', E.e1); b.style.setProperty('--e2', E.e2); }
     b.setAttribute('aria-pressed', String(cur === E.id));
     b.append(el('i', '', E.k), el('b', '', E.name), el('span', '', E.sub));
     b.querySelector('i').lang = 'ja';
     b.addEventListener('click', () => onPick(E.id));
-    box.append(b);
-  }
+    return b;
+  }]));
 }
 // the menus preview an arena; 무작위 previews the school
 const previewEnv = id => (id === 'random' || id === 'cycle' ? 'school' : id);

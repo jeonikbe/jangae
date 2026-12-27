@@ -90,27 +90,54 @@ function renderRate() {
   }
   t.append(body);
 }
+/* (V8.2) Tens of thousands of fights: helper threads run them (the engine's own file once more, nothing of the page in it), so the page moves as ever and the
+   device's other cores do the work. Until the first of them answers, and where a page may start none (opened from a folder, a strict host), the page runs them
+   itself, a slice of 40 ms at a time (it was a pair at a time, 300 fights in one go: as few as 9 frames a second, and boot.js took it for a slow device and
+   turned the picture's quality down for good).
+   fight(i) → fight i of n as [seed, lineup]; won(i, w): its winner, in any order; tick(done): true to go on; end(): all of them are in */
+function manyFights(n, fight, won, tick, end) {
+  const size = Math.max(20, n >> 9), lots = [], crew = []; let left = n, helped = false;
+  for (let i = 0; i < n; i += size) lots.push([i, Math.min(n, i + size)]);
+  const dismiss = () => { for (const w of crew) w.terminate(); crew.length = 0; };
+  const more = () => { perf.slow = 0; if (tick(n - left) && left) return true; dismiss(); if (!left) end(); return false; }; // (perf: any slow frame now is the count's doing)
+  const feed = w => { // two lots each: the next one waits there, not here
+    while (w.lots.length < 2 && lots.length) { const l = lots.shift(), a = []; for (let i = l[0]; i < l[1]; i++) a.push(fight(i)); w.lots.push(l); w.postMessage(a); }
+  };
+  const slice = () => {
+    if (helped || !left) return;
+    const t0 = performance.now();
+    while (lots.length && performance.now() - t0 < 40) { const l = lots[0], i = l[0]++, [seed, L] = fight(i); if (l[0] >= l[1]) lots.shift(); won(i, simulate(seed, true, L).winner); left--; }
+    if (more()) setTimeout(slice, 0);
+  };
+  try {
+    const url = ENGINE_TAG.src || URL.createObjectURL(new Blob([ENGINE_TAG.textContent], { type: 'text/javascript' })); // (the one-file version has it in the page)
+    for (let k = Math.min(4, (navigator.hardwareConcurrency || 2) - 1); k > 0; k--) {
+      const w = new Worker(url); w.lots = []; crew.push(w);
+      w.onmessage = m => { if (!crew.includes(w)) return; helped = true; const i = w.lots.shift()[0]; m.data.forEach((x, j) => won(i + j, x)); left -= m.data.length; if (more()) feed(w); };
+      w.onerror = ev => { // it couldn't start, or broke: its fights go back
+        ev.preventDefault(); if (!crew.includes(w)) return;
+        crew.splice(crew.indexOf(w), 1); lots.push(...w.lots); if (crew.length) crew.forEach(feed); else if (helped) { helped = false; slice(); }
+      };
+      feed(w);
+    }
+  } catch (err) {} // no helpers here
+  slice();
+}
 let rateJob = 0;
 $('rateRun').addEventListener('click', () => {
   const job = ++rateJob, N = LITE ? 100 : 300, pairs = [];
   const R = PLAY();
   for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) pairs.push([R[i], R[j]]);
-  const M = {}; for (const id of R) M[id] = {};
   const prog = $('rateProg'); prog.hidden = false; $('rateRun').disabled = true;
-  let p = 0;
-  const step = () => {
-    if (job !== rateJob) return;
-    const t0 = performance.now();
-    while (p < pairs.length && performance.now() - t0 < 40) {
-      const [a, b] = pairs[p], base = (Math.random() * 4294967296) >>> 0; let w = 0;
-      for (let k = 0; k < N; k++) { const sw = k & 1, r = simulate((base + Math.imul(k, 2654435761)) >>> 0, true, sw ? [[b], [a]] : [[a], [b]]); if ((r.winner === 0) !== !!sw) w++; }
-      M[a][b] = w / N * 100; M[b][a] = 100 - M[a][b]; p++;
-    }
-    prog.firstElementChild.style.width = (p / pairs.length * 100) + '%';
-    if (p < pairs.length) setTimeout(step, 0);
-    else { matrix = M; matrixNote = '방금 이 기기에서 1:1 각 ' + N + '판으로 계산했어요.'; prog.hidden = true; $('rateRun').disabled = false; renderRate(); }
-  };
-  step();
+  const all = pairs.length * N, base = pairs.map(() => (Math.random() * 4294967296) >>> 0), wins = pairs.map(() => 0); // N fights a pair, the sides swapped in every other one
+  manyFights(all, i => { const p = Math.floor(i / N), k = i % N, [a, b] = pairs[p]; return [(base[p] + Math.imul(k, 2654435761)) >>> 0, k & 1 ? [[b], [a]] : [[a], [b]]]; },
+    (i, w) => { if ((w === 0) !== !!(i % N & 1)) wins[Math.floor(i / N)]++; },
+    done => { prog.firstElementChild.style.width = (done / all * 100) + '%'; return job === rateJob; },
+    () => {
+      const M = {}; for (const id of R) M[id] = {};
+      pairs.forEach(([a, b], p) => { M[a][b] = wins[p] / N * 100; M[b][a] = 100 - M[a][b]; });
+      matrix = M; matrixNote = '방금 이 기기에서 1:1 각 ' + N + '판으로 계산했어요.'; prog.hidden = true; $('rateRun').disabled = false; renderRate();
+    });
 });
 function renderRec() {
   const h = store.get('history', []).filter(okRec);
@@ -138,13 +165,12 @@ function renderRec() {
 $('recClear').addEventListener('click', () => { store.set('history', []); renderRec(); });
 const cmp = { a: 'gojo', b: 'yuta' };
 function cmpPicker(box, key) {
-  box.textContent = '';
-  for (const id of strongOrder()) {
+  patchList(box, strongOrder().map(id => [[id, names[id], cmp[key] === id].join('\n'), () => { // (V8.2: pick.js)
     const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(cmp[key] === id)); b.setAttribute('aria-label', names[id]);
     b.append(avatar(id));
     b.addEventListener('click', () => { const o = key === 'a' ? 'b' : 'a'; if (cmp[o] === id) cmp[o] = cmp[key]; cmp[key] = id; renderCmp(); hideCast(); pairScene(cmp.a, cmp.b); });
-    box.append(b);
-  }
+    return b;
+  }]));
 }
 function renderCmp() {
   for (const k of ['a', 'b']) if (LOCKED(cmp[k])) cmp[k] = PLAY().find(id => id !== cmp[k === 'a' ? 'b' : 'a']);

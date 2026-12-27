@@ -168,7 +168,12 @@ const SHIKI = {
   // 대하율 (익배's 가스라이팅): a summon with its own HP that acts after 익배 every turn while it is out; threat: how keen an enemy is to go after it
   mahoraga: { cost: 30, hp: 500, mv: 'mahoraga', upkeep: 0, threat: 5 }
 };
-const TUNE = {
+/* (V8.2) code made for one shape of object: it names every field instead of looking each up by its name. null on a page that doesn't allow it (slower, the same otherwise) */
+const made = body => { try { return new Function('f', 'g', body); } catch (err) { return null; } };
+const copyCode = o => Object.keys(o).map(k => 'this.' + k + '=f.' + k).join(';');
+// a plain object written out with more than 127 fields is a slow hash table; made by a constructor that names them it is not
+const quick = o => { const Q = made(copyCode(o)); return Q ? new Q(o) : o; };
+const TUNE = quick({
   lateAt: 30, lateRegen: 15,                    // (V5.6) from game turn lateAt everyone gets lateRegen back instead
   regen: 10, regenLow: 10,                      // 주력 back after each of a fighter's own actions (V5.4: 10 for everyone; V79–V5.3 특급 15, the rest 12); nothing on a stopped turn
   bfBase: 0.2, bfMult: 2.5, bfCe: 15, bfStun: 0.2,          // 크리티컬: on a basic strike, +주력, stuns the target 1 turn some of the time; no zone (only 나나미's passive has one)
@@ -300,7 +305,7 @@ const TUNE = {
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
   // (V6.1: 4 / 3, and every other 능력 at least minCd) (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
   hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 15, liftHigh: 30, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh)
-};
+});
 const RCT_COST = 20;
 // V48 — 공격 슬롯: every fighter's attacks are [평타, 능력1, 능력2, 능력3, 능력4] (the later, the stronger; 능력4 only for some).
 // GRADE_N is each fighter's grade as a number (0 = 특급). SLOT_CAP[grade][slot] is the most a slot's own roll may be (MOVES max); 특급 (grade 0) has no limit. Damage boosts don't count,
@@ -484,33 +489,34 @@ function mulberry32(a) {
    the copy kept with every event took nine tenths of a fight shown on the screen (17 ms a fight, now about 2). A constructor that names each field
    keeps it a fast object: made once from the first fighter's fields, used for the fighters themselves and for every copy.
    So a field has to be in newFighter's list: one added later would be left out of the copies */
-let FighterState = null;
+let FighterState = null, SameState = null; // (V8.2) SameState(f, g): is every field of the two the same?
 function stateOf(f) {
   if (!FighterState) {
-    try { FighterState = new Function('f', Object.keys(f).map(k => 'this.' + k + '=f.' + k).join(';')); }
-    catch (err) { FighterState = function (x) { Object.assign(this, x); }; } // a page that doesn't allow it: slower, the same otherwise
+    FighterState = made(copyCode(f)) || function (x) { Object.assign(this, x); };
+    SameState = made('return ' + Object.keys(f).map(k => 'f.' + k + '===g.' + k).join('&&')) || (() => false);
   }
   return new FighterState(f);
 }
+let BLANK = null; // (V8.2) nobody in particular: every fighter starts as a copy of it (that literal is a hash table first, and was filled in for each of them)
 function newFighter(id, team, slot, o) {
   const C = CHAR[id];
   const hpK = (o && o.hp && o.hp[id]) || 1, ceK = (o && o.ce && o.ce[id]) || 1;
   const hp = Math.max(5, r5(C.hp * hpK));
-  return stateOf({
-    id, team, slot, hp, maxHp: hp, ce: r5(C.ceStart * ceK), maxCe: r5(C.ceMax * ceK), rctMax: o && o.noRct ? 0 : C.rctMax,
-    atkK: (o && o.atk && o.atk[id]) || 1, awake: !!(o && o.awaken && o.awaken[id]), noRest: false,
+  if (!BLANK) BLANK = stateOf({
+    id: '', team: 0, slot: 0, hp: 0, maxHp: 0, ce: 0, maxCe: 0, rctMax: 0,
+    atkK: 1, awake: false, noRest: false,
     burnout: 0, bind: 0, resting: false, restCd: 0, restFresh: false, stun: 0, stunBy: '', dom: 0, domFresh: false, domCd: 0, rct: 0, dead: false,
     pee: null, peeBy: null, peeA: 0, peeD: 0, ceX: 1, ceXBy: null, socialBy: null, wound: 0,  // 오줌 on this fighter; 광대 드릴's wound (turns left)
     dress: 0, twirlCd: 0, twirlFresh: false, monsterCd: 0, monsterFresh: false, missileCd: 0, missileFresh: false, // (V66) 야동 · 제웅
     // 고죠
-    sixEyes: id === 'gojo', purpleCd: 0, purpleFresh: false,
+    sixEyes: false, purpleCd: 0, purpleFresh: false,
     // 유타
     rika: 0, rikaCd: 0, giants: 0, copyable: null, copyLeft: 0, beamCd: 0, beamFresh: false, speechCd: 0, speechFresh: false,
     simpleVs: null,
     // 제웅: 근성
-    guts: id === 'nobara' ? 1 : 0, gutsNow: false,
+    guts: 0, gutsNow: false,
     // 토우지 (hr: 천여주박)
-    hr: id === 'toji', breach: null, cloudCd: 0, cloudFresh: false, soulCd: 0, soulFresh: false, spearCd: 0, spearFresh: false,
+    hr: false, breach: null, cloudCd: 0, cloudFresh: false, soulCd: 0, soulFresh: false, spearCd: 0, spearFresh: false,
     cloudLost: false, soulLost: false, spearLost: false, // 주구 파괴 (flat flags: snapshots are shallow copies)
     // 익배: 대하율 on the field ([{ k, hp, max, left }], copied per snapshot), stepped back while it fights; cooldowns
     summons: [], gone: {}, trance: false, gaslightUsed: false, goal: 0, pcbangCd: 0, pcbangFresh: false, nocareCd: 0, nocareFresh: false,
@@ -519,11 +525,11 @@ function newFighter(id, team, slot, o) {
     pcroom: 0, pcroomFresh: false, pcNow: false, liz: false,   // 익배's PC방 (turns left), 예성's 리즈시절 (this turn)
     // 카시모: 전하 in this body (anyone's), 환수호박 turns left; 동연: curses in stock and his own turn count
     charge: 0, amber: 0, amberFresh: false, amberUsed: false, thunderCd: 0, thunderFresh: false, waveCd: 0, waveFresh: false,
-    spirits: id === 'geto' ? TUNE.getoStart : 0, gt: 0, uzumakiCd: 0, uzumakiFresh: false, hordeCd: 0, hordeFresh: false, out: 0, outT: 0, outFresh: false,
+    spirits: 0, gt: 0, uzumakiCd: 0, uzumakiFresh: false, hordeCd: 0, hordeFresh: false, out: 0, outT: 0, outFresh: false,
     // 정죠고's 극번 cooldown; 화상 on anyone (turns left)
     meteorCd: 0, meteorFresh: false, scald: 0,
     // 앤드류: 공부 단계; 호창, 홍찬 (거울: turns left), 채호: cooldowns
-    study: id === 'hyungjin' ? TUNE.studyStart : 0, examCd: 0, examFresh: false, dunkCd: 0, dunkFresh: false,
+    study: 0, examCd: 0, examFresh: false, dunkCd: 0, dunkFresh: false,
     sawTech: false, mirror: 0, mirrorNew: false, mirrorCd: 0, mirrorFresh: false, shotCd: 0, shotFresh: false, prodigyCd: 0, prodigyFresh: false,
     // (V77) 야동's 뽀뽀 wait; 코윤: 브레인 악셀's count (enemy actions seen), 좌파 레프트's wait; 규언's AURA, 재원's 신남
     kissCd: 0, kissFresh: false, brain: 0, brainAt: 0, hookCd: 0, hookFresh: false, impeach: 0, impeachCd: 0, impeachFresh: false, shootCd: 0, shootFresh: false,
@@ -545,6 +551,12 @@ function newFighter(id, team, slot, o) {
     upperCd: 0, upperFresh: false,
     extreme: false, gap: 0, studyNow: false, auraInfNow: false, filterUsed: false, filterNow: 0 // 극단주의자 (코윤 vs 은우); 홍림's 미세한 틈새 stage; what gutsCheck still has to announce; 홍찬's 보정 필터
   });
+  const f = stateOf(BLANK);
+  f.id = id; f.team = team; f.slot = slot; f.hp = f.maxHp = hp; f.ce = r5(C.ceStart * ceK); f.maxCe = r5(C.ceMax * ceK); f.rctMax = o && o.noRct ? 0 : C.rctMax;
+  f.atkK = (o && o.atk && o.atk[id]) || 1; f.awake = !!(o && o.awaken && o.awaken[id]);
+  f.summons = []; f.gone = {}; // his own, not the blank's
+  f.sixEyes = id === 'gojo'; f.guts = id === 'nobara' ? 1 : 0; f.hr = id === 'toji'; f.spirits = id === 'geto' ? TUNE.getoStart : 0; f.study = id === 'hyungjin' ? TUNE.studyStart : 0;
+  return f;
 }
 
 // (V77) 재규: AURA (규언) and 신남 (재원) as an attack multiplier. (V84) Top level so the status chips use the same formula;
@@ -618,9 +630,26 @@ for (const mv of Object.keys(CD_FIELD)) CD_FIELD[mv] += 'Cd';
 // the waits each fighter really has (its own hand's, and 자연회복's): the only ones counted down for it
 const CD_MINE = {};
 for (const id of CHAR_IDS) { const own = new Set(SLOTS[id].filter(Boolean).map(mv => CD_FIELD[mv] || mv + 'Cd')); CD_MINE[id] = CD_KEYS.filter(([c]) => c === 'restCd' || own.has(c)); }
+// (V8.2) one turn off each of them, in code that names his own (made the first time he ends a turn)
+const WAITS_DOWN = {};
+const waitsDown = f => {
+  let down = WAITS_DOWN[f.id];
+  if (!down) {
+    const L = CD_MINE[f.id];
+    down = WAITS_DOWN[f.id] = made(L.map(([cd, fr]) => 'if(f.' + cd + '>0){if(f.' + fr + ')f.' + fr + '=false;else f.' + cd + '--}').join('\n')) || (x => { for (const [cd, fr] of L) if (x[cd] > 0) { if (x[fr]) x[fr] = false; else x[cd]--; } });
+  }
+  down(f);
+};
 const NO_BLOW = new Set(['rct', 'rest', 'domain', 'gaslight', 'spray']); // (V7.3) what a turn can be spent on without throwing a blow (어시스트 waits)
 const LOST_FIELD = { cloud: 'cloudLost', soul: 'soulLost', spear: 'spearLost' };
-const avgMv = mv => (MOVES[mv].min + MOVES[mv].max) / 2;
+/* (V8.2) what is asked of a move again and again, kept on the move itself: its name, the counter of its wait and that counter's 'just set' flag, the TUNE key of a wait
+   from OWN_CD, 대도's tools (and the flag of a broken one), whether it goes past the target's own defence. Every move has the same fields in the same order */
+for (const mv of Object.keys(MOVES)) {
+  const M = MOVES[mv];
+  MOVES[mv] = { cost: M.cost, min: M.min, max: M.max, block: M.block, bf: M.bf, off: M.off, mv, wait: CD_FIELD[mv], fresh: waitKey(mv) + 'Fresh', ownCd: OWN_CD[mv], tool: TOJI_WEAPONS.has(mv), lost: LOST_FIELD[mv], past: OWN_DEF_OFF.has(mv) };
+}
+const KIT = {}; for (const id of CHAR_IDS) KIT[id] = KIT_HITS[id].map(mv => MOVES[mv]);
+const avgMv = mv => { const M = MOVES[mv]; return (M.min + M.max) / 2; };
 
 // lineup: [[ids of team 0], [ids of team 1]], 1–3 per team, no duplicates.
 // opts (all optional, for custom battles and the lab): hp/atk/ce {id: multiplier}, noDomain, noRct, noBf, noRest, bfRate (×),
@@ -641,14 +670,20 @@ function simulate(seed, light, lineup, opts) {
   const F = {};
   for (const f of all) F[f.id] = f;
   const alive = f => f.hp > 0;
-  const enemiesOf = f => teams[1 - f.team].filter(alive);
-  const alliesOf = f => teams[f.team].filter(x => x !== f && alive(x));
+  const enemiesOf = f => { const L = []; for (const x of teams[1 - f.team]) if (x.hp > 0) L.push(x); return L; };
+  const alliesOf = f => { const L = []; for (const x of teams[f.team]) if (x !== f && x.hp > 0) L.push(x); return L; };
   const ev = [];
   const stats = { brain: 0, aura: 0, bf: {}, domains: 0, clash: 0, blocks: 0, simple: 0, copy: 0, guts: 0, summon: 0, shikiLost: 0, maho: 0, amber: 0, shield: 0 };
   for (const f of all) stats.bf[f.id] = 0;
+  // (V8.2) one nothing has happened to since the last event is not copied again: both events hold the same copy (they are only ever read)
+  const last = [];
   const snap = () => {
     const o = {};
-    for (const f of all) { o[f.id] = stateOf(f); if (f.summons.length) o[f.id].summons = f.summons.map(x => Object.assign({}, x)); }
+    for (let i = 0; i < all.length; i++) {
+      const f = all[i], was = last[i];
+      if (was && !f.summons.length && SameState(f, was)) { o[f.id] = was; continue; }
+      const c = last[i] = o[f.id] = stateOf(f); if (f.summons.length) c.summons = f.summons.map(x => Object.assign({}, x));
+    }
     return o;
   };
   // (V7.4) n and s belong to every event (the turn, the snapshot): an event may not keep anything of its own there. AURA's step was in n, so the
@@ -753,17 +788,17 @@ function simulate(seed, light, lineup, opts) {
   function burnOn(f, n) { if (ccFree(f)) return false; f.burnout = Math.max(f.burnout, n); pcOn(f); return true; }
   function bindOn(f, n) { if (ccFree(f)) return false; f.bind = Math.max(f.bind, n); pcOn(f); return true; }
   // 탱커: while 조바오 has more than half his HP (tankAt), every single blow at his side has to go to him
-  const targetsOf = me => { const es = enemiesOf(me), tk = es.find(o => o.id === 'panda' && o.hp > o.maxHp * TUNE.tankAt); return tk ? [tk] : es; };
+  const targetsOf = me => { const es = enemiesOf(me); for (const o of es) if (o.id === 'panda' && o.hp > o.maxHp * TUNE.tankAt) return [o]; return es; };
   // 거울 셀카: the mirror a blow at f runs into — f's own, or (mirrorTeam) a teammate's
-  const mirrorFor = f => (f.mirror > 0 ? f : TUNE.mirrorTeam ? alliesOf(f).find(x => x.mirror > 0) || null : null);
+  const mirrorFor = f => { if (f.mirror > 0) return f; if (TUNE.mirrorTeam) for (const x of teams[f.team]) if (x !== f && x.hp > 0 && x.mirror > 0) return x; return null; };
   // (V7.3) 스루패스 and 쿨링 브레이크 (중민): the 어시스트 goes to whoever of his side moves next; the spray to whoever has the least of its HP left.
   // Alone, both are his own. 익배 standing back while 최홍림 fights gets neither
   const nextMate = me => { const T = teams[me.team], R = rot[me.team]; for (let i = 1; i <= R.length; i++) { const m = T[R[(ptr[me.team] + i) % R.length]]; if (m !== me && alive(m) && !m.trance) return m; } return me; };
   const sprayTarget = me => teams[me.team].filter(f => alive(f) && !f.trance && !wet(f) && f.hp < f.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || null;
   const redirect = (me, op) => { const ts = targetsOf(me); return !ts.length || ts.includes(op) ? op : ts[0]; };
-  // the single blows each side has thrown at each enemy: in a team fight the AI spreads them out
-  const aimed = [{}, {}];
-  const aimedAt = (me, f) => aimed[me.team][f.id] || 0;
+  // the single blows each side has thrown at each enemy (by its slot): in a team fight the AI spreads them out
+  const aimed = [[0, 0, 0], [0, 0, 0]];
+  const aimedAt = (me, f) => aimed[me.team][f.slot];
   function pickTarget(me) {
     const es0 = targetsOf(me), open = es0.filter(f => !(f.goal > 0)), es = open.length ? open : es0; // (V6.4) not 재원 while he can't be hurt
     if (es.length === 1) return es[0];
@@ -775,7 +810,7 @@ function simulate(seed, light, lineup, opts) {
   const sureOn = (me, op) => me.id === 'gojo' || domOn(me); // (V68) 한길 「최강」: nothing blocks or dodges his blows; (V77) nobody slips a domain's sure hits
   // (V77) 젖음 (오줌받아라): no healing of any kind
   const wet = f => f.peeA > 0;
-  const strongest = me => (me.id === 'gojo' && !eqOf(me) ? Math.max(0, ...enemiesOf(me).map(f => atkBonus(f))) : 0);
+  const strongest = me => { let k = 0; if (me.id === 'gojo' && !eqOf(me)) for (const f of enemiesOf(me)) k = Math.max(k, atkBonus(f)); return k; };
   // every bonus that applies is noted on the event as e.up ([name, +fraction]); a 특급 cut on the defender's side goes to e.dn
   function atkMult(me, dmg, e, op) {
     const eq = eqOf(me); // (V5.7) 「사회주의」: increases don't count (decreases still do)
@@ -939,7 +974,7 @@ function simulate(seed, light, lineup, opts) {
   // Only the damage is copied (×2, 400 at most; no 완전현현 bonus on top); 무하한 meets it at that technique's tier.
   function copyTech(me, op, src) {
     op = redirect(me, op);
-    aimed[me.team][op.id] = aimedAt(me, op) + 1; // (V8.1) a single blow like any other
+    aimed[me.team][op.slot]++; // (V8.1) a single blow like any other
     me.ce -= costOf(me, MOVES.copy.cost);
     if (brainOn(op, me, 'copy', {})) return;
     const S = MOVES[src];
@@ -1031,7 +1066,7 @@ function simulate(seed, light, lineup, opts) {
   function hit(me, op, mv, opt) {
     opt = opt || {};
     op = redirect(me, op); // 탱커
-    if (!opt.counter) aimed[me.team][op.id] = aimedAt(me, op) + 1; // (V8.1) what 두뇌 가속 throws back was nobody's choice of a target
+    if (!opt.counter) aimed[me.team][op.slot]++; // (V8.1) what 두뇌 가속 throws back was nobody's choice of a target
     me.ce -= costOf(me, MOVES[mv].cost);
     if (brainOn(op, me, mv, opt)) return; // (V77) 코윤 read it coming
     const M = MOVES[mv];
@@ -1174,7 +1209,7 @@ function simulate(seed, light, lineup, opts) {
   // 주언 「움직이지 마」: no damage; 80% of the time the target is bound to strikes and 반전술식 for its next 2 turns. The voice tears 유타's throat
   function speech(me, op) {
     op = redirect(me, op);
-    aimed[me.team][op.id] = aimedAt(me, op) + 1;
+    aimed[me.team][op.slot]++;
     me.ce -= costOf(me, MOVES.speech.cost);
     me.speechCd = TUNE.speechCd; me.speechFresh = true;
     if (brainOn(op, me, 'speech', {})) return;
@@ -1420,7 +1455,7 @@ function simulate(seed, light, lineup, opts) {
     return L ? { p: Math.round(100 * clashOdds(me, L, domCostOf(me), domCostOf(L))), vs: L.id } : null;
   };
   const canDomain = me => !O.noDomain && !!CHAR[me.id].domain && turn >= TUNE.domFrom && me.ce >= domCostOf(me) && domWait(me) === 0 && !anyDomain() && enemiesOf(me).length > 0;
-  const can = (me, mv) => !MOVES[mv].off && me.ce >= costOf(me, MOVES[mv].cost); // off: the balance report switches a move off to see what it was worth
+  const can = (me, mv) => { const M = MOVES[mv]; return !M.off && me.ce >= costOf(me, M.cost); }; // off: the balance report switches a move off to see what it was worth
   const minHeal = me => (me.id === 'yuta' ? TUNE.yutaHeal[0] : TUNE.rctHeal[0]);
   const canHeal = (me, t) => me.rct < me.rctMax && me.ce >= rctCostOf(me) && t.maxHp - t.hp >= minHeal(me) && !wet(t);
   // 유타's milk reaches his allies: it goes to whoever is worst off
@@ -1451,7 +1486,7 @@ function simulate(seed, light, lineup, opts) {
 
   /* ---------- AI: every option is weighed in HP points, the way a player would weigh it — what it does to this target right now,
      through whatever that target has up, what its side effects are worth, and what its 주력 could have bought instead ---------- */
-  const ready = (f, mv) => can(f, mv) && !(CD_FIELD[mv] && f[CD_FIELD[mv]] > 0) && (mv !== 'beam' || f.rika > 0) && (mv !== 'drum' || f.gorilla > 0) && (mv !== 'thunder' && mv !== 'pimple' || f.amber > 0) && (mv !== 'uzumaki' || f.spirits + f.out >= TUNE.uzuMin) && (mv !== 'curse' || f.spirits > 0) && (mv !== 'monster' || f.dress >= TUNE.monsterAt) && !(LOST_FIELD[mv] && f[LOST_FIELD[mv]]);
+  const ready = (f, mv, M) => !M.off && f.ce >= costOf(f, M.cost) && !(M.wait && f[M.wait] > 0) && (mv !== 'beam' || f.rika > 0) && (mv !== 'drum' || f.gorilla > 0) && (mv !== 'thunder' && mv !== 'pimple' || f.amber > 0) && (mv !== 'uzumaki' || f.spirits + f.out >= TUNE.uzuMin) && (mv !== 'curse' || f.spirits > 0) && (mv !== 'monster' || f.dress >= TUNE.monsterAt) && !(M.lost && f[M.lost]);
   const nextOf = team => (teams[team].some(alive) ? teams[team][rot[team][upNext(team)]] : null);
   // what atkMult would multiply by, without rolling anything
   function attackK(me, t) {
@@ -1478,10 +1513,10 @@ function simulate(seed, light, lineup, opts) {
     return k;
   }
   // the blow's expected damage on this target, through everything the target has up
-  function expHit(me, t, mv) {
+  function expHit(me, t, mv, M = MOVES[mv]) {
     if (t.goal > 0) return 0; // (V6.4) 세리머니
-    const M = MOVES[mv], sure = sureOn(me, t);
-    let d = avgMv(mv) * (t.peeD > 0 ? 1 + TUNE.peeDef * t.peeD : 1) * (t.wound > 0 ? 1 + TUNE.drillCut : 1);
+    const sure = sureOn(me, t);
+    let d = (M.min + M.max) / 2 * (t.peeD > 0 ? 1 + TUNE.peeDef * t.peeD : 1) * (t.wound > 0 ? 1 + TUNE.drillCut : 1);
     if (mv === 'bolt') d = capOf(me, d + TUNE.boltPer * t.charge);
     else if (mv === 'uzumaki') d = capOf(me, d + TUNE.uzuPer * (me.spirits + me.out));
     else if (mv === 'zerotwo') d = capOf(me, d * (1 + TUNE.grooveK * me.groove)); // (V5.7) 자홈's 흥
@@ -1491,7 +1526,7 @@ function simulate(seed, light, lineup, opts) {
     if (me.id === 'chaeho') d *= 1 + talentOf(me) * (TUNE.talentMult - 1);
     if (mv === 'copycat' && me.sawTech) d *= TUNE.copycatMult;
     d *= attackK(me, t);
-    const weapon = TOJI_WEAPONS.has(mv), thru = (mv === 'drum' && !DRUM_PROOF.has(t.id)) || mv === 'monster', tw = me.id === 'jogo' ? TUNE.jogoDefK : 1, eq = eqOf(t);
+    const weapon = M.tool, thru = (mv === 'drum' && !DRUM_PROOF.has(t.id)) || mv === 'monster', tw = me.id === 'jogo' ? TUNE.jogoDefK : 1, eq = eqOf(t);
     let chance = 1;
     if (!sure && !(TUNE.examSure && mv === 'exam')) chance *= 1 - evadeOf(t);
     if (infinityUp(t) && !weapon && me.breach !== t.id) {
@@ -1501,7 +1536,7 @@ function simulate(seed, light, lineup, opts) {
       d *= 1 - Math.min(0.9, cut);
     }
     if (weapon || thru) d *= 1 - Math.min(0, defOf(t) * tw); // (V7.3) a defence below 0 still counts
-    else d *= 1 - Math.min(0.9, ((OWN_DEF_OFF.has(mv) ? Math.min(0, defOf(t)) : defOf(t) + (t.id === 'koyun' && !t.extreme && LEFT_FOES.has(me.id) ? TUNE.leftDef : 0)) * (mv === 'bite' && t.id === 'hyungjin' ? TUNE.biteStudy : 1) * (mv === 'mahoraga' && defOf(t) > 0 ? 1 - TUNE.mahoPierce : 1) + (t.pcroom > 0 && !eq ? TUNE.pcroomCut : 0)) * tw);
+    else d *= 1 - Math.min(0.9, ((M.past ? Math.min(0, defOf(t)) : defOf(t) + (t.id === 'koyun' && !t.extreme && LEFT_FOES.has(me.id) ? TUNE.leftDef : 0)) * (mv === 'bite' && t.id === 'hyungjin' ? TUNE.biteStudy : 1) * (mv === 'mahoraga' && defOf(t) > 0 ? 1 - TUNE.mahoPierce : 1) + (t.pcroom > 0 && !eq ? TUNE.pcroomCut : 0)) * tw);
     if (!sure) {
       if (t.id === 'geto' && t.spirits > 0) d *= 1 - TUNE.getoShield * Math.min(0.9, TUNE.getoCut * (me.id === 'jogo' ? TUNE.getoJogo : 1));
       if (t.id === 'hochang') d *= 1 - swatOf(t) * (mv === 'bite' ? TUNE.biteSwat : mv === 'flash' || mv === 'shot' ? TUNE.photoSwat : 1) * TUNE.swatCut;
@@ -1516,7 +1551,7 @@ function simulate(seed, light, lineup, opts) {
     if (f.trance) return mahoOf(f) ? expHit(f, t, 'mahoraga') : 0;
     if (f.burnout > 0 || f.bind > 0) return expHit(f, t, basicOf(f));
     let best = 0;
-    for (const mv of KIT_HITS[f.id]) if (ready(f, mv)) best = Math.max(best, expHit(f, t, mv));
+    for (const M of KIT[f.id]) if (ready(f, M.mv, M)) best = Math.max(best, expHit(f, t, M.mv, M));
     return best;
   }
   // what a point of 주력 is worth to this fighter right now: dear when the bar is low, or when its domain is coming up and needs the 주력
@@ -1548,28 +1583,28 @@ function simulate(seed, light, lineup, opts) {
     return c;
   };
   function chooseAI(me) {
-    const foes = enemiesOf(me), aims = targetsOf(me), opts = legal(me).filter(o => o.on);
+    const foes = enemiesOf(me), aims = targetsOf(me), opts = legal(me, true);
     // 쉬움: now and then a careless button
     if (O.aiErr && O.aiErr.team === me.team && rng() < O.aiErr.p) return toChoice(me, opts[Math.floor(rng() * opts.length)], aims[Math.floor(rng() * aims.length)]);
     const A = AI[me.id], cp = cePrice(me), noise = O.aiSharp === me.team ? 0 : A.noise, room = me.maxCe - me.ce;
-    const thr = {}; let maxThr = 1, sumThr = 0;
-    for (const f of foes) { thr[f.id] = threat(f, me); maxThr = Math.max(maxThr, thr[f.id]); sumThr += thr[f.id]; }
-    const nf = TUNE.teamTurns ? nextOf(1 - me.team) : null, danger = TUNE.teamTurns ? (nf && thr[nf.id] !== undefined ? thr[nf.id] : 0) : maxThr;
+    const thr = [0, 0, 0]; let maxThr = 1, sumThr = 0; // thr: what each foe could do to me next (by its slot)
+    for (const f of foes) { const d = thr[f.slot] = threat(f, me); maxThr = Math.max(maxThr, d); sumThr += d; }
+    const nf = TUNE.teamTurns ? nextOf(1 - me.team) : null, danger = TUNE.teamTurns ? (nf ? thr[nf.slot] : 0) : maxThr;
     const wait = teams[me.team].filter(alive).length, reach = TUNE.teamTurns ? danger * wait : sumThr; // what can land before my next action (V77: every foe moves once before it)
-    const focus = t => (foes.length === 1 ? 1 : 0.7 + 0.45 * thr[t.id] / maxThr + 0.35 * (1 - t.hp / t.maxHp));
+    const focus = t => (foes.length === 1 ? 1 : 0.7 + 0.45 * thr[t.slot] / maxThr + 0.35 * (1 - t.hp / t.maxHp));
     // 팀전: an enemy that has taken fewer of this side's single blows comes first
     const least = Math.min(...aims.map(t => aimedAt(me, t))), spreadK = t => (aims.length > 1 && aimedAt(me, t) > least ? 0.55 : 1);
     const hpBar = t => { const m = mahoOf(t); return m ? m.hp : t.hp; };
     const finish = (d, t) => (d >= hpBar(t) && !mahoOf(t) && !t.guts ? A.kill * (foes.length === 1 ? 1 : 0.6) : 0);
     // side effects, in HP points
-    const stopV = (t, by) => (t.goal > 0 || t.stun > 0 || t.trance || (ccFree(t) && !pcLure(t, by)) ? 0 : thr[t.id] * A.stop * (TUNE.teamTurns && foes.length > 1 && nf !== t ? 0.85 : 1)); // (V7.4) whoever it is loses a turn (sooner is a little better)
-    const burnV = t => (t.goal > 0 || t.burnout > 0 || t.hr || t.trance || ccFree(t) ? 0 : A.burn * (Math.max(0, thr[t.id] - expHit(t, me, basicOf(t))) ));
+    const stopV = (t, by) => (t.goal > 0 || t.stun > 0 || t.trance || (ccFree(t) && !pcLure(t, by)) ? 0 : thr[t.slot] * A.stop * (TUNE.teamTurns && foes.length > 1 && nf !== t ? 0.85 : 1)); // (V7.4) whoever it is loses a turn (sooner is a little better)
+    const burnV = t => (t.goal > 0 || t.burnout > 0 || t.hr || t.trance || ccFree(t) ? 0 : A.burn * (Math.max(0, thr[t.slot] - expHit(t, me, basicOf(t))) ));
     const scaldV = (t, turns) => Math.max(0, turns - t.scald) * TUNE.scaldDmg * (A.scald || 1);
     const chargeV = t => (t.charge < TUNE.chargeMax ? TUNE.boltPer * 0.8 * (A.charge || 1) : 0);
     const studyV = () => (me.study < TUNE.studyMax ? 2 * (A.study || 0) : 0);
     const biteOn = t => expHit(me, t, 'bite') * (A.bite || 1);
-    const hitV = (mv, t) => {
-      const d = expHit(me, t, mv);
+    const hitV = (mv, t, M) => {
+      const d = expHit(me, t, mv, M);
       let v = Math.min(d, hpBar(t)) + finish(d, t);
       if (mirrorFor(t) && !sureOn(me, t) && !(!TUNE.toolMirror && TOJI_WEAPONS.has(mv))) {
         v -= d * (TUNE.mirrorCut * 0.5 + (isTech(me.id, mv) ? TUNE.mirrorBack : TUNE.mirrorBackBasic));
@@ -1581,14 +1616,14 @@ function simulate(seed, light, lineup, opts) {
       switch (mv) {
         case 'blue': case 'red': case 'purple': return burnV(t) * TUNE.gojoBurn;
         case 'seize': return Math.min(t.ce, TUNE.seizeCe) * 1.2 + cp * Math.min(room, TUNE.seizeCe, t.ce);
-        case 'impeach': return t.impeach > 0 ? 0 : (((1 + atkBonus(t)) / (t.extreme ? 1 + TUNE.extremeAtk : 1) - 1) * (thr[t.id] || 0) + Math.max(0, defOf(t)) * maxThr) * TUNE.impeachTurns * 0.6 * TUNE.impeachP; // (V5.9) 탄핵
+        case 'impeach': return t.impeach > 0 ? 0 : (((1 + atkBonus(t)) / (t.extreme ? 1 + TUNE.extremeAtk : 1) - 1) * thr[t.slot] + Math.max(0, defOf(t)) * maxThr) * TUNE.impeachTurns * 0.6 * TUNE.impeachP; // (V5.9) 탄핵
         case 'passJ': { const g = teams[me.team].find(f => f.id === 'jaegyu' && alive(f)); return g && !g.auraInf ? TUNE.passAura * 0.6 : 0; }
         case 'liftG': return me.auraInf ? 0 : ((1 - TUNE.liftP) * TUNE.liftHigh - TUNE.liftP * TUNE.liftLow) * (A.aura || 0.6); // (V7)
         case 'dribG': return burnV(t) * TUNE.dribGBurn;
         case 'jmPass': { const m = nextMate(me); return (m.assist > 0 && m !== me ? 0 : TUNE.assistAtk * threat(m, t) * (A.assist || 0)) + (m.id === 'jaegyu' && !m.auraInf ? TUNE.assistAura * 0.6 : 0) + (m.id === 'jaegyuJ' && m.hype === 0 ? TUNE.hypeAtk * threat(m, t) * 0.8 : 0); } // (V7.3)
         case 'jmCross': return teams[me.team].filter(alive).reduce((s, m) => s + (m.maxCe ? cePrice(m) * Math.min(m.maxCe - m.ce, TUNE.crossCe) : 0), 0);
         case 'ymEarly': return TUNE.earlyP * danger * (A.skip || 0); // (V7.5) 용민
-        case 'ymSick': return Math.max(0, TUNE.coldTurns - t.cold) * TUNE.coldAtk * (t.trance ? 0 : thr[t.id]) * (A.cold || 0);
+        case 'ymSick': return Math.max(0, TUNE.coldTurns - t.cold) * TUNE.coldAtk * (t.trance ? 0 : thr[t.slot]) * (A.cold || 0);
         case 'ymMin': return reachUp(me) > 0 ? healV(me, reachUp(me)) * A.heal : 0;
         case 'heel': return stopV(t) * TUNE.heelStun;
         case 'kiss': return Math.min(me.maxHp - me.hp, expHit(me, t, mv) * TUNE.kissDrain) * 0.8;
@@ -1642,7 +1677,7 @@ function simulate(seed, light, lineup, opts) {
       for (const t of ts) {
         const D = domNominal(me, t, sk) * (canSimple(t) ? TUNE.simpleDmg : 1);
         v += Math.min(D, hpBar(t)) * focus(t) + finish(D, t);
-        const th = thr[t.id] || 0;
+        const th = thr[t.slot];
         if (kind === 'void') v += th * T * 0.8 * A.stop;
         else if (kind === 'garden') v += t.maxCe ? th * T * 0.4 : 0; // (V68) its 주력 runs out twice as fast
         else if (kind === 'toilet') v += (TUNE.peeAtk * th + TUNE.peeDef * maxThr) * T * 1.5 + (t.rctMax > t.rct ? 60 : 20); // (V77) 젖음 stacks up, and no healing
@@ -1675,7 +1710,7 @@ function simulate(seed, light, lineup, opts) {
       else if (mv === 'spray') { const w = sprayTarget(me); consider(healV(w, (TUNE.sprayHeal[0] + TUNE.sprayHeal[1]) / 2) * A.heal + ails(w) * 25 + (w !== me && w.stun > 0 && w.stunBy !== 'void' ? 150 : 0) - price, { mv, op: foes[0] }); } // (V7.3)
       else if (mv === 'mirror') { for (const t of aims) consider(A.mirror * danger * (TUNE.mirrorCut + TUNE.mirrorBack) + hitV('stick', t) * TUNE.mirrorPoke - price, { mv, op: t }); }
       else if (mv === 'speech') {
-        for (const t of aims) if (t.bind === 0 && !ccFree(t) && !(t.goal > 0)) consider(hitV(mv, t) + A.bind * TUNE.speechBind * Math.max(0, thr[t.id] - expHit(t, me, basicOf(t))) * TUNE.speechTurns * 0.8 - price, { mv, op: t });
+        for (const t of aims) if (t.bind === 0 && !ccFree(t) && !(t.goal > 0)) consider(hitV(mv, t) + A.bind * TUNE.speechBind * Math.max(0, thr[t.slot] - expHit(t, me, basicOf(t))) * TUNE.speechTurns * 0.8 - price, { mv, op: t });
       } else if (mv === 'copy') {
         const t = redirect(me, F[me.copyable.by]), d = Math.min(TUNE.copyMax, expHit(me, t, me.copyable.mv) * TUNE.copyMult);
         consider(Math.min(d, hpBar(t)) + finish(d, t) - price, { mv, op: t, src: me.copyable.mv });
@@ -1684,22 +1719,26 @@ function simulate(seed, light, lineup, opts) {
       else if (mv === 'horde') {
         const out = Math.min(2, TUNE.outMax - me.out);
         consider(areaV(mv, () => 0) + biteOn(foes[0]) * Math.max(out, 0.5) * TUNE.outTurns - 2 * (A.stock || 0) - price, { mv });
-      } else for (const t of aims) consider(hitV(mv, t) + (t.goal > 0 && !SELF_FX.has(mv) ? (mv === basicOf(me) ? 0 : -60) : extra(mv, t)) - price, { mv, op: t }); // (V7.1) nothing a technique carries lands on 재원 during 세리머니: a plain strike will do
+      } else for (const t of aims) consider(hitV(mv, t, o.M) + (t.goal > 0 && !SELF_FX.has(mv) ? (mv === basicOf(me) ? 0 : -60) : extra(mv, t)) - price, { mv, op: t }); // (V7.1) nothing a technique carries lands on 재원 during 세리머니: a plain strike will do
     }
     return best || { mv: basicOf(me), op: aims[0] };
   }
 
   // ---- 직접 조작: what a player may pick this turn (same rules the AI obeys), and how a pick becomes an action ----
-  // each entry: { mv, k?, cost, on, why? } — off entries are listed so the player sees what is missing
-  function legal(me) {
+  // each entry: { mv, k?, cost, on, why? } — off entries are listed so the player sees what is missing. (V8.2) For the AI (ai) only what is open, { mv, cost, M }:
+  // what the page alone reads (the words, the odds of a clash) was made for every move at every turn of every fight
+  function legal(me, ai) {
     const L = [];
-    const add = (mv, on, why, extra) => { const o = { mv, cost: mv === 'rct' ? rctCostOf(me) : MOVES[mv] ? costOf(me, MOVES[mv].cost) : 0, on: !!on, why: on ? undefined : why }; L.push(extra ? Object.assign(o, extra) : o); };
-    const pay = mv => (can(me, mv) ? '' : '주력 부족');
+    const add = (mv, on, why, extra) => {
+      if (ai) { if (!on) return; const M = MOVES[mv]; if (!(M && M.wait && me[M.wait] > 0)) L.push({ mv, cost: extra ? extra.cost : M ? costOf(me, M.cost) : rctCostOf(me), M }); return; }
+      const o = { mv, cost: mv === 'rct' ? rctCostOf(me) : MOVES[mv] ? costOf(me, MOVES[mv].cost) : 0, on: !!on, why: on ? undefined : why }; L.push(extra ? Object.assign(o, extra) : o);
+    };
+    const pay = mv => (ai || can(me, mv) ? '' : '주력 부족');
     const basic = basicOf(me);
     if (me.burnout > 0) { add(basic, true); return L; }
     add(basic, true);
     if (me.bind > 0) { if (me.rctMax > 0) add('rct', canHealAny(me), me.rct >= me.rctMax ? '횟수 소진' : me.ce < rctCostOf(me) ? '주력 부족' : wet(me) ? '젖어서 회복 불가' : '체력 가득'); return L; }
-    const cd = (n, left) => (left > 0 ? left + '턴 후' : pay(n));
+    const cd = (n, left) => (ai ? '' : left > 0 ? left + '턴 후' : pay(n));
     switch (me.id) {
       case 'gojo':
         add('blue', can(me, 'blue'), pay('blue')); add('red', can(me, 'red'), pay('red'));
@@ -1791,10 +1830,10 @@ function simulate(seed, light, lineup, opts) {
         add('prodigy', canProdigy(me), cd('prodigy', me.prodigyCd));
         break;
     }
-    if (CHAR[me.id].domain) add('domain', canDomain(me), me.dom > 0 ? '영역 전개 중' : turn < TUNE.domFrom ? TUNE.domFrom + '턴부터' : domWait(me) > 0 ? domWait(me) + '턴 후' : anyDomain() ? '다른 영역 전개 중' : me.ce < domCostOf(me) ? '주력 부족' : '펼칠 상대 없음', Object.assign({ cost: domCostOf(me) }, domRisk(me)));
+    if (CHAR[me.id].domain) add('domain', canDomain(me), me.dom > 0 ? '영역 전개 중' : turn < TUNE.domFrom ? TUNE.domFrom + '턴부터' : domWait(me) > 0 ? domWait(me) + '턴 후' : anyDomain() ? '다른 영역 전개 중' : me.ce < domCostOf(me) ? '주력 부족' : '펼칠 상대 없음', ai ? { cost: domCostOf(me) } : Object.assign({ cost: domCostOf(me) }, domRisk(me)));
     if (me.rctMax > 0) add('rct', canHealAny(me), me.rct >= me.rctMax ? '횟수 소진' : me.ce < rctCostOf(me) ? '주력 부족' : wet(me) ? '젖어서 회복 불가' : '체력 가득');
     add('rest', canRest(me), me.restCd > 0 ? me.restCd + '턴 후' : wet(me) ? '젖어서 회복 불가' : '지금은 쉴 수 없음', { cost: 0 });
-    for (const o of L) { const k = CD_FIELD[o.mv]; if (o.on && k && me[k] > 0) { o.on = false; o.why = me[k] + '턴 후'; } } // (V6)
+    if (!ai) for (const o of L) { const k = CD_FIELD[o.mv]; if (o.on && k && me[k] > 0) { o.on = false; o.why = me[k] + '턴 후'; } } // (V6)
     return L;
   }
   // a pick {mv, k, op} becomes the action; anything illegal falls back to what the AI would have done
@@ -1847,7 +1886,8 @@ function simulate(seed, light, lineup, opts) {
     if (me.assist === 2) me.assist = me.awake && me.id === 'jungmin' ? 1 : 0;
   }
   function act0(me, c) {
-    if (OWN_CD[c.mv] && TUNE[OWN_CD[c.mv]] > 0) { me[CD_FIELD[c.mv]] = TUNE[OWN_CD[c.mv]]; me[waitKey(c.mv) + 'Fresh'] = true; } // (V6; V6.1 set here, whatever path the move takes)
+    const M = MOVES[c.mv];
+    if (M && M.ownCd && TUNE[M.ownCd] > 0) { me[M.wait] = TUNE[M.ownCd]; me[M.fresh] = true; } // (V6; V6.1 set here, whatever path the move takes)
     if (c.mv === 'rct') rct(me, c.ally);
     else if (c.mv === 'domain') domain(me);
     else if (c.mv === 'speech') { speech(me, c.op); followUp(me, c.op); }
@@ -1931,8 +1971,8 @@ function simulate(seed, light, lineup, opts) {
     // a teammate moved, so in 3v3 a third of them cost nobody anything). Only 모루 지옥, which holds a whole side for turns on end, runs on the side's clock
     if (TUNE.teamTurns) for (const m of teams[me.team]) if (m !== me && alive(m) && m.stun > 0 && m.stunBy === 'void') m.stun--;
   }
-  // returns whether me got to act; a player's move still to come leaves pending set
-  function takeTurn(me) {
+  // returns whether me got to act; a player's move still to come leaves pending set. on: that move has come (go), straight to it
+  function takeTurn(me, on) {
     let acted = false;
     if (!alive(me)) {
       // bled out before he could move
@@ -1946,13 +1986,13 @@ function simulate(seed, light, lineup, opts) {
       push({ t: 'stun', a: me.id, left: me.stun, by: me.stunBy, v: rint(0, 99) });
     } else {
       // (V6.4) 자홈's 중독성: on an enemy's turn, ramjaSing of the time it can't get 람자홈자홈자홈 out of its head and only throws a basic strike
-      const jh = enemiesOf(me).find(o => o.id === 'jahom' && alive(o));
+      const jh = on ? null : enemiesOf(me).find(o => o.id === 'jahom' && alive(o));
       if (jh && me.burnout === 0 && !me.hr && TUNE.ramjaSing && rng() < TUNE.ramjaSing && burnOn(me, 1)) { sung = true; push({ t: 'sing', a: me.id, by: jh.id }); } // (V7) not 대도 (nothing leaves him basic strikes only)
       let ch; acted = true;
       if (ctl && ctl.teams.includes(me.team)) {
         if (pi < ctl.picks.length) ch = resolvePick(me, ctl.picks[pi++]);
         else if (ctl.auto) ch = chooseAI(me); // 「결과로」: the AI plays out the rest
-        else { pending = { who: me.id, team: me.team, opts: legal(me), foes: targetsOf(me).map(f => f.id), turn, s: snap() }; return acted; } // the player's move: stop here, the page re-runs with the pick added. (V7.4) s: how things stand right now, for the plates (the last event's snapshot is from before the turn changed hands)
+        else { pending = { who: me.id, team: me.team, opts: legal(me), foes: targetsOf(me).map(f => f.id), turn, s: snap() }; canGo = true; return acted; } // the player's move: stop here, the page re-runs with the pick added. (V7.4) s: how things stand right now, for the plates (the last event's snapshot is from before the turn changed hands)
       } else ch = chooseAI(me);
       // 예성이 리즈시절: some turns his attacks come out twice as hard (the whole turn, a second 대폭발 action too)
       if (me.id === 'kashimo' && ch.mv !== 'rest' && ch.mv !== 'rct' && rng() < TUNE.lizP) { me.liz = true; push({ t: 'liz', a: me.id, d: ch.op ? ch.op.id : undefined }); }
@@ -2008,7 +2048,7 @@ function simulate(seed, light, lineup, opts) {
     me.liz = false; me.prime = false;
     if (me.pcroom > 0) { if (me.pcroomFresh) me.pcroomFresh = false; else me.pcroom--; }
     if (me.domCd > 0 && me.dom === 0) me.domCd--; // (V65) a domain's cooldown starts when it closes
-    for (const [cd, fr] of CD_MINE[me.id]) if (me[cd] > 0) { if (me[fr]) me[fr] = false; else me[cd]--; }
+    waitsDown(me);
     // 고릴라 핵: the switch turn plus 4 more of his own, then back to 판다 핵 and a cooldown
     if (me.id === 'panda' && alive(me)) {
       if (me.gorilla > 0) {
@@ -2028,29 +2068,43 @@ function simulate(seed, light, lineup, opts) {
     if (me.impeach > 0) me.impeach--; // (V5.9) 탄핵 wears off a turn at a time
     if (me.cold > 0) me.cold--; // (V7.5) so does 감기
   }
-  while (turn < turnCap) {
-    turn++;
-    const me = cur;
-    turnStart(me);
-    const burned = me.burnout > 0 && me.stun === 0; // burnout is served on a turn the fighter actually acts
-    const bindTurn = me.bind > 0 && me.stun === 0;  // so is 주언's bind
-    let acted = false;
-    if (enemiesOf(me).length) try { acted = takeTurn(me); } catch (x) { if (x !== PEND) throw x; } // (V87) an answer to an enemy domain is the player's
-    if (pending) break; // the player's move: stop here, the page re-runs with the pick
-    afterAction(me);
-    passives();
-    const up0 = teams[0].some(alive), up1 = teams[1].some(alive);
-    if (!up0 || !up1) { winner = up0 ? 0 : up1 ? 1 : me.team; if (!up0 && !up1) { finisher = 'decision'; finBy = null; } break; } // (V66) everyone down at once (two domains' first blows): 판정, for whoever threw it
-    turnEnd(me, acted, burned || sung, bindTurn); sung = false;
-    cur = nextActor();
+  /* (V8.2) a fight by hand was played again from its first turn at every pick. When it stops at a turn's own move (not at an answer to a domain or a second
+     move) the result carries go(): with the pick added to ctl.picks it carries on from there, into the same ev. The same fight as playing it all again */
+  let canGo = false, burned = false, bindTurn = false;
+  const go = () => { pending = null; canGo = false; return play(true); };
+  function play(on) {
+    while (on || turn < turnCap) {
+      if (!on) {
+        turn++;
+        turnStart(cur);
+        burned = cur.burnout > 0 && cur.stun === 0; // burnout is served on a turn the fighter actually acts
+        bindTurn = cur.bind > 0 && cur.stun === 0;  // so is 주언's bind
+      }
+      const me = cur;
+      let acted = false;
+      if (enemiesOf(me).length) try { acted = takeTurn(me, on); } catch (x) { if (x !== PEND) throw x; } // (V87) an answer to an enemy domain is the player's
+      on = false;
+      if (pending) break; // the player's move: stop here, the page goes on (go) or re-runs with the pick
+      afterAction(me);
+      passives();
+      const up0 = teams[0].some(alive), up1 = teams[1].some(alive);
+      if (!up0 || !up1) { winner = up0 ? 0 : up1 ? 1 : me.team; if (!up0 && !up1) { finisher = 'decision'; finBy = null; } break; } // (V66) everyone down at once (two domains' first blows): 판정, for whoever threw it
+      turnEnd(me, acted, burned || sung, bindTurn); sung = false;
+      cur = nextActor();
+    }
+    if (pending) return { ev, pending, winner: null, turns: turn, stats, lineup, go: canGo ? go : undefined };
+    if (winner === null) {
+      const frac = t => teams[t].reduce((s, f) => s + f.hp, 0) / teams[t].reduce((s, f) => s + f.maxHp, 0);
+      winner = frac(0) === frac(1) ? (rng() < 0.5 ? first : 1 - first) : frac(0) > frac(1) ? 0 : 1; finisher = 'decision'; finBy = null; // (V8.1) exactly even: drawn (it was always the first team's)
+    }
+    push({ t: 'end', w: winner, turns: turn, fin: finisher, by: finBy, bf: stats.bf });
+    return { ev, winner, turns: turn, fin: finisher, by: finBy, stats, lineup };
   }
-  if (pending) return { ev, pending, winner: null, turns: turn, stats, lineup };
-  if (winner === null) {
-    const frac = t => teams[t].reduce((s, f) => s + f.hp, 0) / teams[t].reduce((s, f) => s + f.maxHp, 0);
-    winner = frac(0) === frac(1) ? (rng() < 0.5 ? first : 1 - first) : frac(0) > frac(1) ? 0 : 1; finisher = 'decision'; finBy = null; // (V8.1) exactly even: drawn (it was always the first team's)
-  }
-  push({ t: 'end', w: winner, turns: turn, fin: finisher, by: finBy, bf: stats.bf });
-  return { ev, winner, turns: turn, fin: finisher, by: finBy, stats, lineup };
+  return play(false);
 }
+
+// (V8.2) this very file is also what a helper thread of the page runs (app/records.js, the 도감's win rates): [seed, lineup] of many fights in, who won each of them out
+const ENGINE_TAG = typeof document === 'undefined' ? null : document.currentScript;
+if (typeof importScripts === 'function') onmessage = m => postMessage(m.data.map(([seed, lineup]) => simulate(seed, true, lineup).winner));
 
 if (typeof module !== 'undefined') module.exports = { DOMAIN_LOCKED, simulate, duoAtk, atkBonus, MOVES, TUNE, MAXHP, CHAR, CHAR_IDS, UNRELEASED, SHIKI, AI, DIFF, GRADE_N, SLOTS, handSlot, SLOT_CAP, GRADE_CAP, DOM_CAP, BASIC };

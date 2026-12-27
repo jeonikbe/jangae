@@ -693,8 +693,8 @@ async function doScald(e) {
 }
 // (앤드류's doStudy, 홍찬's doMirror and doMirrorEnd in their own files)
 async function perform(e, mine) {
-  if (e.n) { const t = $('turn'), v = e.n + '턴'; if (t.textContent !== v) { t.textContent = v; t.classList.remove('tick'); void t.offsetWidth; t.classList.add('tick'); } }
-  capEvent(e);
+  const t = $('turn'), v = e.n + '턴', turned = !!e.n && t.textContent !== v; if (turned) { t.textContent = v; t.classList.remove('tick'); }
+  const laid = capEvent(e); if (turned) { if (!laid) void t.offsetWidth; t.classList.add('tick'); } // (V8.2: laid out once for both)
   if (e.s && e.s.yongmin && !e.s.yongmin.early && CAST.includes('yongmin') && F.yongmin.st) F.yongmin.st.early = false; // (V7.5) back at school: the birds are off before his move, not after it
   switch (e.t) {
     case 'intro': await doIntro(); break;
