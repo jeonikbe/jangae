@@ -7,7 +7,7 @@ if (tour && !tourOk(tour)) tour = null;
 // (V81) 관리자 모드 turned off: a bracket drawn with unreleased fighters starts over (boot.js admPrune)
 function admPruneViews() { if (tour && !tourOk(tour)) { tour = null; store.set('tour', null); } }
 const ROUND_NAMES = ['8강', '4강', '결승'];
-const ROUND_ENV = ['random', 'random', 'shinjuku'];
+const ROUND_ENV = ['random', 'random', 'gym'];
 function newTour() {
   const p = shuffled(PLAY());
   while (p.length < 8) p.splice(Math.floor(Math.random() * (p.length + 1)), 0, null);

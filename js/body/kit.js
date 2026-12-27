@@ -45,7 +45,7 @@ function mergeParts(parts) {
       const j = i * 3, o = (vo + i) * 3, x = P[j], y = P[j + 1], z = P[j + 2];
       pos[o] = M[0] * x + M[4] * y + M[8] * z + M[12]; pos[o + 1] = M[1] * x + M[5] * y + M[9] * z + M[13]; pos[o + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
       if (N) { const a = N[j], b = N[j + 1], c = N[j + 2], X = W[0] * a + W[3] * b + W[6] * c, Y = W[1] * a + W[4] * b + W[7] * c, Z = W[2] * a + W[5] * b + W[8] * c, l = 1 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1); nor[o] = X * l; nor[o + 1] = Y * l; nor[o + 2] = Z * l; }
-      if (U) { uv[(vo + i) * 2] = U[i * 2]; uv[(vo + i) * 2 + 1] = U[i * 2 + 1]; }
+      if (U) { const q = p.uv; uv[(vo + i) * 2] = q ? q[0] + U[i * 2] * q[2] : U[i * 2]; uv[(vo + i) * 2 + 1] = q ? q[1] + U[i * 2 + 1] * q[3] : U[i * 2 + 1]; } // (V8.3) uv: the tile of the picture it wears (arenas.js)
     }
     const c = I ? I.length : n; for (let i = 0; i < c; i++) idx[io + i] = (I ? I[i] : i) + vo;
     vo += n; io += c;

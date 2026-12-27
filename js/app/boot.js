@@ -80,7 +80,7 @@ $('admCancel').addEventListener('click', closeAdmin);
 $('adm').addEventListener('click', ev => { if (ev.target === $('adm')) closeAdmin(); });
 $('adm').addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAdmin(); });
 // (V58.2) 최적화 모드: its own stage with nothing around the floor (V62), no ink outlines on the bodies (V63), one pixel per CSS pixel,
-// no glow or impact pass, a third of the particles, the motes and the rain, no after-images, and the reduced-motion path (no fidgets,
+// no glow or impact pass, a third of the particles and the motes, no after-images, and the reduced-motion path (no fidgets,
 // joint springs, cheers, hit-stop, shakes, trails or confetti); 1000판 becomes 100판. It takes effect at once; only the antialiasing
 // waits for the next load (core.js).
 // (V63) Turning it on also lets go of what it no longer draws: the glow pass and its buffers, and every arena built so far with

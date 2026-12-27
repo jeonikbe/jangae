@@ -1,5 +1,5 @@
 'use strict';
-/* ---------- the world around every fight: sky, lights, the floor disc, motes, rain, the domains ----------
+/* ---------- the world around every fight: sky, lights, the floor disc, motes, the domains ----------
    The arenas themselves (palettes, floors, dressing) are in arenas.js. */
 const GRAD = (() => {
   const t = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 150, 150, 150, 255, 225, 225, 225, 255, 255, 255, 255, 255]), 4, 1, THREE.RGBAFormat);
@@ -36,7 +36,7 @@ const skyMat = new THREE.ShaderMaterial({
 const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), skyMat);
 scene.add(sky);
 scene.fog = new THREE.Fog(0x14121f, 28, 120);
-// (V83) a geometry made of just these positions (the stars, the rain)
+// (V83) a geometry made of just these positions (the stars)
 function posGeo(p) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return g; }
 const stars = (() => {
   const n = 1400, p = new Float32Array(n * 3);
@@ -63,7 +63,7 @@ function setLamps(on) { flashLight.visible = on; for (const r of rims) r.visible
 setLamps(!LITE);
 
 /* ---------- the floor: one disc, one painted texture per arena ---------- */
-const groundMat = toon(0xffffff); // setTheme() paints it
+const groundMat = toon(0xffffff); groundMat.userData.keep = true; // setTheme() paints it (keep, V8.3: a room's floor beyond the disc wears it too, and goes with the room)
 const ground = new THREE.Mesh(new THREE.CircleGeometry(18, 64), groundMat);
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 const outerMat = toon(0x161925);
@@ -72,7 +72,7 @@ outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; scene.add(outer);
 const step = new THREE.Mesh(new THREE.CylinderGeometry(18.6, 18.9, 0.35, 64, 1, true), toon(0x3a3f50));
 step.position.y = -0.1; scene.add(step);
 
-// (V8.2) scenery that only stands there is drawn in one go for each colour, not piece by piece (주술고전: 135 objects to 26, a domain's set 94 to 10): the same
+// (V8.2) scenery that only stands there is drawn in one go for each colour, not piece by piece (a domain's set: 94 objects to 10; the arenas have a way of their own, arenas.js schoolSet): the same
 // pieces in the same places. What is instanced already, see-through or a sprite stays as it was
 function bakeSet(G) {
   const stay = new Set(), off = [];
@@ -110,14 +110,6 @@ function moteStyle(id) {
   if (m.blending !== b) { m.blending = b; m.needsUpdate = true; }
   if (!moteNow.blink) { motes.geometry.attributes.color.array.fill(1); motes.geometry.attributes.color.needsUpdate = true; }
 }
-const rain = (() => {
-  const n = 420, p = new Float32Array(n * 6);
-  const g = posGeo(p);
-  const m = new THREE.LineBasicMaterial({ color: 0xaab8e8, transparent: true, opacity: 0.32, depthWrite: false });
-  const l = new THREE.LineSegments(g, m); l.frustumCulled = false; l.visible = false; scene.add(l);
-  l.userData.seed = Array.from({ length: n }, () => ({ x: rnd(-22, 22), y: rnd(0, 16), z: rnd(-22, 22), v: rnd(16, 24) }));
-  return l;
-})();
 
 /* ---------- domains: the world itself changes ---------- */
 // (V8.2) a domain's set is made when it is first asked for (domSet; on the menu, app/boot.js WARM), not while the page loads: the six took some 28 ms of it
@@ -337,10 +329,9 @@ function setTheme(id) {
   const g = themeGroup(id); g.visible = true; g.position.y = 0;
   keepArena(id);
   const E = ENV[id];
-  outer.visible = step.visible = !E.noOuter;
+  outer.visible = !E.noOuter; step.visible = outer.visible && !E.noStep;
   const mp = E.mpos || [-120, 120, -200]; moon.position.set(mp[0], mp[1], mp[2]); moon.scale.setScalar(E.ms || 60);
   moteStyle(id);
-  rain.visible = id === 'rooftop';
   for (const k of DOMAIN_ENVS) envW[k] = 0;
   for (const k in DOM_SET) DOM_SET[k].visible = false;
   applyEnv(ENV[id], ENV[id], 1);
@@ -420,19 +411,5 @@ function updateWorld(dt, rt) {
     for (let i = 0; i < mn; i++) { const k = Math.max(0, Math.sin(rt * (1.2 + (i % 7) * 0.3) + i * 2.1)); c.setXYZ(i, k, k, k); }
     c.needsUpdate = true;
   }
-  if (rain.visible) {
-    const pos = rain.geometry.attributes.position, S = rain.userData.seed, rn = LITE ? Math.ceil(S.length / 3) : S.length;
-    rain.geometry.setDrawRange(0, rn * 2);
-    for (let i = 0; i < rn; i++) {
-      const s = S[i];
-      s.y -= s.v * dt; if (s.y < 0) { s.y = rnd(12, 16); s.x = rnd(-22, 22); s.z = rnd(-22, 22); }
-      pos.setXYZ(i * 2, s.x, s.y, s.z); pos.setXYZ(i * 2 + 1, s.x + 0.08, s.y + 0.55, s.z);
-    }
-    pos.needsUpdate = true;
-  }
-  const rt0 = themeObj.rooftop;
-  if (rt0 && rt0.visible) rt0.userData.blink.material.opacity = Math.sin(rt * 3) > 0.2 ? 1 : 0.15;
   for (const k in DOM_SET) if (DOM_SET[k].visible) { if (k === 'swords') placeSwords(EASE.out(envW.swords)); else DOM_SET[k].position.y = -DOM_DEEP[k] * (1 - EASE.out(envW[k])); } // it rises out of the floor (소인국's houses grow)
-  const col = themeObj.colony;
-  if (col && col.visible) col.userData.dome.material.uniforms.t.value = rt;
 }

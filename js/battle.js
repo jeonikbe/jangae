@@ -3,7 +3,7 @@
    One arena per fight, never changed mid-fight. '무작위' picks one from the seed, so a replay of the same seed
    is in the same place. (Old saves may say 'cycle': that means the same as 'random'.) */
 function pickArena(seed, env) {
-  if (env !== 'random' && env !== 'cycle') return ENV[env] ? env : 'school';
+  env = fixEnv(env); if (env !== 'random') return ENV[env] ? env : 'school'; // (V8.3: an old arena's name is the place it has become)
   let x = (seed ^ 0x9e3779b9) >>> 0 || 1;
   x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
   return ENVS[x % ENVS.length].id;

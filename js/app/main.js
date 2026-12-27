@@ -229,7 +229,7 @@ function modelScene(id) {
 function menuScene(name, fresh) {
   ST.live = false;
   hideCast();
-  setTheme(name === 'play' ? previewEnv(playEnv) : name === 'ai' ? previewEnv(ai.env) : name === 'tour' ? 'shinjuku' : name === 'dex' ? 'torii' : 'school');
+  setTheme(name === 'play' ? previewEnv(playEnv) : name === 'ai' ? previewEnv(ai.env) : name === 'tour' ? 'gym' : name === 'dex' ? 'class' : 'school');
   if (name === 'home') rosterScene();
   else if (name === 'play') teamScene(play.lineup());
   else if (name === 'ai') teamScene(aiTeams.lineup());

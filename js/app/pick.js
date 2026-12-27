@@ -97,7 +97,7 @@ function envCards(box, cur, onPick) {
   }]));
 }
 // the menus preview an arena; 무작위 previews the school
-const previewEnv = id => (id === 'random' || id === 'cycle' ? 'school' : id);
+const previewEnv = id => (id === 'random' ? 'school' : id);
 
 /* ---------- 대전: my team (I choose every move) against an AI team ---------- */
 let playEnv = fixEnv(store.get('quickEnv2', 'random')); // (V5.3) one difficulty only: 보통 (쉬움·어려움 removed)

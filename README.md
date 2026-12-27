@@ -29,7 +29,17 @@ label in a saved game into the new one):
 | | | V3.1–V3.3 | V67, V68, V69–V70 | V5.2 | this one |
 | | | | | V8 | V7.5, the V8.1 of 12.24 (folded into it) |
 | | | | | V8.1 | the one of 12.26 (its fourth part: 12.27) |
-| | | | | V8.2 | the one of 12.27 |
+| | | | | V8.2, V8.3 | the ones of 12.27 |
+
+V8.3 (the user, 2026.12.27: the arenas become 수성고, the names 교실, 급식실, 체육관, 옥상, 뒷마당, 복도, 교무실 and the like; V8.2's optimisation must not suffer):
+- All eight arenas are new (`js/arenas.js` rewritten): the seven the user named and 운동장, for the school's front. Ids: `class`, `lunch`, `gym`, `rooftop`, `yard`, `hall`, `office`, `school`. The home stage is 운동장, the 도감 교실, the 토너먼트 (and its final) 체육관. 최적화 모드 keeps 최적화 무대.
+- A save or record that names an old arena gets the place it has become (`OLD_ENV`, `fixEnv`): 시부야 → 급식실, 사멸회유 → 교무실, 신주쿠 → 체육관, 도리이 → 교실, 대나무 숲 → 뒷마당, 설원 → 복도. `school` and `rooftop` kept their ids. A 무작위 fight saved earlier is picked from the new list in 다시 보기.
+- **One arena is one picture and two or three meshes** (`schoolSet`): boxes, drums, balls and panes are merged into one mesh lit by the arena, one with its own colours (windows, lamps, the sky outside) and one of ink outlines, all wearing one 1024x512 canvas: walls, signs and posters are its tiles, a plain colour is a dot at its foot (`mergeParts` takes a part's `uv`). Add things with `K.box`, `K.pane` … and it stays that way; don't add meshes of their own.
+- A room's walls and ceiling show from inside only, so the menus' camera, which stands outside, looks straight in. On the near side (+z) nothing tall may stand: it would be in front of the fighters on the menus. `K.floor` carries the painted floor from the disc to the walls. The floors are kept at a middling brightness (`ground` in `ARENA_ENV`): on a light floor the effects wash out.
+- Letters are written once more when the display font has come, asked for with the letters themselves (without them only the Latin part of the font is fetched).
+- Gone with the old arenas: the rain of 빌딩 옥상, the dome of 사멸회유 and its shader, `inst`, `windowTex`, `toriiRow`.
+- Cost against V8.2, turn about on the same laptop: the dressing 3 to 5 draw calls (was 5 to 22), making all eight with their floors 44 ms (was 78), a frame of a fight 6.6–6.7 ms in 1:1 and 7.2–7.9 in 3:3 (6.9–7.3, 7.4–8.0), 60–62 and 71 draw calls (70, 80), the page up 1288 ms (1296), after 15 fights 244 geometries (313). One thing costs more: an arena's picture takes 2.7 MB on the graphics card (the old ones 0 to 0.6), four arenas at most are kept.
+- `tools/ui_arenas.js` (new): a sheet of pictures of every arena and what it costs. Run it after any change to one.
 
 V8.2 (the user, 2026.12.27: optimise everything: fights, AI 매칭, 도감, 업데이트, the code, 최적화 모드, 관리자 모드, how the game answers). Nothing else changes: no rule, number or text, golden and manual the same as V8.1's, PRE stands. Old and new measured turn about on one laptop (its cores make one run up to 2.5 times slower than the next: trust the ratios):
 
@@ -739,8 +749,8 @@ V50.3 in short (features; no rule or number changed, PRE is V50's):
 | `js/data/faces.js` | the face cut-outs (`FACE_IMG`, embedded images) and their measurements (`FACE_META`) |
 | `js/core.js` | renderer, bloom + impact pass, game clock, camera director, canvas textures |
 | `js/codex.js` | 캐릭터 도감 text; `{{...}}` slots read numbers from the engine |
-| `js/arenas.js` | the 8 arenas: menu cards (ENVS), palettes, motes, floor painting, 3D dressing |
-| `js/world.js` | sky, lights, floor disc, motes, rain, the domains' worlds, `setTheme` / `setEnv` |
+| `js/arenas.js` | the 8 arenas, all of them places of 수성고 (V8.3): menu cards (ENVS), palettes, motes, floor painting (`FLOOR`), 3D dressing (`THEMES`, put together with `schoolSet`) |
+| `js/world.js` | sky, lights, floor disc, motes, the domains' worlds, `setTheme` / `setEnv` |
 | `js/body/kit.js` | building blocks: outlines, `part`, baking of what stays apart from the body, capsule/lathe/ellipsoid |
 | `js/body/rig.js` | (V7.2) one skin over the bones: `loft`, `strand`, `skinPart`, `rigBake`, `paintSkin`, `ghostBody`; fingers, feet on the floor, swinging bones (`dynBone`) |
 | `js/body/flesh.js` | (V7.2) the figure: joints, trunk, arms, legs, neck, hands, shoes as solids, and the measurements clothes are cut from (`trunkRings`, `onTrunk`, `armRings`, `legRings`) |
