@@ -287,7 +287,7 @@ const TUNE = quick({
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.7, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500)
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.65, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500); (V8.4, the user) auraInfDef 0.7 → 0.65
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
@@ -298,7 +298,7 @@ const TUNE = quick({
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
-  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.0001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1,
+  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.0001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.05, // (V8.4, the user) auraBreakP 0.1 → 0.05
   // (V8) 관현: 재도전 (a 시도 for every blow he takes, tryMax at most, tryAtk and tryDef each), 비트 드롭 (every dropEvery-th attack of his +dropAtk), 중력 포탈, 로켓 모드.
   // 원자이: 소수 (primeAtk on his 2nd, 3rd, 5th, 7th … turn), 버림 (a blow at him is cut down to a multiple of floorN, 5 at least), 0으로 나누기, 적분 (intMax at most)
   tryAtk: 0.05, tryDef: 0.02, tryMax: 10, dropEvery: 4, dropAtk: 0.5, flipBurn: 0.3, shipCd: 2, primeAtk: 0.7, floorN: 25, zeroStun: 0.3, intK: 0.2, intMax: 70, intCd: 2,
