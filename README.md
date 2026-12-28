@@ -32,6 +32,13 @@ label in a saved game into the new one):
 | | | | | V8.2 | the one of 12.27 |
 | | | | | V8.3 | the one of 12.27, and the V8.4 and V8.5 of 12.28 (folded into it) |
 
+V8.3, fourth part (the user, 2026.12.28: 규언's 리프팅 +20 or −10, AURA +무한 attack +500%, his normal state down, his win rate about 익배's):
+- `liftHigh` 30 → 20, `liftLow` 15 → 10 (still 50% each), `auraInfAtk` 4 → 5. With these alone 39.4.
+- The normal state: `auraAtkK`, `auraDefK` 0.001 → 0.0007 (AURA 10 = 0.7%, was 1%), chosen because it leaves AURA +무한 alone: 32.6 against 익배's 32.2. Tried: 0.0005 for both 28.1, the attack alone hardly counts (0.0005: 38.7), 10 less damage on all four moves 33.3 (but that takes from AURA +무한 too).
+- 규언 1:1 37.4 → 32.6, 2:2 41.5 → 38.3, 3:3 41.1 → 38.8. He transforms in 45% of his fights (was 54) and then wins 72%. The others within 0.7 (4급: 재원 40.5, 원자이 38.9, 은우 37.6, 코윤 37.4, 관현 36.7, 규언 32.6, 익배 32.2, 중민 26.3). PRE: only his pairs again; 4,000 fights without him the same event for event.
+- AURA 5 is 0.35% now and would have read 「AURA +0%」: a boost or cut that rounds to 0% is left out of the narration (`boostNote`) and of the tag. The codex shows one decimal (0.7%).
+- golden `5336 fights 932a45a63da040ba`, manual `120 manual fights, 2442 stops 8409ce86904fec85`, fuzz 1500 no problems, lines.js 317,000 lines nothing.
+
 V8.3, third part (the user, 2026.12.28: 원자이's photo; pushed as V8.5 first, then folded into V8.3 with V8.4, so a fight saved under either reads V8.3: `old` in `js/app/updates.js`; take V8.4 and V8.5 out of it when new versions of those names come out):
 - `img/wonjai.jpg` is the photo itself, a plain 3:4 (it was his own model on a chalkboard); the face is cut from it, turned level by 3.5° and a little less orange (`FACE_META.wonjai`, `FACE_IMG.wonjai`). All 23 have a photo face now. The photo is taken from the side and he looks up, so the nose and mouth sit left of the middle, as on 채호.
 - The model follows it: no glasses (`glasses: null`), a thick fringe swept over from his right down to the brows (`HAIR.wonjai`). Clothes, set square and poses as they were. `FX.wonjai.face` 50% 40% → 50% 62%.

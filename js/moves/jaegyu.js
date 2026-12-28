@@ -144,7 +144,7 @@ async function doAura(e) {
     emit(DUST, { at: A.headPos(), n: 18, speed: [0.3, 1.2], dir: new V3(0, -1, 0), cone: 0.6, color: [0x8a8fa0, 0x5a5f70], size: [0.06, 0.14], life: [0.6, 1.0], grav: 2.5 });
     ring(gnd, 0x5a5f70, 1.4, 0.3, 420); A.flash(0x5a5f70, 0.4); sayBubble(() => A.headPos(), '…현타', 0.38, 800, null, 0.3);
   }
-  tag(A, 'AURA ' + (e.step ? (up ? '+' : '−') + Math.abs(e.step) : '그대로') + ' → ' + e.aura + ' (공격력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraAtkK)) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraDefK)) + '%)', up ? '#a8c0ff' : '#9fa8c0', 20);
+  tag(A, 'AURA ' + (e.step ? (up ? '+' : '−') + Math.abs(e.step) : '그대로') + ' → ' + e.aura + (!wholePct(e.aura * TUNE.auraAtkK) && !wholePct(e.aura * TUNE.auraDefK) ? '' : ' (공격력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraAtkK)) + '% · 방어력 ' + (e.aura >= 0 ? '+' : '−') + Math.abs(wholePct(e.aura * TUNE.auraDefK)) + '%)'), up ? '#a8c0ff' : '#9fa8c0', 20);
   hud(e);
   await wait(650);
   A.hold = false; go(A.stance(300));

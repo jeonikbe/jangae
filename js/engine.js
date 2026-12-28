@@ -287,7 +287,7 @@ const TUNE = quick({
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.6, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500); (V8.3, the user) auraInfDef 0.7 → 0.65 → 0.6
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.0007, auraDefK: 0.0007, auraMin: -500, auraInf: 500, auraInfAtk: 5, auraInfDef: 0.6, // (V6) up 0~100 / down 0~50; 10 = ±0.7% atk, ±0.7% def (V8.3, was 1%); auraInf → 무한 (V7, the user: 450 → 500); (V8.3, the user) auraInfDef 0.7 → 0.65 → 0.6, auraInfAtk 4 → 5
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
@@ -304,7 +304,7 @@ const TUNE = quick({
   tryAtk: 0.05, tryDef: 0.02, tryMax: 10, dropEvery: 4, dropAtk: 0.5, flipBurn: 0.3, shipCd: 2, primeAtk: 0.7, floorN: 25, zeroStun: 0.3, intK: 0.2, intMax: 70, intCd: 2,
   // (V6.1) 은우: 애국 행진, 계엄령; (V6.2) 우익 reworked, 극단주의자
   // (V6.1: 4 / 3, and every other 능력 at least minCd) (V6) every stop technique waits stopCd of its user's turns, every 「기본 공격만」 one basicOnlyCd (the turn it is used not counted)
-  hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 15, liftHigh: 30, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh)
+  hypeP: 0.5, hypeAtk: 0.3, hypeDef: 0.25, hypeTurns: 1, passAura: 60, liftP: 0.5, liftLow: 10, liftHigh: 20, dribGBurn: 0.3, shootCd: 1 // (V5.7) passAura: 재원's perfect pass to a 규언 on his side; (V7) 규언's 리프팅: liftP 0개 (AURA −liftLow), else 5개 (+liftHigh); (V8.3, the user) −15 / +30 → −10 / +20
 });
 const RCT_COST = 20;
 // V48 — 공격 슬롯: every fighter's attacks are [평타, 능력1, 능력2, 능력3, 능력4] (the later, the stronger; 능력4 only for some).
