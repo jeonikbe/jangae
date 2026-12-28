@@ -30,7 +30,12 @@ label in a saved game into the new one):
 | | | | | V8 | V7.5, the V8.1 of 12.24 (folded into it) |
 | | | | | V8.1 | the one of 12.26 (its fourth part: 12.27) |
 | | | | | V8.2, V8.3 | the ones of 12.27 |
-| | | | | V8.4 | the one of 12.28 |
+| | | | | V8.4, V8.5 | the ones of 12.28 |
+
+V8.5 (the user, 2026.12.28: 원자이's photo):
+- `img/wonjai.jpg` is the photo itself, a plain 3:4 (it was his own model on a chalkboard); the face is cut from it, turned level by 3.5° and a little less orange (`FACE_META.wonjai`, `FACE_IMG.wonjai`). All 23 have a photo face now. The photo is taken from the side and he looks up, so the nose and mouth sit left of the middle, as on 채호.
+- The model follows it: no glasses (`glasses: null`), a thick fringe swept over from his right down to the brows (`HAIR.wonjai`). Clothes, set square and poses as they were. `FX.wonjai.face` 50% 40% → 50% 62%.
+- No rule or number: golden and manual the same as V8.4's.
 
 V8.4 (the user, 2026.12.28: 규언's AURA +무한: 5% to break, attack 400%, defence 65%, then 60%):
 - `auraBreakP` 0.1 → 0.05, `auraInfDef` 0.7 → 0.65 → 0.6 (the second step a second request the same day; the label stays V8.4). `auraInfAtk` was +400% already (since V7.1) and stays. Nothing else touched, his AI neither.
@@ -147,7 +152,7 @@ V8 (the user's list, 2026.12.24: V7.5 folded into V8, 용민 up to 3급 with two
 - 원자이 (`wonjai`, new, unreleased, 4급; the user's concept: 수학):
   - 소수 (passive): `primeAtk` +70% attack on the turns of his own whose number is a prime (`f.nth`, `f.prime`; a stopped turn counts). 버림 (passive): a blow at him is cut down to a multiple of `floorN` 25, 5 at least (at the end of `land`, so nothing goes past it but a domain's first blow).
   - 삼각자 찌르기 (`wjSet`) 0/55–70, 인수분해 (`wjFactor`) 10/80–95 (past the target's own defence, `OWN_DEF_OFF`), 0으로 나누기 (`wjZero`) 25/105–120 (`zeroStun` 30%, 4 turns' wait), 적분 (`wjInt`) 30/130–145 + `intK` 20% of what he has dealt since the last one (`f.area`, `intMax` 70 at most; `intCd` 2). 극단적인 능력: every number is a prime.
-  - No photo of 원자이 yet: his portrait is his own model on a ground of the concept, the face is painted. A photo goes in as for the others (관현's came the same day, above).
+  - (V8.5: his photo is in.) No photo of 원자이 yet: his portrait is his own model on a ground of the concept, the face is painted. A photo goes in as for the others (관현's came the same day, above).
 - AI: `PLAN.gwanhyun` keeps the ship for the drop and brings it closer with the ring; `PLAN.wonjai` keeps the big ones for prime turns and sits down the turn before.
 - PRE (10000 a pair, released only): 한길 98.9 · 야동 91.4 · 홍림 88.5 | 예성 55.9 · 대도 54.1 | 제웅 47.3 | 용민 43.1 · 조바오 42.9 · 호창 42.5 · 자홈 40.8 | 재원 41.0 · 은우 35.3 · 코윤 34.9 · 익배 32.8 · 규언 26.9 · 중민 23.9. Only the pairs with 용민, 관현 or 원자이 in them were worked out again. Against the released ones 관현 has 36.3, 원자이 38.3. Teams at random among 1급 and below: 용민 53.8 (2v2) and 51.4 (3v3), 관현 49.6 and 48.5, 원자이 53.4 and 51.6. No other fighter's numbers were touched.
 - Tools: `tools/pre50run.sh . 10000 200 yongmin,…` works out only the pairs with those ids (after checking that the rest of the engine plays the same); `tools/ui_move.js` (new) plays one event on the stage and puts its frames on a sheet.

@@ -88,8 +88,8 @@ const SPEC = {
   gwanhyun: { stance: 'stanceGh', win: 'winGh', skin: 0xe2b29f, hair: 0x17151b, hairStyle: 'bowl', glasses: 'round', frame: 0x1b1a20,
     eye: 0x9bdc00, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.3, mouth: 'grin',
     top: 'hoodie', coat: 0x4b4855, coat2: 0x3b3944, trim: 0x5d5a69, pants: 0x20232c, shoe: 0xf2f2f2, cordC: 0x9bdc00, emblem: 'cube', legs: 'jogger', shoes: { kind: 'high', trim: 0x9bdc00, stripe: 0x20a8cc } },
-  // (V8) 원자이 (수학): a chalkboard-green cardigan over the white school shirt, round glasses, beige trousers, a set square in his hand
-  wonjai: { stance: 'stanceWj', win: 'winWj', skin: 0xeccab0, hair: 0x16141a, hairStyle: 'neat', glasses: 'round', frame: 0x2a2a30,
+  // (V8) 원자이 (수학): a chalkboard-green cardigan over the white school shirt, no glasses (V8.5, his photo), beige trousers, a set square in his hand
+  wonjai: { stance: 'stanceWj', win: 'winWj', skin: 0xeccab0, hair: 0x16141a, hairStyle: 'neat', glasses: null,
     eye: 0x3f8f6b, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.36, mouth: 'smile',
     top: 'jacket', coat: 0x2f6650, coat2: 0xf4f4f2, trim: 0x234d3c, sleeves: 'long', pants: 0xb9a883, shoe: 0x4a3222, legs: 'school', cordC: 0x9b8a66, front: [[0.87, 0.05], [1.1, 0.03], [1.4, 0.045], [1.56, 0.07], [1.655, 0.062]], under: { color: 0xfafafa, collar: true }, shoes: { kind: 'school' }, prop: 'setsq' },
   // (V7.3) 중민 (축구부 서포터): a purple and white football kit, number 8, the captain's yellow band on his left arm

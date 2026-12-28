@@ -18,6 +18,8 @@ const UPD_KINDS = {
 // small updates close to each other are gathered into one (old). V43 and before come from the user's notes and an earlier
 // summary; the fighter removed in V67 is left out by name. (V8.1, the user) short: what changed in a few words, the numbers are in README.md.
 const UPDATES = [
+  { v: 'V8.5', d: '2026.12.28', c: {
+    art: ['원자이: 사진 초상과 얼굴을 넣고, 머리 모양을 사진에 맞췄어요.'] } },
   { v: 'V8.4', d: '2026.12.28', c: {
     bal: ['규언 AURA +무한: 깨질 확률 10% → 5%, 방어력 +70% → +60%.'] } },
   { v: 'V8.3', d: '2026.12.27', h: '수성고', c: {
