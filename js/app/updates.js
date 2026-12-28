@@ -18,13 +18,11 @@ const UPD_KINDS = {
 // small updates close to each other are gathered into one (old). V43 and before come from the user's notes and an earlier
 // summary; the fighter removed in V67 is left out by name. (V8.1, the user) short: what changed in a few words, the numbers are in README.md.
 const UPDATES = [
-  { v: 'V8.5', d: '2026.12.28', c: {
-    art: ['원자이: 사진 초상과 얼굴을 넣고, 머리 모양을 사진에 맞췄어요.'] } },
-  { v: 'V8.4', d: '2026.12.28', c: {
-    bal: ['규언 AURA +무한: 깨질 확률 10% → 5%, 방어력 +70% → +60%.'] } },
-  { v: 'V8.3', d: '2026.12.27', h: '수성고', c: {
+  // (V8.4 and V8.5 of 12.28 are folded into it, the user's wish. When a new V8.4 comes out, take it out of old)
+  { v: 'V8.3', d: '2026.12.27', h: '수성고', old: ['V8.4', 'V8.5'], c: {
+    bal: ['규언 AURA +무한: 깨질 확률 10% → 5%, 방어력 +70% → +60%.'],
     con: ['무대 8곳을 모두 수성고로 바꿨어요: 교실, 급식실, 체육관, 옥상, 뒷마당, 복도, 교무실, 운동장.'],
-    art: ['첫 화면은 해 질 녘 운동장, 도감은 교실, 토너먼트는 체육관이 배경이에요.'],
+    art: ['첫 화면은 해 질 녘 운동장, 도감은 교실, 토너먼트는 체육관이 배경이에요.', '원자이: 사진 초상과 얼굴을 넣고, 머리 모양을 사진에 맞췄어요.'],
     opt: ['새 무대는 전보다 물건이 훨씬 많은데도 더 가볍게 그려져요.'] } },
   { v: 'V8.2', d: '2026.12.27', h: '전체 최적화', c: {
     opt: ['전투 화면을 그리는 시간이 크게 줄었어요. 장면마다 하던 쓸모없는 복사를 없앴어요.', '1000판, 토너먼트 바로 결과, 도감 승률 계산이 훨씬 빨라졌어요.', '업데이트와 도감이 더 빨리 열리고, 캐릭터 고르기가 더 가벼워졌어요. 관리자 모드도요.', '게임이 더 빨리 켜지고, 메모리를 덜 써요.', '최적화 모드: 화면 여는 속도와 전투 계산이 빨라졌어요.'],
