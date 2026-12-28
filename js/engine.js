@@ -287,7 +287,7 @@ const TUNE = quick({
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
   // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.65, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500); (V8.4, the user) auraInfDef 0.7 → 0.65
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.001, auraDefK: 0.001, auraMin: -500, auraInf: 500, auraInfAtk: 4, auraInfDef: 0.6, // (V6) up 0~100 / down 0~50; 10 = ±1% atk, ±1% def; auraInf → 무한 (V7, the user: 450 → 500); (V8.4, the user) auraInfDef 0.7 → 0.65 → 0.6
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)

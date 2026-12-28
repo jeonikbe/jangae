@@ -19,7 +19,7 @@ const UPD_KINDS = {
 // summary; the fighter removed in V67 is left out by name. (V8.1, the user) short: what changed in a few words, the numbers are in README.md.
 const UPDATES = [
   { v: 'V8.4', d: '2026.12.28', c: {
-    bal: ['규언 AURA +무한: 깨질 확률 10% → 5%, 방어력 +70% → +65%.'] } },
+    bal: ['규언 AURA +무한: 깨질 확률 10% → 5%, 방어력 +70% → +60%.'] } },
   { v: 'V8.3', d: '2026.12.27', h: '수성고', c: {
     con: ['무대 8곳을 모두 수성고로 바꿨어요: 교실, 급식실, 체육관, 옥상, 뒷마당, 복도, 교무실, 운동장.'],
     art: ['첫 화면은 해 질 녘 운동장, 도감은 교실, 토너먼트는 체육관이 배경이에요.'],

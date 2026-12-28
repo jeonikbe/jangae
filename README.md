@@ -32,12 +32,12 @@ label in a saved game into the new one):
 | | | | | V8.2, V8.3 | the ones of 12.27 |
 | | | | | V8.4 | the one of 12.28 |
 
-V8.4 (the user, 2026.12.28: 규언's AURA +무한: 5% to break, attack 400%, defence 65%):
-- `auraBreakP` 0.1 → 0.05, `auraInfDef` 0.7 → 0.65. `auraInfAtk` was +400% already (since V7.1) and stays. Nothing else touched, his AI neither.
-- 규언 1:1 34.2 → 38.0 (4급: 재원 40.1, 원자이 38.5, 규언 38.0, 은우 37.4, 코윤 37.2, 관현 36.0, 익배 32.2, 중민 25.5; everyone else within 0.6 of before). In teams of random released fighters (15,000 fights each): 2:2 39.1 → 42.1, 3:3 40.2 → 41.7.
-- One at a time (1,200 fights a pair): the 5% alone 34.5 → 39.0, the 65% alone 34.5 → 33.8, both 38.3. He transforms in 54% of his fights as before, and then wins 71% (was 64).
+V8.4 (the user, 2026.12.28: 규언's AURA +무한: 5% to break, attack 400%, defence 65%, then 60%):
+- `auraBreakP` 0.1 → 0.05, `auraInfDef` 0.7 → 0.65 → 0.6 (the second step a second request the same day; the label stays V8.4). `auraInfAtk` was +400% already (since V7.1) and stays. Nothing else touched, his AI neither.
+- 규언 1:1 34.2 → 37.4 (38.0 with 65%) (4급: 재원 40.2, 원자이 38.5, 은우 37.5, 규언 37.4, 코윤 37.2, 관현 36.0, 익배 32.3, 중민 25.6; everyone else within 0.5 of before). In teams of random released fighters (15,000 fights each): 2:2 39.1 → 41.5, 3:3 40.2 → 41.1 (with 65%: 42.1, 41.7).
+- One at a time (1,200 fights a pair): the 5% alone 34.5 → 39.0, the 65% alone 34.5 → 33.8, both 38.3, the 5% with 60% 37.6. He transforms in 54% of his fights as before, and then wins 70% (was 64).
 - PRE: only his pairs worked out again (10000 a pair); 4,000 fights without him the same on both engines, event for event.
-- golden `5336 fights 6bccf49d5b94102d`, manual `120 manual fights, 2443 stops 4edda5135dc4dc85`, fuzz 1500 (three parts of 500) no problems, lines.js 318,000 lines nothing.
+- golden `5336 fights 139bc9c14f6d91ed`, manual `120 manual fights, 2442 stops 8c70284820a4c090`, fuzz 1500 (three parts of 500) no problems, lines.js 318,000 lines nothing.
 
 V8.3 (the user, 2026.12.27: the arenas become 수성고, the names 교실, 급식실, 체육관, 옥상, 뒷마당, 복도, 교무실 and the like; V8.2's optimisation must not suffer):
 - All eight arenas are new (`js/arenas.js` rewritten): the seven the user named and 운동장, for the school's front. Ids: `class`, `lunch`, `gym`, `rooftop`, `yard`, `hall`, `office`, `school`. The home stage is 운동장, the 도감 교실, the 토너먼트 (and its final) 체육관. 최적화 모드 keeps 최적화 무대.
