@@ -32,6 +32,12 @@ label in a saved game into the new one):
 | | | | | V8.2 | the one of 12.27 |
 | | | | | V8.3 | the one of 12.27, and the V8.4 and V8.5 of 12.28 (folded into it) |
 
+V8.3, eighth part (the user, 2026.12.29: 중민's supporter abilities stronger still, the amounts left to us):
+- `sprayHeal` 40–70 → 70–100 (each of his side), `assistAtk` 0.5 → 0.6, `crewAtk` 0.1 → 0.15. His own damage, 도사병 and `crossCe` as they were.
+- 1:1 11.6 → 21.1 (still the weakest). In teams of random released fighters (15,000 fights each): 2:2 50.3, 3:3 62.3, behind the three 특급 only in 3:3 (예성 47.9, 대도 45.5). Told to the user. Weaker tries (10,000 fights each, 1:1 / 2:2 / 3:3): the heal 60–90 alone 13.6 / 40.9 / 55.3, with `crewAtk` 0.15 13.6 / 43.9 / 57.8.
+- PRE: only his pairs again (10000 a pair); 4,000 fights without him the same event for event.
+- golden `5336 fights 7988aeb7e9747b0a`, manual `120 manual fights, 2437 stops d8a4efcc2f99c2a8` (he is not in it), fuzz 1500 no problems, lines.js 125,000 lines nothing.
+
 V8.3, seventh part (the user, 2026.12.29: 도사병 weaker; 중민's team buffs for the whole team, the amounts left to us; 중민 in 규언 and 재원's blue):
 - 어시스트 (스루패스) and 쿨링 브레이크 go to everyone of his side who stands, himself too (`sideOn`; was the next to move, the one with the least HP left). 익배 standing back while 최홍림 fights gets neither, as before. The `act` event's `assistTo` is a list now; `spray` has `all` ([id, healed, ailments cleared]) and `heal` is their sum. 규언's AURA and 재원's 신남 come with every 스루패스.
 - For that `sprayHeal` 100–150 → 40–70 (each), `crewAtk` 0.15 → 0.1; `assistAtk` 0.5 and `crossCe` 15 stay. `soloAtk` 0.6 → 0.55. With the amounts as they were he won 52.6 in 2:2 and 63.7 in 3:3.

@@ -296,7 +296,7 @@ const TUNE = quick({
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
   // (V8.3, the user: more of a supporter than an attacker) his own damage down by a quarter, what he does for the others up; soloAtk makes up for some of it while he is alone.
   // 어시스트 and 쿨링 브레이크 are for his whole side: less of each (sprayHeal is what every one of them gets)
-  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.55, soloDef: 0.15, assistAtk: 0.5, sprayHeal: [40, 70], sprayCd: 3, crossCe: 15, jmCrossCd: 2, assistAura: 30,
+  crewAtk: 0.15, crewDef: 0.05, soloAtk: 0.55, soloDef: 0.15, assistAtk: 0.6, sprayHeal: [70, 100], sprayCd: 3, crossCe: 15, jmCrossCd: 2, assistAura: 30,
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
