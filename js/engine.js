@@ -148,10 +148,10 @@ const MOVES = {
   gdShip:     { cost: 30, min: 150, max: 165, block: 0.10 },
   // (V7.3) 중민 (축구부 서포터): 리프팅 (V7.4; was 토킥, the id stays), 스루패스 (off the enemy to whoever of his side moves next: 어시스트), 쿨링 브레이크 (V7.4; was 마법 스프레이; heals and clears one of
   // his side), 택배 크로스 (주력 for his whole side). Alone, all of it goes to himself
-  jmToe:      { cost: 0,  min: 55, max: 70,  block: 0.40, bf: true },
-  jmPass:     { cost: 10, min: 80, max: 95,  block: 0.30 },
+  jmToe:      { cost: 0,  min: 40, max: 55,  block: 0.40, bf: true },
+  jmPass:     { cost: 10, min: 55, max: 70,  block: 0.30 },
   spray:      { cost: 20, min: 0,   max: 0 },
-  jmCross:    { cost: 30, min: 140, max: 155, block: 0.10 },
+  jmCross:    { cost: 30, min: 100, max: 115, block: 0.10 },
   // (V7.5) 용민 (학교째기): 빠따 후리기 (V8; was 책가방 휘두르기, the id stays), 조퇴 (a blow on his way out: until his next turn he is even harder to find), 병결 (the cold he stayed home with, passed on:
   // 감기), 최소성취보장 (a heap of make-up work; below reachAt of his HP it also brings him up to it, once a fight)
   ymBag:      { cost: 0,  min: 60, max: 75,  block: 0.40, bf: true },
@@ -176,7 +176,7 @@ const quick = o => { const Q = made(copyCode(o)); return Q ? new Q(o) : o; };
 const TUNE = quick({
   lateAt: 30, lateRegen: 15,                    // (V5.6) from game turn lateAt everyone gets lateRegen back instead
   regen: 10, regenLow: 10,                      // 주력 back after each of a fighter's own actions (V5.4: 10 for everyone; V79–V5.3 특급 15, the rest 12); nothing on a stopped turn
-  bfBase: 0.2, bfMult: 2.5, bfCe: 15, bfStun: 0.2,          // 크리티컬: on a basic strike, +주력, stuns the target 1 turn some of the time; no zone (only 나나미's passive has one)
+  bfBase: 0.2, bfMult: 2.5, bfCe: 15, bfStun: 0.3,          // (V8.3, the user) bfStun 0.2 → 0.3. 크리티컬: on a basic strike, +주력, stuns the target 1 turn some of the time; no zone (only 나나미's passive has one)
   purpleCd: 3,               // 다이아 검 and 폭탄 블록 share it: own turns of cooldown
   selfHitChance: 0.33, selfHitRatio: 0.5,       // 자폭: 33% chance 고죠 takes half the damage it dealt
   rctMax: 3, rctHeal: [200, 250],               // V48: every 반전술식 heals 200–250
@@ -294,7 +294,8 @@ const TUNE = quick({
   // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 도사병 (soloAtk, soloDef: when no
   // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
-  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.3, soloDef: 0.15, assistAtk: 0.3, sprayHeal: [80, 130], sprayCd: 3, crossCe: 10, jmCrossCd: 2, assistAura: 30,
+  // (V8.3, the user: more of a supporter than an attacker) his own damage down by a quarter, what he does for the others up; soloAtk makes up for it while he is alone (1:1 about as it was)
+  crewAtk: 0.15, crewDef: 0.05, soloAtk: 0.6, soloDef: 0.15, assistAtk: 0.5, sprayHeal: [100, 150], sprayCd: 3, crossCe: 15, jmCrossCd: 2, assistAura: 30,
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
@@ -1136,7 +1137,7 @@ function simulate(seed, light, lineup, opts) {
     if (mv === 'soul') { me.soulCd = TUNE.soulCd; me.soulFresh = true; }
     if (mv === 'spear') { me.spearCd = TUNE.spearCd; me.spearFresh = true; if (TUNE.spearBreach) me.breach = op.id; }
     else if (me.breach) me.breach = null;
-    // 크리티컬 that lands knocks the target out for a turn 33% of the time
+    // 크리티컬 that lands knocks the target out for a turn bfStun of the time
     if (e.crit && !sub && op.hp > 0 && rng() < TUNE.bfStun && stopOn(op, 1, 'blackflash')) e.stunned = true;
     // 안궁금해: the target's next action is a basic strike only; 스카ㄱㄱ: dragged off to the PC방, it loses a turn
     if (mv === 'nocare' && !sub && !e.blocked && !e.evaded && op.hp > 0 && !op.hr && rng() < TUNE.nocareP && burnOn(op, TUNE.nocareBurn)) e.burn = TUNE.nocareBurn; // (V6.4) nocareP of the time

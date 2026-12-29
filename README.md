@@ -32,6 +32,13 @@ label in a saved game into the new one):
 | | | | | V8.2 | the one of 12.27 |
 | | | | | V8.3 | the one of 12.27, and the V8.4 and V8.5 of 12.28 (folded into it) |
 
+V8.3, sixth part (the user, 2026.12.29: 중민 more of a supporter than an attacker; 크리티컬 stops more often):
+- 중민's own damage down: `jmToe` 55–70 → 40–55, `jmPass` 80–95 → 55–70, `jmCross` 140–155 → 100–115. What he does for his side up: `crewAtk` 0.1 → 0.15, `assistAtk` 0.3 → 0.5, `sprayHeal` 80–130 → 100–150, `crossCe` 10 → 15. `soloAtk` 0.3 → 0.6 makes up for the damage while he is alone. His AI is as it was.
+- In random teams of released fighters (12,000 fights each): his share of his side's damage in 3:3 19.3 → 14.5%, 2:2 36.4 → 36.8, 3:3 43.8 → 46.0, 쿨링 브레이크 1.0 → 1.4 a fight. `crewDef` 0.1 on top gave 40.7 and 48.5 (left out). `soloAtk` 0.65 gave 29.4 in 1:1, 0.3 only 4.
+- `bfStun` 0.2 → 0.3 (the user's pick), for everyone.
+- PRE, every pair again (10000 a pair; released only, before → after): 한길 99.0 · 야동 91.9 · 홍림 90.2 → 90.0 | 예성 56.1 → 57.1 · 대도 53.8 → 53.1 | 제웅 52.4 | 조바오 45.4 → 47.2 · 자홈 44.1 · 호창 43.6 → 43.1 · 용민 41.6 | 재원 40.0 · 원자이 38.5 · 은우 38.4 · 코윤 37.8 → 38.3 · 관현 36.1 · 익배 32.9 → 33.4 · 규언 31.8 · 중민 26.3 → 24.0.
+- golden `5336 fights 0e610f46fa55a006`, manual `120 manual fights, 2437 stops d8a4efcc2f99c2a8`, fuzz 1500 no problems, lines.js 318,000 lines nothing.
+
 V8.3, fifth part (the user, 2026.12.29: 규언's AURA +무한 from 400, 10% to break but never on its first turn, attack 400%, defence 65%, AURA 20 = 1%; his win rate about 익배's):
 - `auraInf` 500 → 400, `auraBreakP` 0.05 → 0.1, `auraInfAtk` 5 → 4, `auraInfDef` 0.6 → 0.65, `auraAtkK` and `auraDefK` 0.0007 → 0.0005 (AURA 20 = 1%, below 0 the same the other way).
 - The first turn (`auraFresh`): the turn he has AURA +무한 on for the first time is safe. Got at the start of his turn, that is this turn; got from 리프팅, a pass or an 어시스트, his next one. A first turn lost to a stop counts.
