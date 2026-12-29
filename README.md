@@ -32,6 +32,13 @@ label in a saved game into the new one):
 | | | | | V8.2 | the one of 12.27 |
 | | | | | V8.3 | the one of 12.27, and the V8.4 and V8.5 of 12.28 (folded into it) |
 
+V8.3, fifth part (the user, 2026.12.29: 규언's AURA +무한 from 400, 10% to break but never on its first turn, attack 400%, defence 65%, AURA 20 = 1%; his win rate about 익배's):
+- `auraInf` 500 → 400, `auraBreakP` 0.05 → 0.1, `auraInfAtk` 5 → 4, `auraInfDef` 0.6 → 0.65, `auraAtkK` and `auraDefK` 0.0007 → 0.0005 (AURA 20 = 1%, below 0 the same the other way).
+- The first turn (`auraFresh`): the turn he has AURA +무한 on for the first time is safe. Got at the start of his turn, that is this turn; got from 리프팅, a pass or an 어시스트, his next one. A first turn lost to a stop counts.
+- No other value was needed: with the user's numbers alone 규언 31.7, 익배 32.9 (was 32.6, 32.2). Tried and left out: 리프팅 ±15 about 2 lower, 5 less damage on all four moves about 3 lower. 2:2 36.8 (익배 38.4), 3:3 39.2 (익배 42.1). He transforms in 57% of his fights and then wins 55%.
+- PRE: only his pairs again (10000 a pair); 4,000 fights without him the same event for event.
+- golden `5336 fights ff1f86d13697058f`, manual `120 manual fights, 2432 stops a4144b1e244834b8`, fuzz 1500 (three parts of 500) no problems, lines.js 420,000 lines nothing.
+
 V8.3, fourth part (the user, 2026.12.28: 규언's 리프팅 +20 or −10, AURA +무한 attack +500%, his normal state down, his win rate about 익배's):
 - `liftHigh` 30 → 20, `liftLow` 15 → 10 (still 50% each), `auraInfAtk` 4 → 5. With these alone 39.4.
 - The normal state: `auraAtkK`, `auraDefK` 0.001 → 0.0007 (AURA 10 = 0.7%, was 1%), chosen because it leaves AURA +무한 alone: 32.6 against 익배's 32.2. Tried: 0.0005 for both 28.1, the attack alone hardly counts (0.0005: 38.7), 10 less damage on all four moves 33.3 (but that takes from AURA +무한 too).

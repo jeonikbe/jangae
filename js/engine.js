@@ -285,9 +285,9 @@ const TUNE = quick({
   // 「사회주의」 (engine id social): socialHits blows on every enemy; while it is open every enemy attack and defence increase is gone, and 코윤 has socialSelfDef
   leftAtk: 0.05, leftDef: 0.05, /* (V8.1) 0.1 → 0.05: two more to use it on */ socialHits: 3, socialDmg: [50, 65], socialSelfDef: 0.2,
   brainEvery: 4, seizeCe: 10, hookCd: 2, impeachTurns: 2, impeachCd: 2, impeachP: 0.25, // (V7.1, the user) seizeCe 15 → 10, impeachP 0.35 → 0.25
-  // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 10 = 1% atk and def; over auraInf → AURA +무한),
+  // (V77) 재규: AURA (규언's turns: auraUpP up 0~100, else down 0~100; 20 = 1% atk and def; from auraInf → AURA +무한),
   // 신남 (재원's turns, hypeP: +hypeAtk / +hypeDef for hypeTurns of his turns)
-  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.0007, auraDefK: 0.0007, auraMin: -500, auraInf: 500, auraInfAtk: 5, auraInfDef: 0.6, // (V6) up 0~100 / down 0~50; 10 = ±0.7% atk, ±0.7% def (V8.3, was 1%); auraInf → 무한 (V7, the user: 450 → 500); (V8.3, the user) auraInfDef 0.7 → 0.65 → 0.6, auraInfAtk 4 → 5
+  auraUpP: 0.75, auraStep: 100, auraDownStep: 50, auraAtkK: 0.0005, auraDefK: 0.0005, auraMin: -500, auraInf: 400, auraInfAtk: 4, auraInfDef: 0.65, // (V6) up 0~100 / down 0~50; 20 = ±1% atk, ±1% def; auraInf → 무한; (V8.3, the user, 12.29) auraInf 500 → 400, auraInfAtk 5 → 4, auraInfDef 0.6 → 0.65, 10 = 0.7% → 20 = 1%
   sauceBurn: 0.3, ramjaStun: 0.25, grooveMax: 3, grooveK: 0.3, grooveAtk: 0.15, zerotwoCd: 2, zerotwoGroove: 1, sauceGroove: 1, // (V5.7) 자홈: 흥 (grooveMax), each +grooveAtk to every blow and +grooveK on 제로투; kept all fight
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
@@ -298,7 +298,7 @@ const TUNE = quick({
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
-  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.0001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.05, // (V8.3, the user) auraBreakP 0.1 → 0.05
+  skipP: 0.15, earlyP: 0.25, lowP: 0.12, bribeP: 0.0001, earlyCd: 2, coldAtk: 0.2, coldTurns: 2, sickCd: 3, reachAt: 0.4, reachCd: 2, auraBreakP: 0.1, // (V8.3, the user) auraBreakP 0.1 → 0.05 → 0.1, never on the first turn of an AURA +무한 (auraFresh)
   // (V8) 관현: 재도전 (a 시도 for every blow he takes, tryMax at most, tryAtk and tryDef each), 비트 드롭 (every dropEvery-th attack of his +dropAtk), 중력 포탈, 로켓 모드.
   // 원자이: 소수 (primeAtk on his 2nd, 3rd, 5th, 7th … turn), 버림 (a blow at him is cut down to a multiple of floorN, 5 at least), 0으로 나누기, 적분 (intMax at most)
   tryAtk: 0.05, tryDef: 0.02, tryMax: 10, dropEvery: 4, dropAtk: 0.5, flipBurn: 0.3, shipCd: 2, primeAtk: 0.7, floorN: 25, zeroStun: 0.3, intK: 0.2, intMax: 70, intCd: 2,
@@ -533,7 +533,7 @@ function newFighter(id, team, slot, o) {
     sawTech: false, mirror: 0, mirrorNew: false, mirrorCd: 0, mirrorFresh: false, shotCd: 0, shotFresh: false, prodigyCd: 0, prodigyFresh: false,
     // (V77) 야동's 뽀뽀 wait; 코윤: 브레인 악셀's count (enemy actions seen), 좌파 레프트's wait; 규언's AURA, 재원's 신남
     kissCd: 0, kissFresh: false, brain: 0, brainAt: 0, hookCd: 0, hookFresh: false, impeach: 0, impeachCd: 0, impeachFresh: false, shootCd: 0, shootFresh: false,
-    aura: 0, auraInf: false, hype: 0, groove: 0, zerotwoCd: 0, zerotwoFresh: false, // (V5.7) 자홈's 흥 and 제로투's wait
+    aura: 0, auraInf: false, auraFresh: false, hype: 0, groove: 0, zerotwoCd: 0, zerotwoFresh: false, // (V5.7) 자홈's 흥 and 제로투's wait
     // the waits of every other 능력 (CD_KEYS). Written out here, not added in a loop: an object grown key by key turns into a slow hash table
     crossCd: 0, crossFresh: false, flashCd: 0, flashFresh: false, eruptCd: 0, eruptFresh: false, ramjaCd: 0, ramjaFresh: false, heelCd: 0, heelFresh: false,
     riseCd: 0, riseFresh: false, boltCd: 0, boltFresh: false, dribGCd: 0, dribGFresh: false, sauceCd: 0, sauceFresh: false, quizCd: 0, quizFresh: false,
@@ -937,7 +937,7 @@ function simulate(seed, light, lineup, opts) {
   function auraUp(f, n) {
     if (f.auraInf) return;
     f.aura = Math.max(TUNE.auraMin, f.aura + n);
-    if (f.aura >= TUNE.auraInf) { f.auraInf = true; f.auraInfNow = true; } // announced right after (gutsCheck)
+    if (f.aura >= TUNE.auraInf) { f.auraInf = f.auraFresh = true; f.auraInfNow = true; } // announced right after (gutsCheck)
   }
   const noteTech = (me, mv) => { for (const f of enemiesOf(me)) { if (f.id === 'yuta') f.copyable = { by: me.id, mv }; if (f.id === 'chaeho') f.sawTech = true; } };
 
@@ -1954,9 +1954,9 @@ function simulate(seed, light, lineup, opts) {
     }
     // (V77) AURA on 규언's turns, 신남 on 재원's (V5.7: two fighters)
     if ((me.id === 'jaegyu' || me.id === 'jaegyuJ') && alive(me)) {
-      // (V7.5, the user) AURA +무한 breaks auraBreakP of his turns: back to AURA 0, and that is this turn's AURA (not in the lab's 극단적인 능력)
-      if (me.id === 'jaegyu' && me.auraInf) { if (!me.awake && TUNE.auraBreakP && rng() < TUNE.auraBreakP) { me.auraInf = false; me.aura = 0; push({ t: 'auraBreak', a: me.id }); } }
-      else if (me.id === 'jaegyu') { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); stats.aura++; push({ t: 'aura', a: me.id, step: up ? n : -n, aura: me.aura }); gutsCheck(); }
+      // (V7.5, the user) AURA +무한 breaks auraBreakP of his turns (V8.3: not the first he has it on, auraFresh): back to AURA 0, and that is this turn's AURA (not in the lab's 극단적인 능력)
+      if (me.id === 'jaegyu' && me.auraInf) { if (me.auraFresh) me.auraFresh = false; else if (!me.awake && TUNE.auraBreakP && rng() < TUNE.auraBreakP) { me.auraInf = false; me.aura = 0; push({ t: 'auraBreak', a: me.id }); } }
+      else if (me.id === 'jaegyu') { const up = rng() < TUNE.auraUpP, n = 5 * rint(0, (up ? TUNE.auraStep : TUNE.auraDownStep) / 5); auraUp(me, up ? n : -n); me.auraFresh = false; stats.aura++; push({ t: 'aura', a: me.id, step: up ? n : -n, aura: me.aura }); gutsCheck(); }
       if (me.id === 'jaegyuJ' && me.hype > 0 && me.hype < 9999) me.hype--; // (V5.9) 신남 lasts until his next turn (the blows he takes in between included)
       if (me.id === 'jaegyuJ' && me.hype === 0 && rng() < TUNE.hypeP) { me.hype = TUNE.hypeTurns; push({ t: 'hype', a: me.id, turns: me.hype }); }
     }

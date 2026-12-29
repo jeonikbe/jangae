@@ -569,11 +569,11 @@ function describe(e) {
     case 'brain': // (V77) 코윤 read the technique: it never happens
       return { who: e.a, title: '두뇌 가속', line: fmt('{A}, ' + (e.shk ? '최홍림의' : '{D의}') + ' 「' + META[e.mv].ko + '」' + (batchim(META[e.mv].ko) ? '을' : '를') + ' 미리 읽었다! 기술은 나오지 않고' + (e.shk || !MOVES[e.mv].cost ? '' : ' (주력은 그대로 쓰였다)') + ', {A의} 왼손이 바로 받아친다.', ctx), amt: '읽음', amtKind: 'block' };
     case 'aura': { // (V77) 규언's turn: AURA up or down
-      const pa = wholePct(e.aura * TUNE.auraAtkK), pd = wholePct(e.aura * TUNE.auraDefK), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 10 = ±1% atk, ±1% def (V8.3: 0.7%)
+      const pa = wholePct(e.aura * TUNE.auraAtkK), pd = wholePct(e.aura * TUNE.auraDefK), sg = v => (v >= 0 ? '+' : '−') + Math.abs(v); // (V6) 20 = ±1% atk, ±1% def (V8.3)
       return { who: e.a, title: 'AURA ' + (e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '그대로'), line: names[e.a] + (!e.step ? ', 눈을 감고 AURA를 느껴 본다. 아무 변화도 없다.' : e.step > 0 ? ', 눈을 감고 AURA를 느낀다. 뭔가 차오른다.' : ', AURA를 느끼려다 현타가 온다. AURA가 빠져나간다.') + ' (AURA ' + e.aura + (pa || pd ? ' · 공격력 ' + sg(pa) + '% · 방어력 ' + sg(pd) + '%' : '') + ')', amt: e.step ? (e.step > 0 ? '+' : '−') + Math.abs(e.step) : '±0', amtKind: e.step >= 0 ? 'crit' : 'block' };
     }
     case 'auraInf':
-      return { who: e.a, title: 'AURA +무한', line: names[e.a] + '의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 ' + jo(names[e.a], '은') + ' 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 하지만 자기 턴마다 ' + Math.round(TUNE.auraBreakP * 100) + '% 확률로 깨진다.', amt: '∞', amtKind: 'crit' };
+      return { who: e.a, title: 'AURA +무한', line: names[e.a] + '의 AURA가 ' + TUNE.auraInf + '에 닿았다. AURA +무한! 이제부터 ' + jo(names[e.a], '은') + ' 공격력 +' + Math.round(TUNE.auraInfAtk * 100) + '%, 방어력 +' + Math.round(TUNE.auraInfDef * 100) + '%. 하지만 첫 턴이 지나면 자기 턴마다 ' + Math.round(TUNE.auraBreakP * 100) + '% 확률로 깨진다.', amt: '∞', amtKind: 'crit' };
     case 'auraBreak': // (V7.5)
       return { who: e.a, title: 'AURA +무한 깨짐', line: '쨍그랑! ' + names[e.a] + '의 AURA +무한이 깨졌다. AURA가 0이 됐다. 다시 ' + TUNE.auraInf + '까지 모아야 한다.', amt: 'AURA 0', amtKind: 'block' };
     case 'goal': // (V6.4)

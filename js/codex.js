@@ -196,7 +196,7 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <p>열정은 넘치는데 실력은 아직이에요. 대신 AURA가 쌓이면 누구보다 무서워져요.</p>
         <h4>패시브</h4>
         <ul class="abil">
-          <li><div class="ab-head"><b>AURA</b><span class="ab-meta">자기 턴마다 {{p('auraUpP')}}% +0~{{t('auraStep')}} · {{100 - p('auraUpP')}}% −0~{{t('auraDownStep')}} · 10마다 공격력·방어력 {{round(TUNE.auraAtkK * 10000) / 10}}% · {{t('auraInf')}}부터 무한</span></div><p>AURA가 오르내리며 공격력과 방어력이 바뀌어요. 재원의 완벽한 패스를 받으면 +{{t('passAura')}}. <b>{{t('auraInf')}}에 닿으면 AURA +무한</b>: 공격력 +{{round(TUNE.auraInfAtk * 100)}}%, 방어력 +{{p('auraInfDef')}}%. 대신 자기 턴마다 {{p('auraBreakP')}}% 확률로 깨져서 AURA가 0이 돼요.</p></li>
+          <li><div class="ab-head"><b>AURA</b><span class="ab-meta">자기 턴마다 {{p('auraUpP')}}% +0~{{t('auraStep')}} · {{100 - p('auraUpP')}}% −0~{{t('auraDownStep')}} · ±20마다 공격력·방어력 ±{{round(TUNE.auraAtkK * 20000) / 10}}% · {{t('auraInf')}}부터 무한</span></div><p>AURA가 오르내리며 공격력과 방어력이 바뀌어요. 재원의 완벽한 패스를 받으면 +{{t('passAura')}}. <b>{{t('auraInf')}}에 닿으면 AURA +무한</b>: 공격력 +{{round(TUNE.auraInfAtk * 100)}}%, 방어력 +{{p('auraInfDef')}}%. 첫 턴은 깨지지 않고, 그다음부터 자기 턴마다 {{p('auraBreakP')}}% 확률로 깨져서 AURA가 0이 돼요.</p></li>
         </ul>
         <h4>능력</h4>
         <ul class="abil">
