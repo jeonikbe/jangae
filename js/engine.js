@@ -292,10 +292,11 @@ const TUNE = quick({
   stopCd: 4, basicOnlyCd: 3, minCd: 1, shootGCd: 2, marchBurn: 0.3, martialStun: 0.3, pimpleCd: 2, pimpleCharge: 2, goalP: 0.05, ramjaSing: 0.1, pcbangP: 0.6, nocareP: 0.6, // (V6.4) 재원's 세리머니, 자홈's 중독성
   rightAt: [0.6, 0.35], rightDef: [0.25, 0.75], extremeAtk: 1, extremeDef: 0.4, // (V6.2) 은우's 우익 (보수): (V8.1, the user) two steps, rightDef[i] at rightAt[i] of his HP or less (the last one reached counts, they don't add up); 극단주의자 (코윤 vs 은우 1:1); (V6.1 결집 is gone)
   // (V7.3) 중민: 팀워크 (crewAtk, crewDef: everyone on his side while he stands beside them, himself too); 도사병 (soloAtk, soloDef: when no
-  // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the receiver's next attack);
+  // teammate of his is standing, so all of a 1:1); 어시스트 (assistAtk on the next attack of everyone on his side);
   // 쿨링 브레이크 (sprayHeal, sprayCd); 택배 크로스 (crossCe 주력 each); 축구부: an 어시스트 to 규언 is also AURA +assistAura, to 재원 신남
-  // (V8.3, the user: more of a supporter than an attacker) his own damage down by a quarter, what he does for the others up; soloAtk makes up for it while he is alone (1:1 about as it was)
-  crewAtk: 0.15, crewDef: 0.05, soloAtk: 0.6, soloDef: 0.15, assistAtk: 0.5, sprayHeal: [100, 150], sprayCd: 3, crossCe: 15, jmCrossCd: 2, assistAura: 30,
+  // (V8.3, the user: more of a supporter than an attacker) his own damage down by a quarter, what he does for the others up; soloAtk makes up for some of it while he is alone.
+  // 어시스트 and 쿨링 브레이크 are for his whole side: less of each (sprayHeal is what every one of them gets)
+  crewAtk: 0.1, crewDef: 0.05, soloAtk: 0.55, soloDef: 0.15, assistAtk: 0.5, sprayHeal: [40, 70], sprayCd: 3, crossCe: 15, jmCrossCd: 2, assistAura: 30,
   // (V7.5) 용민: 학교째기 (skipP: a blow meant for him finds nobody), 조퇴 (earlyP more until his next turn), 병결's 감기 (coldAtk less attack for coldTurns of the
   // target's turns), 최소성취보장 (reachAt of his HP, once a fight). 규언: every turn of his AURA +무한 breaks auraBreakP of the time (AURA 0)
   // (V8) 저주파 (lowP: a blow of his that lands may stop the target a turn), 부자 (bribeP of his turns an enemy, whoever it is, is paid off and gives up); 조퇴 0.35 → 0.25; (V8.1, the user) bribeP 0.001 → 0.0001
@@ -407,8 +408,8 @@ const PLAN = {
   eunwoo: (mv, t, x) => { const st = rightStep(x.me); return mv === 'rest' ? (st > 1 ? x.A.dug : st ? x.A.dig : 0) : (mv === 'march' || mv === 'martial') && st > 1 ? x.A.push : 0; },
   // 규언: until AURA +무한 the ball stays up (리프팅 is what fills it) and the 주력 is kept for later; from then on all out, no sitting down, no juggling
   jaegyu: (mv, t, x) => (x.me.auraInf ? (mv === 'rest' ? -80 : mv === 'liftG' ? -30 : 0) : mv === 'dribG' ? -x.A.baffle : 0),
-  // 중민: an 어시스트 is never wasted — alone it waits for the 택배 크로스 (he sprays or sits down meanwhile), beside others it goes to whoever hits hardest next
-  jungmin: (mv, t, x) => { const cross = x.on('jmCross'), a = x.me.assist > 0; if (a) return mv === 'jmCross' ? x.A.finish : mv === 'jmPass' ? -x.A.finish : mv === 'jmToe' ? -x.A.keep : (mv === 'spray' || mv === 'rest') && !cross ? x.A.keep : 0; return mv === 'jmToe' ? -x.A.idle : mv === 'jmPass' && !x.mates.length && x.soon('jmCross') ? x.A.setup : 0; },
+  // 중민: an 어시스트 is never wasted — alone it waits for the 택배 크로스 (he sprays or sits down meanwhile), beside others (everyone has one) he plays on
+  jungmin: (mv, t, x) => { const cross = x.on('jmCross'), a = x.me.assist > 0 && !x.mates.length; if (a) return mv === 'jmCross' ? x.A.finish : mv === 'jmPass' ? -x.A.finish : mv === 'jmToe' ? -x.A.keep : (mv === 'spray' || mv === 'rest') && !cross ? x.A.keep : 0; return mv === 'jmToe' ? -x.A.idle : mv === 'jmPass' && !x.mates.length && x.soon('jmCross') ? x.A.setup : 0; },
   // 용민: saves the one 최소성취보장 that fills him up for when it fills up a lot (or he would go down otherwise)
   yongmin: (mv, t, x) => (mv === 'ymMin' && x.reach > 0 ? (x.reach >= 200 || !x.safe ? x.A.hold : -x.A.save) : 0),
   // 앤드류: studies while it is quiet, never swings a bare pencil when he can afford a lesson, the exam once he has learnt enough
@@ -792,9 +793,10 @@ function simulate(seed, light, lineup, opts) {
   const targetsOf = me => { const es = enemiesOf(me); for (const o of es) if (o.id === 'panda' && o.hp > o.maxHp * TUNE.tankAt) return [o]; return es; };
   // 거울 셀카: the mirror a blow at f runs into — f's own, or (mirrorTeam) a teammate's
   const mirrorFor = f => { if (f.mirror > 0) return f; if (TUNE.mirrorTeam) for (const x of teams[f.team]) if (x !== f && x.hp > 0 && x.mirror > 0) return x; return null; };
-  // (V7.3) 스루패스 and 쿨링 브레이크 (중민): the 어시스트 goes to whoever of his side moves next; the spray to whoever has the least of its HP left.
+  // (V7.3; V8.3, the user: for the whole side) 스루패스 and 쿨링 브레이크 (중민): the 어시스트 and the spray go to everyone of his side who stands, himself too
+  // (he runs over to whoever has the least of its HP left).
   // Alone, both are his own. 익배 standing back while 최홍림 fights gets neither
-  const nextMate = me => { const T = teams[me.team], R = rot[me.team]; for (let i = 1; i <= R.length; i++) { const m = T[R[(ptr[me.team] + i) % R.length]]; if (m !== me && alive(m) && !m.trance) return m; } return me; };
+  const sideOn = me => teams[me.team].filter(f => alive(f) && !f.trance);
   const sprayTarget = me => teams[me.team].filter(f => alive(f) && !f.trance && !wet(f) && f.hp < f.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] || null;
   const redirect = (me, op) => { const ts = targetsOf(me); return !ts.length || ts.includes(op) ? op : ts[0]; };
   // the single blows each side has thrown at each enemy (by its slot): in a team fight the AI spreads them out
@@ -1155,11 +1157,14 @@ function simulate(seed, light, lineup, opts) {
     if (mv === 'impeach' && landed && op.hp > 0 && rng() < TUNE.impeachP) { op.impeach = TUNE.impeachTurns; e.impeach = op.impeach; } // (V5.9) 탄핵
     if (mv === 'seize' && landed) { const g = Math.min(op.ce, TUNE.seizeCe); op.ce -= g; const got = Math.min(me.maxCe - me.ce, g); me.ce += got; e.seize = g; }
     if (mv === 'passJ' && dmg > 0) { const g = teams[me.team].find(f => f.id === 'jaegyu' && alive(f)); if (g) { auraUp(g, TUNE.passAura); e.aura = g.aura; e.auraTo = g.id; } } // (V5.7) a perfect pass to 규언 on his side
-    // (V7.3) 중민: a 스루패스 that lands runs on to whoever of his side moves next (alone: back to him); 택배 크로스 brings his whole side 주력
+    // (V7.3) 중민: a 스루패스 that lands is an 어시스트 for his whole side; 택배 크로스 brings his whole side 주력
     if (mv === 'jmPass' && !e.blocked && !e.evaded && me.hp > 0) {
-      const m = nextMate(me); m.assist = 1; e.assistTo = m.id;
-      if (m.id === 'jaegyu' && !m.auraInf) { auraUp(m, TUNE.assistAura); e.assistAura = m.aura; }
-      if (m.id === 'jaegyuJ' && m.hype === 0) { m.hype = TUNE.hypeTurns + 1; e.assistHype = true; } // (+1: his turn takes one off as it starts)
+      e.assistTo = [];
+      for (const m of sideOn(me)) {
+        m.assist = 1; e.assistTo.push(m.id);
+        if (m.id === 'jaegyu' && !m.auraInf) { auraUp(m, TUNE.assistAura); e.assistAura = m.aura; }
+        if (m.id === 'jaegyuJ' && m.hype === 0) { m.hype = TUNE.hypeTurns + 1; e.assistHype = true; } // (+1: his turn takes one off as it starts)
+      }
     }
     if (mv === 'jmCross' && !e.blocked && !e.evaded && me.hp > 0) { e.teamCe = []; for (const m of teams[me.team]) if (alive(m)) { const g = Math.min(m.maxCe - m.ce, TUNE.crossCe); if (g > 0) { m.ce += g; e.teamCe.push([m.id, g]); } } }
     if (mv === 'liftG') { e.lift = rng() < TUNE.liftP ? 0 : 5; if (!me.auraInf) { e.liftAura = e.lift ? TUNE.liftHigh : -TUNE.liftLow; auraUp(me, e.liftAura); } } // (V7) whether it lands or not
@@ -1298,15 +1303,18 @@ function simulate(seed, light, lineup, opts) {
   // (V7.5) 최소성취보장 (용민): what is missing up to reachAt of his HP, while it is still to be had (once a fight; not while wet, nor in the lab's 회복 금지)
   const reachUp = f => (f.reachUsed || f.hp <= 0 || O.noRct || wet(f) ? 0 : Math.max(0, r5(f.maxHp * TUNE.reachAt) - f.hp));
 
-  // (V7.3) 쿨링 브레이크 (중민): one of his side gets sprayHeal back, and whatever ails it is gone (all but what an open domain does)
+  // (V7.3) 쿨링 브레이크 (중민): everyone of his side gets sprayHeal back, and whatever ails them is gone (all but what an open domain does)
   function spray(me) {
-    const t = sprayTarget(me) || me;
+    const first = sprayTarget(me) || me, all = []; let sum = 0, cleared = 0;
     me.ce -= costOf(me, MOVES.spray.cost);
-    const heal = wet(t) ? 0 : Math.min(t.maxHp - t.hp, roll(TUNE.sprayHeal[0], TUNE.sprayHeal[1])), clear = ails(t);
-    t.hp += heal;
-    if (t.stunBy !== 'void') t.stun = 0;
-    t.burnout = 0; t.bind = 0; t.wound = 0; t.scald = 0; t.charge = 0; t.impeach = 0; t.cold = 0;
-    push({ t: 'spray', a: me.id, d: t.id, heal, clear: clear || undefined, v: rint(0, 99) });
+    for (const t of sideOn(me)) {
+      const heal = wet(t) ? 0 : Math.min(t.maxHp - t.hp, roll(TUNE.sprayHeal[0], TUNE.sprayHeal[1])), clear = ails(t);
+      t.hp += heal; sum += heal; cleared += clear;
+      if (t.stunBy !== 'void') t.stun = 0;
+      t.burnout = 0; t.bind = 0; t.wound = 0; t.scald = 0; t.charge = 0; t.impeach = 0; t.cold = 0;
+      if (heal || clear) all.push([t.id, heal, clear]);
+    }
+    push({ t: 'spray', a: me.id, d: first.id, heal: sum, all, clear: cleared || undefined, v: rint(0, 99) }); // heal: all of it together; all: who got what
   }
   // how many things ail f that a spray would clear
   const ails = f => (f.stun > 0 && f.stunBy !== 'void' ? 1 : 0) + (f.burnout > 0 || f.bind > 0 ? 1 : 0) + (f.wound > 0 ? 1 : 0) + (f.scald > 0 ? 1 : 0) + (f.charge > 0 ? 1 : 0) + (f.impeach > 0 ? 1 : 0) + (f.cold > 0 ? 1 : 0);
@@ -1621,7 +1629,7 @@ function simulate(seed, light, lineup, opts) {
         case 'passJ': { const g = teams[me.team].find(f => f.id === 'jaegyu' && alive(f)); return g && !g.auraInf ? TUNE.passAura * 0.6 : 0; }
         case 'liftG': return me.auraInf ? 0 : ((1 - TUNE.liftP) * TUNE.liftHigh - TUNE.liftP * TUNE.liftLow) * (A.aura || 0.6); // (V7)
         case 'dribG': return burnV(t) * TUNE.dribGBurn;
-        case 'jmPass': { const m = nextMate(me); return (m.assist > 0 && m !== me ? 0 : TUNE.assistAtk * threat(m, t) * (A.assist || 0)) + (m.id === 'jaegyu' && !m.auraInf ? TUNE.assistAura * 0.6 : 0) + (m.id === 'jaegyuJ' && m.hype === 0 ? TUNE.hypeAtk * threat(m, t) * 0.8 : 0); } // (V7.3)
+        case 'jmPass': return sideOn(me).reduce((s, m) => s + (m.assist > 0 && m !== me ? 0 : TUNE.assistAtk * threat(m, t) * (A.assist || 0)) + (m.id === 'jaegyu' && !m.auraInf ? TUNE.assistAura * 0.6 : 0) + (m.id === 'jaegyuJ' && m.hype === 0 ? TUNE.hypeAtk * threat(m, t) * 0.8 : 0), 0); // (V7.3)
         case 'jmCross': return teams[me.team].filter(alive).reduce((s, m) => s + (m.maxCe ? cePrice(m) * Math.min(m.maxCe - m.ce, TUNE.crossCe) : 0), 0);
         case 'ymEarly': return TUNE.earlyP * danger * (A.skip || 0); // (V7.5) 용민
         case 'ymSick': return Math.max(0, TUNE.coldTurns - t.cold) * TUNE.coldAtk * (t.trance ? 0 : thr[t.slot]) * (A.cold || 0);
@@ -1708,7 +1716,7 @@ function simulate(seed, light, lineup, opts) {
       } else if (mv === 'gorilla') {
         for (const t of aims) consider(hitV('paw', t) + A.gorilla + (me.ce - o.cost >= costOf(me, MOVES.drum.cost) ? 30 : -40) - price, { mv, op: t });
       } else if (mv === 'gaslight') consider(A.gaslight + (me.maxHp - me.hp) * 0.2 - price, { mv, op: foes[0] });
-      else if (mv === 'spray') { const w = sprayTarget(me); consider(healV(w, (TUNE.sprayHeal[0] + TUNE.sprayHeal[1]) / 2) * A.heal + ails(w) * 25 + (w !== me && w.stun > 0 && w.stunBy !== 'void' ? 150 : 0) - price, { mv, op: foes[0] }); } // (V7.3)
+      else if (mv === 'spray') consider(sideOn(me).reduce((s, w) => s + (wet(w) || w.hp >= w.maxHp ? 0 : healV(w, (TUNE.sprayHeal[0] + TUNE.sprayHeal[1]) / 2) * A.heal) + ails(w) * 25 + (w !== me && w.stun > 0 && w.stunBy !== 'void' ? 150 : 0), 0) - price, { mv, op: foes[0] }); // (V7.3)
       else if (mv === 'mirror') { for (const t of aims) consider(A.mirror * danger * (TUNE.mirrorCut + TUNE.mirrorBack) + hitV('stick', t) * TUNE.mirrorPoke - price, { mv, op: t }); }
       else if (mv === 'speech') {
         for (const t of aims) if (t.bind === 0 && !ccFree(t) && !(t.goal > 0)) consider(hitV(mv, t) + A.bind * TUNE.speechBind * Math.max(0, thr[t.slot] - expHit(t, me, basicOf(t))) * TUNE.speechTurns * 0.8 - price, { mv, op: t });

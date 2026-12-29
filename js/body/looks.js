@@ -92,11 +92,11 @@ const SPEC = {
   wonjai: { stance: 'stanceWj', win: 'winWj', skin: 0xeccab0, hair: 0x16141a, hairStyle: 'neat', glasses: null,
     eye: 0x3f8f6b, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.36, mouth: 'smile',
     top: 'jacket', coat: 0x2f6650, coat2: 0xf4f4f2, trim: 0x234d3c, sleeves: 'long', pants: 0xb9a883, shoe: 0x4a3222, legs: 'school', cordC: 0x9b8a66, front: [[0.87, 0.05], [1.1, 0.03], [1.4, 0.045], [1.56, 0.07], [1.655, 0.062]], under: { color: 0xfafafa, collar: true }, shoes: { kind: 'school' }, prop: 'setsq' },
-  // (V7.3) 중민 (축구부 서포터): a purple and white football kit, number 8, the captain's yellow band on his left arm
+  // (V7.3) 중민 (축구부 서포터): a blue and white football kit (V8.3: 규언 and 재원's blue), number 8, the captain's yellow band on his left arm
   jungmin: { stance: 'stanceJm', win: 'winJm', skin: 0xeccab0, hair: 0x1c1614, hairStyle: 'messy', glasses: null, frame: 0x16161a,
-    eye: 0x7b5aa6, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
-    top: 'tshirt', coat: 0x6f45b8, coat2: 0x4d2e86, trim: 0xffffff, pants: 0xf4f4f2, shorts: 'football', number: '8', neck: 0xffffff, sleeveTrim: 0xffffff, sock: 0x6f45b8, sockTrim: 0xffffff, armband: 0xffd23a,
-    shoe: 0x1a1a20, shoes: { kind: 'cleat', trim: 0xffd23a, sole: 0x6f45b8, collar: 0x6f45b8 }, prop: 'soccer' },
+    eye: 0x2457d6, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.38, mouth: 'smile',
+    top: 'tshirt', coat: 0x2457d6, coat2: 0x173a94, trim: 0xffffff, pants: 0xf4f4f2, shorts: 'football', number: '8', neck: 0xffffff, sleeveTrim: 0xffffff, sock: 0x2457d6, sockTrim: 0xffffff, armband: 0xffd23a,
+    shoe: 0x1a1a20, shoes: { kind: 'cleat', trim: 0xffd23a, sole: 0x2457d6, collar: 0x2457d6 }, prop: 'soccer' },
   // (V7.5) 용민 (학교째기): a black pullover hoodie as in his photo, his own browline glasses, grey school trousers, the school bag on his back, (V8) a bat in his hand
   yongmin: { stance: 'stanceYm', win: 'winYm', skin: 0xeccab0, hair: 0x141318, hairStyle: 'messy', glasses: 'round', frame: 0x1b1b20,
     eye: 0x5cc4f5, iris: '#2a2024', irisDark: '#0e0a0c', lids: 0.42, mouth: 'grin',

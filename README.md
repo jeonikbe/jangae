@@ -32,6 +32,15 @@ label in a saved game into the new one):
 | | | | | V8.2 | the one of 12.27 |
 | | | | | V8.3 | the one of 12.27, and the V8.4 and V8.5 of 12.28 (folded into it) |
 
+V8.3, seventh part (the user, 2026.12.29: 도사병 weaker; 중민's team buffs for the whole team, the amounts left to us; 중민 in 규언 and 재원's blue):
+- 어시스트 (스루패스) and 쿨링 브레이크 go to everyone of his side who stands, himself too (`sideOn`; was the next to move, the one with the least HP left). 익배 standing back while 최홍림 fights gets neither, as before. The `act` event's `assistTo` is a list now; `spray` has `all` ([id, healed, ailments cleared]) and `heal` is their sum. 규언's AURA and 재원's 신남 come with every 스루패스.
+- For that `sprayHeal` 100–150 → 40–70 (each), `crewAtk` 0.15 → 0.1; `assistAtk` 0.5 and `crossCe` 15 stay. `soloAtk` 0.6 → 0.55. With the amounts as they were he won 52.6 in 2:2 and 63.7 in 3:3.
+- His plan (`PLAN.jungmin`): only alone does his own 어시스트 wait for the 택배 크로스.
+- In random teams of released fighters (12,000 fights each): 2:2 36.8 → 38.8, 3:3 46.0 → 53.7. 1:1 24.0 → 11.6, the weakest by far: alone he gets the smaller heal and the weaker 도사병 (0.5: about 9).
+- Colour: `FX`, `AURA_COL`, the kit, the can and the effects from purple to #2457d6 / #a8c0ff. Number 8, the yellow band, white shorts and blue socks tell him from 재원 (10).
+- PRE: only his pairs again (10000 a pair); 4,000 fights without him the same event for event. The others up by 0 to 1.9 (관현 36.1 → 38.0, 원자이 38.5 → 40.0), all of it from beating him more often.
+- golden `5336 fights dd80089182458129`, manual `120 manual fights, 2437 stops d8a4efcc2f99c2a8` (he is not in it), fuzz 1500 no problems, lines.js 126,000 lines nothing.
+
 V8.3, sixth part (the user, 2026.12.29: 중민 more of a supporter than an attacker; 크리티컬 stops more often):
 - 중민's own damage down: `jmToe` 55–70 → 40–55, `jmPass` 80–95 → 55–70, `jmCross` 140–155 → 100–115. What he does for his side up: `crewAtk` 0.1 → 0.15, `assistAtk` 0.3 → 0.5, `sprayHeal` 80–130 → 100–150, `crossCe` 10 → 15. `soloAtk` 0.3 → 0.6 makes up for the damage while he is alone. His AI is as it was.
 - In random teams of released fighters (12,000 fights each): his share of his side's damage in 3:3 19.3 → 14.5%, 2:2 36.4 → 36.8, 3:3 43.8 → 46.0, 쿨링 브레이크 1.0 → 1.4 a fight. `crewDef` 0.1 on top gave 40.7 and 48.5 (left out). `soloAtk` 0.65 gave 29.4 in 1:1, 0.3 only 4.

@@ -294,7 +294,7 @@ const MELEE = {
   liftG: { seq: [['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['stanceJg', 45], ['juggle', 60, 'tap'], ['kickR', 80, 'hit']], // (V7) 5개
     seq0: [['juggle', 150], ['stanceJg', 200], ['kickR', 80, 'hit']], color: 0xa8c0ff, soccer: 1 }, // 0개: it drops at once
   liftJ: { seq: [['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['stanceJj', 70], ['juggle', 80, 'tap'], ['kickR', 75, 'hit']], color: 0xa8c0ff, soccer: 2 },
-  jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xd3bdf2, soccer: 2 }, // (V7.4) 중민's 리프팅: from foot to foot, then on to them
+  jmToe: { seq: [['juggle', 72, 'tap'], ['stanceJm', 58], ['juggle', 72, 'tap'], ['stanceJm', 58], ['kickR', 76, 'hit']], color: 0xa8c0ff, soccer: 2 }, // (V7.4) 중민's 리프팅: from foot to foot, then on to them
   ymBag: { seq: [['swordSide', 100], ['swordSweep', 66, 'tap', 'whoosh'], ['swordSide', 140], ['swordSweep', 64, 'hit', 'whoosh']], color: 0xc2eaff, bat: true }, // (V8) 용민's 빠따: low at the shin, then the full swing
   wjSet: { seq: [['swordSide', 100], ['swordSweep', 70, 'tap', 'whoosh'], ['windR', 95], ['thrust', 72, 'hit']], color: 0xffe0a0 } // (V8) 원자이: the edge of the set square, then its point
 };

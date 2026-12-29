@@ -379,8 +379,8 @@ const CODEX_T = `      <article class="fighter-card" id="card-gojo" aria-labelle
         <h4>능력</h4>
         <ul class="abil">
           <li><div class="ab-head"><b>리프팅</b><span class="ab-meta">평타 · 피해 {{d('jmToe')}}</span></div><p>공을 톡톡 띄우다 그대로 차요.</p></li>
-          <li><div class="ab-head"><b>스루패스</b><span class="ab-meta">능력1 · 주력 {{c('jmPass')}} · 피해 {{d('jmPass')}} · 다음 차례 동료에게 어시스트 · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞고 흐른 공이 동료에게 가요. <b>어시스트</b>를 받으면 다음 공격 한 번이 공격력 +{{p('assistAtk')}}%. 규언은 AURA +{{t('assistAura')}}, 재원은 바로 신남이에요. 동료가 없으면 자기가 받아요.</p></li>
-          <li><div class="ab-head"><b>쿨링 브레이크</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>스프레이로 우리 팀에서 체력이 가장 적게 남은 한 명을 식혀 줘요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
+          <li><div class="ab-head"><b>스루패스</b><span class="ab-meta">능력1 · 주력 {{c('jmPass')}} · 피해 {{d('jmPass')}} · 우리 팀 모두 어시스트 · {{t('minCd')}}턴 쉼</span></div><p>상대를 맞고 흐른 공이 우리 팀 모두에게 이어져요. <b>어시스트</b>를 받으면 다음 공격 한 번이 공격력 +{{p('assistAtk')}}%. 규언은 AURA +{{t('assistAura')}}, 재원은 바로 신남이에요. 중민 자신도 받아요.</p></li>
+          <li><div class="ab-head"><b>쿨링 브레이크</b><span class="ab-meta">능력2 · 주력 {{c('spray')}} · 우리 팀 모두 회복 {{r('sprayHeal')}} · 나쁜 상태 해제 · {{t('sprayCd')}}턴 쉼</span></div><p>스프레이로 우리 팀 모두를 식혀 줘요. 정지, 기본 공격만, 상처 같은 나쁜 상태도 없애요(영역 효과는 빼고).</p></li>
           <li><div class="ab-head"><b>택배 크로스</b><span class="ab-meta">능력3 · 주력 {{c('jmCross')}} · 피해 {{d('jmCross')}} · 우리 팀 모두 주력 +{{t('crossCe')}} · {{t('jmCrossCd')}}턴 쉼</span></div><p>상대 머리 위로 정확히 배달하는 크로스예요.</p></li>
         </ul>
       </article>

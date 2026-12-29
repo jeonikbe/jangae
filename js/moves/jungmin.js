@@ -1,21 +1,24 @@
 'use strict';
 /* ---------- (V7.3) 중민 (축구부 서포터): 리프팅 (doMelee), 스루패스 (어시스트), 쿨링 브레이크 (doSpray, an event of its own), 택배 크로스 ---------- */
-const JM = 0x6f45b8, JMH = 0xd3bdf2;
-// the ball that comes off the enemy and runs on: to the teammate who moves next, or back to 중민 himself
-async function assistBall(A, D, e) {
-  const M = F[e.assistTo]; if (!M || !M.on || M.down) return;
-  const b = soccerMesh(0.13), from = D.chestPos(), d = dirFrom(M, D), to = M.pos.clone().addScaledVector(d, 0.4).setY(0.16);
-  await throwMesh(b, from, to, 300, 0.7, 9);
-  b.visible = false; snd('tick');
+const JM = 0x2457d6, JMH = 0xa8c0ff; // (V8.3) the blue of 규언 and 재원
+// the ball that comes off the enemy and runs on: one to every teammate, or back to 중민 himself when he is alone (V8.3: beside others he just lights up with them)
+async function assistBall(A, D, e, id) {
+  const M = F[id]; if (!M || !M.on || M.down) return;
+  if (M === A && e.assistTo.length > 1) await wait(300);
+  else {
+    const b = soccerMesh(0.13), from = D.chestPos(), d = dirFrom(M, D), to = M.pos.clone().addScaledVector(d, 0.4).setY(0.16);
+    await throwMesh(b, from, to, 300, 0.7, 9);
+    b.visible = false; snd('tick');
+  }
   if (M !== A) { flow(M, [['juggle', 90], ['settle', 130], [M.base, 220, EASE.inOut]]); sayBubble(() => M.headPos(), '나이스!', 0.38, 700); } // (중민 himself is still in the middle of his own move)
   ring(new V3(M.pos.x, 0.05, M.pos.z), JMH, 0.3, 1.5, 420);
   emit(ADD, { at: M.pos.clone().add(new V3(0, 0.4, 0)), n: 22, speed: [0.6, 2], dir: UPV, cone: 0.5, color: [JMH, JM, 0xffffff], size: [0.05, 0.12], life: [0.4, 0.7], drag: 1.5, grav: -1 });
   tag(M, '어시스트 · 다음 공격력 +' + Math.round(TUNE.assistAtk * 100) + '%', JMH_CSS, 52);
-  if (e.assistAura !== undefined) tag(M, 'AURA +' + TUNE.assistAura + ' → ' + e.assistAura, '#a8c0ff', 78);
-  if (e.assistHype) tag(M, '신남!', '#ffe27a', 78);
+  if (id === 'jaegyu' && e.assistAura !== undefined) tag(M, 'AURA +' + TUNE.assistAura + ' → ' + e.assistAura, '#a8c0ff', 78);
+  if (id === 'jaegyuJ' && e.assistHype) tag(M, '신남!', '#ffe27a', 78);
 }
-const JMH_CSS = '#d3bdf2';
-// 스루패스: side-footed into the enemy, and off them to whoever is running
+const JMH_CSS = '#a8c0ff';
+// 스루패스: side-footed into the enemy, and off them to everyone who is running
 async function doJmPass(A, D, e) {
   callout('', '스루패스', CSSC.jungmin, true);
   A.hold = true; A.face = D.pos; rangedCam(A, D, 4);
@@ -25,7 +28,7 @@ async function doJmPass(A, D, e) {
   flow(A, [['shinW', 45, EASE.inOut], ['shin', 41], ['shin', 110], ['passF', 240, EASE.inOut]]); snd('whoosh'); await wait(90);
   await kickTo(b, foot, to, 280, 0.35, 9);
   b.visible = false;
-  if (e.assistTo) go(assistBall(A, D, e)); // the ball runs on while the blow lands
+  for (const id of e.assistTo || []) go(assistBall(A, D, e, id)); // the ball runs on while the blow lands
   await landHit(A, D, e, { at: to, how: 'gut', color: JMH, kd: 0.4 });
   await wait(e.assistTo ? 420 : 220); camFree(4.5); A.setProp(A.s.prop || null);
   go(A.stance(260)); A.hold = false;
@@ -90,10 +93,15 @@ async function doSpray(e) {
     const to = self ? A.pos.clone().addScaledVector(A.forward(), 0.3).setY(0.5) : D.chestPos();
     go(tween(520, () => { const from = A.handPos('r'), v = to.clone().sub(from); if (v.lengthSq() < 1e-4) return; emit(DUST, { at: from, n: 2, speed: [1.4, 3], dir: v.normalize(), cone: 0.3, color: [0xdfe8f6, 0xc9d8ee], size: [0.08, 0.2], life: [0.35, 0.7], drag: 2.4, kind: 1 }); }, EASE.lin));
     for (let i = 0; i < 2; i++) { snd('whoosh'); sayBubble(() => A.handPos('r'), '칙!', 0.3, 260); await wait(230); }
-    healFx(D, 0x7dffb2); lightPulse(D.chestPos(), 0x7dffb2, 2, 500); snd('heal');
-    if (e.heal) num(D.chestPos(), '+' + e.heal, 'heal');
-    if (e.clear) tag(D, '나쁜 상태 해제', '#bfffd8', 26);
-    if (!self && !D.down && !D.trance && !D.hold) flow(D, [['spring', 110, EASE.inOut], ['heal', 200, null, { q: 1 }], [D.base, 240, EASE.inOut]]);
+    lightPulse(D.chestPos(), 0x7dffb2, 2, 500); snd('heal');
+    for (const [id, heal, clear] of e.all) { // (V8.3) the cloud reaches his whole side
+      const M = F[id]; if (!M || !M.on || M.down) continue;
+      if (M !== D) emit(DUST, { at: M.chestPos(), n: LITE ? 6 : 14, speed: [0.5, 1.6], color: [0xdfe8f6, 0xc9d8ee], size: [0.08, 0.2], life: [0.35, 0.7], drag: 2.4, kind: 1 });
+      healFx(M, 0x7dffb2);
+      if (heal) num(M.chestPos(), '+' + heal, 'heal');
+      if (clear) tag(M, '나쁜 상태 해제', '#bfffd8', 26);
+      if (M !== A && !M.trance && !M.hold) flow(M, [['spring', 110, EASE.inOut], ['heal', 200, null, { q: 1 }], [M.base, 240, EASE.inOut]]);
+    }
     hud(e);
     await wait(420);
   } finally { A.setProp(A.s.prop || null); } // (cut short by 결과로 too: the ball back in his hand)

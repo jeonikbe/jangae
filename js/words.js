@@ -27,7 +27,7 @@ const FX = {
   // (V6.1) unreleased
   eunwoo: { name: '은우', col: '#1f3c88', hi: '#9db6ff', ink: '#0c1a40', jp: '우파', quoteKr: '“계엄령을 선포한다!”', face: '50% 35%' },
   gwanhyun: { name: '관현', col: '#9bdc00', hi: '#e0ff8a', ink: '#3f5c00', jp: '리듬 점프', quoteKr: '“시도 1024번째. 클리어!”', face: '30% 58%', cut: '50% 58%' }, // (V8)
-  jungmin: { name: '중민', col: '#7b5aa6', hi: '#d3bdf2', ink: '#2c1a44', jp: '서포터', quoteKr: '“거봐, 패스가 좋았잖아.”', face: '50% 40%' }, // (V5.7)
+  jungmin: { name: '중민', col: '#2457d6', hi: '#a8c0ff', ink: '#0e2a73', jp: '서포터', quoteKr: '“거봐, 패스가 좋았잖아.”', face: '50% 40%' }, // (V5.7)
   yongmin: { name: '용민', col: '#5cc4f5', hi: '#c2eaff', ink: '#14567a', jp: '학교째기', quoteKr: '“지금 3교시지? 난 집이야.”', face: '50% 44%', cut: '50% 56%' }, // (V7.5) cut: where the cut-in band looks (the rest: css)
   wonjai: { name: '원자이', col: '#3f8f6b', hi: '#bfeed6', ink: '#12382a', jp: '수학', quoteKr: '“이 싸움, 벌써 풀었어. 증명 끝.”', face: '50% 62%' } // (V8)
 };
@@ -421,7 +421,7 @@ function describe(e) {
         if (e.liftAura) text += (e.lift ? ' 다섯 개 성공! AURA +' : ' 하나도 못 띄웠다. AURA −') + Math.abs(e.liftAura) + '.';
         if (e.seize) text += fmt(' 재산몰수! {D의} 주력 −' + e.seize + ', 그만큼 {A이} 가져갔다.', ctx);
         if (e.aura !== undefined) text += ' 완벽한 패스를 받은 ' + names.jaegyu + ', AURA +' + TUNE.passAura + '. (지금 AURA ' + e.aura + ')';
-        if (e.assistTo) text += (e.assistTo === e.a ? fmt(' 흐른 공은 {A이} 직접 다시 잡는다. 어시스트!', ctx) : ' 흐른 공은 ' + names[e.assistTo] + '에게. 어시스트!') + ' 다음 공격력 +' + Math.round(TUNE.assistAtk * 100) + '%.'; // (V7.3) 중민
+        if (e.assistTo) text += (e.assistTo.length < 2 ? fmt(' 흐른 공은 {A이} 직접 다시 잡는다. 어시스트!', ctx) : ' 흐른 공이 우리 팀 모두에게 이어진다. 모두 어시스트!') + ' 다음 공격력 +' + Math.round(TUNE.assistAtk * 100) + '%.'; // (V7.3) 중민
         if (e.assistAura !== undefined) text += ' ' + names.jaegyu + ', AURA +' + TUNE.assistAura + '. (지금 AURA ' + e.assistAura + ')';
         if (e.assistHype) text += ' ' + names.jaegyuJ + ', 바로 신났다!';
         if (e.teamCe && e.teamCe.length) text += ' (주력 ' + e.teamCe.map(([id, g]) => names[id] + ' +' + g).join(' · ') + ')';
@@ -472,7 +472,7 @@ function describe(e) {
       return { who: e.a, title: nm, line: RCT_LINE[e.a] ? fmt(RCT_LINE[e.a], ctx) : line('rct', e.v, ctx), amt: '+' + e.heal, amtKind: 'heal' };
     }
     case 'spray': // (V7.3) 중민
-      return { who: e.a, title: '쿨링 브레이크', line: (e.d === e.a ? fmt(e.v % 2 ? '“잠깐, 쿨링 브레이크!” {A}, 아픈 곳에 스프레이를 칙 뿌린다.' : '{A}, 잠깐 숨을 돌리며 스프레이를 칙 뿌린다. 다시 뛸 수 있다.', ctx) : fmt(e.v % 2 ? '“쿨링 브레이크!” {A}, {D}에게 달려가 스프레이를 칙 뿌린다.' : '“괜찮아, 뛸 수 있어!” {A}, {D의} 다친 곳을 스프레이로 식혀 준다.', ctx)) + (e.clear ? ' 나쁜 상태도 모두 사라졌다.' : ''), amt: '+' + e.heal, amtKind: 'heal' };
+      return { who: e.a, title: '쿨링 브레이크', line: (e.d === e.a ? fmt(e.v % 2 ? '“잠깐, 쿨링 브레이크!” {A}, 아픈 곳에 스프레이를 칙 뿌린다.' : '{A}, 잠깐 숨을 돌리며 스프레이를 칙 뿌린다. 다시 뛸 수 있다.', ctx) : fmt(e.v % 2 ? '“쿨링 브레이크!” {A}, {D}에게 달려가 스프레이를 칙 뿌린다.' : '“괜찮아, 뛸 수 있어!” {A}, {D의} 다친 곳을 스프레이로 식혀 준다.', ctx)) + (e.all.length > 1 ? ' 우리 팀 모두가 식는다. (' + e.all.map(([id, h, c]) => names[id] + (h ? ' +' + h : ' 상태 해제')).join(' · ') + ')' : '') + (e.clear ? ' 나쁜 상태도 모두 사라졌다.' : ''), amt: '+' + e.heal, amtKind: 'heal' };
     case 'stun':
       return { who: e.a, title: '행동 불가', line: line(e.by === 'void' ? 'stun' : e.by === 'blackflash' ? 'stunBf' : e.by === 'pcbang' ? 'stunPcbang' : e.by === 'belly' ? 'stunBelly' : e.by === 'cross' ? 'stunCross' : e.by === 'flash' ? 'stunFlash' : e.by === 'bolt' ? 'stunBolt' : e.by === 'erupt' ? 'stunErupt' : e.by === 'heel' ? 'stunHeel' : e.by === 'twirl' ? 'stunTwirl' : e.by === 'rise' ? 'stunRise' : e.by === 'shootJ' ? 'stunShoot' : e.by === 'ramja' ? 'stunRamja' : e.by === 'martial' ? 'stunMartial' : e.by === 'lowfreq' ? 'stunLow' : e.by === 'wjZero' ? 'stunZero' : 'stunTool', e.v, ctx) };
     case 'summon':
